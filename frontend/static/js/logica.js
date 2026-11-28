@@ -778,6 +778,18 @@
     return [`Horas de vuelo: ${h} de ${m.intervalo} h (al cumplirlas, la próxima vez que aterrice va a inspección).`];
   }
 
+  /** Ciberdefensa de un bando (engine/ciber.py) para la pestaña Situación: textos y si puede atacar. */
+  function estadoCiber(c) {
+    if (!c) return { lineas: [], puedeAtacar: false, motivo: "" };
+    const lineas = [`Célula ciber: ${c.celula ? "en servicio" : "no hay (falta una unidad de guerra electrónica o un centro de comunicaciones)"}.`,
+      `Postura: ${c.postura === "reforzada" ? "reforzada (los ataques enemigos tienen la mitad de éxito; no puede atacar)" : "normal"}.`];
+    let motivo = "";
+    if (!c.celula) motivo = "Sin célula ciber.";
+    else if (c.postura === "reforzada") motivo = "Con la postura reforzada la célula está defendiendo.";
+    else if (c.ataque_en_min > 0) motivo = `Próximo ataque en ${c.ataque_en_min} min.`;
+    return { lineas, puedeAtacar: !motivo, motivo };
+  }
+
   function textoApresto(a, enTierra) {
     if (!a) return "";
     if (a.despega_en_min != null) return `Carreteando: despega en ${a.despega_en_min} min.`;
@@ -1597,7 +1609,7 @@
     misilesDisponibles, textoMisil, MAX_MISILES_SALVA, MUNICION_POR_MISIL, PISTA_INOPERATIVA, PARTES_BASE, textoPartesBase,
     esTransporte, embarcada, aBordo, transportesCercanos, CAPACIDAD_TRANSPORTE, esAvionTransporte, capacidadTransporte,
     paracaidistasABordo, puedeLanzarParacaidistas, puedeDesembarcar,
-    distanciaKm, destinoPorRumbo, rumboObjetivo, textoRumbo, siembraMinas, barreMinas, textoDefensaPunto, esAvionAsw, esHeloAsw, alcanceTorpedo, PROFUNDIDADES, APRESTOS, textoApresto, senalesUnidad, estimarRuta, textoPuntoRuta, rotulosTapados, agruparCercanos, textoMantenimiento, anillosArmas, VELOCIDADES, AYUDA_VELOCIDAD, textoTramo, textoReglaAuto, textoAccionAuto, opcionesDeCarga, cargaParaRol, textoCarga, detalleArmas, fichaDeCodigo, fichasDeCarga, fichasDeUnidad, filasFichaArma, interceptable, ACCIONES_INTERCEPCION, FASES_INTERCEPCION, textoIntercepcion, textoEstimacionIntercepcion, etiquetaCanal, canalesDe, resumenEntrega, TIPOS_GRAFICO, latLngsDe, puedeBorrarGrafico,
+    distanciaKm, destinoPorRumbo, rumboObjetivo, textoRumbo, siembraMinas, barreMinas, textoDefensaPunto, esAvionAsw, esHeloAsw, alcanceTorpedo, PROFUNDIDADES, APRESTOS, textoApresto, senalesUnidad, estimarRuta, textoPuntoRuta, rotulosTapados, agruparCercanos, textoMantenimiento, estadoCiber, anillosArmas, VELOCIDADES, AYUDA_VELOCIDAD, textoTramo, textoReglaAuto, textoAccionAuto, opcionesDeCarga, cargaParaRol, textoCarga, detalleArmas, fichaDeCodigo, fichasDeCarga, fichasDeUnidad, filasFichaArma, interceptable, ACCIONES_INTERCEPCION, FASES_INTERCEPCION, textoIntercepcion, textoEstimacionIntercepcion, etiquetaCanal, canalesDe, resumenEntrega, TIPOS_GRAFICO, latLngsDe, puedeBorrarGrafico,
     BANDOS, esBando, pct, fechaUtc, segundosRestantes, formatoTiempo, objetivosDisponibles,
     unidadesConOrdenes, etiquetaClima, textoListos, trayectorias, movimientosDelTurno, puntoEnRuta, lineasCombate, describirCombate,
     turnosReproducibles, RAMAS, ramaDe, agruparPorRama, horaSimulada, textoHora, efectosClima, visibilidadPct,

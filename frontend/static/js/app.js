@@ -3006,6 +3006,57 @@
 
   // ---------- render principal ----------
   // ---------- pestaña Situación: cuadro radar, personal e infraestructura ----------
+  /** Ciberdefensa (engine/ciber.py): estado, ataques, postura y restauracion (la C-E de cada bando). */
+  function renderCiber(data, varios) {
+    const caja = $("cuadro-ciber");
+    limpiar(caja);
+    const actua = esBando(app.usuario.rol) && puedeFuncion("guerra_electronica");
+    const el = (tag, props) => Object.assign(document.createElement(tag), props || {});
+    const boton = (texto, accion, valor, deshabilitado, titulo) => {
+      const b = el("button", { type: "button", className: "mini secundario", textContent: texto, disabled: !!deshabilitado, title: titulo || "" });
+      b.dataset.ciber = accion;
+      b.dataset.valor = valor;
+      return b;
+    };
+    for (const [b, c] of Object.entries(data.ciber || {})) {
+      if (varios) caja.appendChild(el("h4", { className: b, textContent: nombreDeBando(b) }));
+      const est = Logica.estadoCiber(c);
+      for (const l of est.lineas) caja.appendChild(el("p", { className: "ayuda", textContent: l }));
+      if (c.sufridos.length) {
+        caja.appendChild(el("p", { className: "ayuda", textContent: "Sistemas afectados por ciberataques enemigos:" }));
+        const ul = el("ul", { className: "lista-pcao" });
+        for (const e of c.sufridos) {
+          const li = el("li", { textContent: `${e.nombre}: le quedan ${e.resta_min} min ` });
+          if (actua) li.appendChild(boton("Restaurar", "restaurar", e.id, c.restaurar_en_min > 0,
+            c.restaurar_en_min > 0 ? `Los técnicos terminan la anterior en ${c.restaurar_en_min} min` : "Acorta a la mitad lo que le queda"));
+          ul.appendChild(li);
+        }
+        caja.appendChild(ul);
+      }
+      if (actua) {
+        const fila = el("div", { className: "fila" });
+        fila.append(boton("Atacar su red de radares", "ataque", "radares", !est.puedeAtacar, est.motivo || "Los radares y la antiaérea enemigos detectan al 40 % durante 45 min"),
+          boton("Atacar sus comunicaciones", "ataque", "comunicaciones", !est.puedeAtacar, est.motivo || "Sus unidades quedan sin comunicaciones 30 min"),
+          boton(c.postura === "reforzada" ? "Volver a postura normal" : "Reforzar la ciberdefensa", "postura", c.postura === "reforzada" ? "normal" : "reforzada"));
+        caja.appendChild(fila);
+        if (est.motivo) caja.appendChild(el("p", { className: "ayuda", textContent: est.motivo }));
+      }
+      if (c.lanzados.length) {
+        caja.appendChild(el("p", { className: "ayuda", textContent: "Últimos ataques: " + c.lanzados.map((a) => `${a.nombre} ${a.exito ? "✓" : "✗"} (hace ${a.hace_min} min)`).join(" · ") }));
+      }
+    }
+  }
+  $("cuadro-ciber").addEventListener("click", async (ev) => {
+    const b = ev.target.closest("[data-ciber]");
+    if (!b || b.disabled) return;
+    const accion = b.dataset.ciber;
+    const cuerpo = accion === "ataque" ? { tipo: b.dataset.valor } : accion === "postura" ? { postura: b.dataset.valor } : { efecto_id: parseInt(b.dataset.valor, 10) };
+    try {
+      const r = await api("POST", rutaEsc(`/ciber/${accion}`), cuerpo);
+      toast(r.texto, accion !== "ataque" || r.exito);
+    } catch (_) { /* el error ya se mostro */ }
+  });
+
   function renderSituacion(data) {
     if ($("pest-situacion").hidden) return;
     const nombreClase = (id) => { const c = claseDe({ clase: id }); return c ? c.nombre : id; };
@@ -3103,6 +3154,7 @@
       esf.appendChild(dl);
     }
     renderTransmisiones(data, false);
+    renderCiber(data, varios);
     // apresto operacional: grado, PCAO y calificacion de cada unidad
     const ap = $("cuadro-apresto");
     limpiar(ap);

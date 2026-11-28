@@ -75,6 +75,8 @@ class Escenario(Base):
     # reproduccion historica (engine/historicas.py): ficha de la operacion real {fecha, resumen, resultado_real,
     # fuentes, incertidumbres}. Con ella, nadie da ordenes: ambos bandos siguen la cronologia (eventos automaticos)
     historia_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # ciberdefensa (engine/ciber.py): posturas, ataques lanzados y efectos vigentes de cada bando
+    ciber_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     # estado del mar (engine/mar.py): calmo | moderado | grueso | muy_grueso
     estado_mar: Mapped[str] = mapped_column(String(12), default="calmo", server_default="calmo")
     # fuego amigo e IFF (engine/iff.py): la defensa aerea propia con armas libres tira a las aeronaves con el IFF apagado

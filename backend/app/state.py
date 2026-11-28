@@ -44,6 +44,7 @@ from app.engine import warden as warden_mod
 from app.engine import transmisiones as trans_mod
 from app.engine import apresto as apresto_mod
 from app.engine import mantenimiento as mant_mod
+from app.engine import ciber as ciber_mod
 from app.engine import doctrina as doctrina_mod
 from app.engine.vision import cuadro_sensores, unidades_visibles
 from app.models.contacto import Contacto
@@ -164,6 +165,7 @@ def estado_para(
     terreno = terreno or get_terreno()
     mar_mod.fijar(escenario)  # estado del mar (engine/mar.py): lo usan los sonares al calcular lo que se ve
     iff_mod.fijar(escenario)  # fuego amigo e IFF (engine/iff.py): el transpondedor se oye
+    ciber_mod.fijar(escenario)  # ciberataques vigentes: sensores y comunicaciones (engine/ciber.py)
     # el trafico civil que ya salio de la zona (engine/trafico.py) no se muestra
     unidades = [u for u in unidades_visibles_para(db, escenario, rol, terreno) if u.estado != "retirada"]
 
@@ -292,6 +294,8 @@ def estado_para(
         # apresto operacional: grado, PCAO y calificacion de cada unidad (engine/apresto.py)
         "apresto": {b: apresto_mod.resumen(escenario, b, todas, partes[b]) for b in bandos_propios},
         "esfuerzo": {b: disp_mod.resumen(escenario, b, todas) for b in bandos_propios},
+        # ciberdefensa: postura, ataques lanzados y efectos sufridos (engine/ciber.py)
+        "ciber": ciber_mod.publico(escenario, todas, rol),
         # recuperacion de personal (tripulaciones derribadas) y puntos de recobre operacional
         "derribados": rescate_mod.visibles(escenario, rol, todas),
         "recuperacion": {b: rescate_mod.resumen(escenario, b) for b in bandos_propios},

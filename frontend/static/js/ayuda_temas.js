@@ -692,6 +692,20 @@
         lo de su bando. Si el equipo no tiene voces en español, se pueden agregar en Windows: Configuración → Hora e
         idioma → Voz.</p>`,
     },
+    {
+      id: "ciber", seccion: "Estado Mayor (TIEM)", titulo: "Ciberdefensa (C-E)",
+      claves: "ciber ciberdefensa ciberataque hackeo red radares comunicaciones c-e celula postura reforzada restaurar",
+      texto: `<p>En la pestaña <b>SITUACIÓN → Ciberdefensa</b>, la C-E (y el Comandante y el JEM) conduce la guerra en el
+        ciberespacio. Hace falta una <b>célula ciber</b>: una unidad de guerra electrónica o un centro de comunicaciones
+        activo.</p>
+        <ul><li><b>Atacar su red de radares</b>: los radares y la antiaérea enemigos detectan al 40 % durante 45 min.</li>
+        <li><b>Atacar sus comunicaciones</b>: sus unidades quedan 30 min sin comunicaciones (salen del enlace de datos y
+        sus órdenes se demoran).</li>
+        <li>Cada ataque puede fallar (60 % de éxito) y después hay que esperar 30 min para el siguiente.</li>
+        <li><b>Reforzar la ciberdefensa</b>: los ataques enemigos tienen la mitad de éxito y se sabe cuándo se rechazó uno,
+        pero la célula, ocupada en defender, no puede atacar.</li>
+        <li><b>Restaurar</b> un sistema afectado acorta a la mitad lo que le queda (una vez cada 30 min).</li></ul>`,
+    },
     // ------------------------------------------------------------------ informe
     {
       id: "informe", seccion: "Informe y repetición", titulo: "Informe, repetición y rúbrica",

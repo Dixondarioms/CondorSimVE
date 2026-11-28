@@ -61,8 +61,10 @@ def dano(u, sistema: str) -> float:
 
 
 def factor(u, sistema: str) -> float:
-    """Fraccion que conserva el sistema (1 = sano)."""
-    return max(0.0, 1.0 - dano(u, sistema) / 100.0)
+    """Fraccion que conserva el sistema (1 = sano), con los ciberataques vigentes contra su bando (engine/ciber.py)."""
+    from app.engine import ciber  # importacion tardia: evita un ciclo
+
+    return max(0.0, 1.0 - dano(u, sistema) / 100.0) * ciber.factor(u, sistema)
 
 
 def nombre(u, sistema: str) -> str:

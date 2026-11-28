@@ -116,3 +116,14 @@ test("en el orden de batalla el grupo en el taller se ve como tal", () => {
   assert.equal(Lg.estadoUnidad({ ...g, mantenimiento: { en_taller: true, en_cola: true } }).texto, "Taller · en cola");
   assert.equal(Lg.estadoUnidad({ ...g, mantenimiento: { en_taller: false } }).texto, "En base · lista");
 });
+
+// ---------- ciberdefensa (engine/ciber.py) ----------
+test("la C-E solo ataca con célula, en postura normal y cumplida la espera", () => {
+  const base = { celula: true, postura: "normal", ataque_en_min: 0, sufridos: [], lanzados: [] };
+  assert.equal(Lg.estadoCiber(base).puedeAtacar, true);
+  assert.match(Lg.estadoCiber({ ...base, celula: false }).motivo, /Sin célula/);
+  assert.match(Lg.estadoCiber({ ...base, postura: "reforzada" }).motivo, /defendiendo/);
+  assert.equal(Lg.estadoCiber({ ...base, ataque_en_min: 12 }).motivo, "Próximo ataque en 12 min.");
+  assert.match(Lg.estadoCiber(base).lineas[0], /en servicio/);
+  assert.deepEqual(Lg.estadoCiber(null).lineas, []);
+});

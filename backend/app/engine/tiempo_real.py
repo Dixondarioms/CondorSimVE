@@ -32,6 +32,7 @@ from dataclasses import dataclass, field
 from sqlalchemy.orm import Session
 
 from app.engine import armas as armas_mod
+from app.engine import ciber as ciber_mod
 from app.engine import disponibilidad as disp_mod
 from app.engine import mantenimiento as mant_mod
 from app.engine import toe as toe_mod
@@ -807,6 +808,7 @@ def _subpaso(ctx: _Ctx, h: float) -> None:
     asw_mod.AHORA[ctx.esc.id] = ctx.t
     mar_mod.fijar(ctx.esc)
     iff_mod.fijar(ctx.esc)
+    ciber_mod.fijar(ctx.esc)  # ciberataques vigentes (engine/ciber.py)
     for u in ctx.lista:
         if u.estado == "activa":
             ctx.mundo.pos_previa[u.id] = (u.lat, u.lon)
