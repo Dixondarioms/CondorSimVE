@@ -141,8 +141,8 @@ def listas_al_despegar(escenario, base, modelo_id: str, n: int, tecnicos: float,
     al_taller = n - listas
     motivo = []
     if al_taller:
-        motivo.append(f"{al_taller} no estaba{'n' if al_taller != 1 else ''} lista{'s' if al_taller != 1 else ''} "
-                      f"y quedó{'aron' if al_taller != 1 else ''} en el taller de la base")
+        motivo.append(f"{al_taller} no estaba lista y quedó en el taller de la base" if al_taller == 1
+                      else f"{al_taller} no estaban listas y quedaron en el taller de la base")
     con_tripulacion = int(n * tripulaciones * max(0.0, pilotos))
     if con_tripulacion < listas:
         motivo.append(f"solo hay tripulaciones para {con_tripulacion}")

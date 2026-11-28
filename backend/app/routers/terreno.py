@@ -55,3 +55,29 @@ def listar_mapas(_: Usuario = Depends(auth.usuario_actual)):
     """Regiones del mapa generadas (tools/preparar_terreno.py), de la mas detallada a la mas general: el frontend
     dibuja las teselas de cada una (/static/tiles/<id>/) y sus limites, y encaja la vista en la principal."""
     return {"mapas": get_terreno().regiones()}
+
+
+MAX_CELDAS_ALTURAS = 256  # por lado: la vista 3D de la repeticion pide unas 200 x 200
+
+
+@router.get("/alturas")
+def alturas(
+    s: float = Query(ge=-90, le=90), w: float = Query(ge=-180, le=180),
+    n: float = Query(ge=-90, le=90), e: float = Query(ge=-180, le=180),
+    ancho: int = Query(default=200, ge=2, le=MAX_CELDAS_ALTURAS), alto: int = Query(default=200, ge=2, le=MAX_CELDAS_ALTURAS),
+    _: Usuario = Depends(auth.usuario_actual),
+):
+    """Grilla de alturas (m sobre el nivel del mar) del rectangulo, de norte a sur y de oeste a este, para el relieve de
+    la repeticion en 3D (frontend/static/js/replay3d.js). El agua y lo que no tiene datos quedan en 0."""
+    if n <= s or e <= w:
+        return {"error": "Rectángulo vacío"}
+    t = get_terreno()
+    valores = []
+    for j in range(alto):
+        lat = n - (n - s) * j / (alto - 1)
+        for i in range(ancho):
+            lon = w + (e - w) * i / (ancho - 1)
+            h = t.altura(lat, lon)
+            valores.append(0.0 if h is None or h < 0 or t.clase(lat, lon) == "agua" else round(float(h), 1))
+    return {"s": s, "w": w, "n": n, "e": e, "ancho": ancho, "alto": alto, "alturas": valores,
+            "max": max(valores) if valores else 0.0}

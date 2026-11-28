@@ -735,7 +735,7 @@
       claves: "informe resumen aar repeticion replay linea de tiempo rubrica evaluacion comparar ejercicios resultado final perdidas gastos armas gastadas misiles disparados combustible consumido bajas",
       texto: `<p>El botón <b>Informe</b> abre el resumen del ejercicio de cada bando, la <b>línea de tiempo</b> (logística y
         combates), la <b>repetición</b> del ejercicio sobre el mapa, la <b>rúbrica</b> de evaluación por repartición y la
-        comparación entre ejercicios. <b>Informe DIDA (Word)</b> baja el informe con el formato institucional de la DIDA (membrete, «FORMA DIDA» y firmas), listo para el legajo: Word lo guarda como PDF.</p>
+        comparación entre ejercicios. <b>Informe DIDA (Word)</b> baja el informe con el formato institucional de la DIDA (membrete, «FORMA DIDA» y firmas), listo para el legajo: Word lo guarda como PDF. <b>Replay 3D</b> abre el ejercicio sobre el relieve en 3D (exagerado ×3) con la foto satelital: se gira arrastrando, se acerca con la rueda y se reproduce con sus combates y novedades.</p>
         <p>En el resumen están las <b>pérdidas y gastos</b> de cada bando: aeronaves (por avión), buques, unidades de tierra
         e instalaciones perdidas; el combustible consumido (en tanques llenos) y cada arma gastada: misiles y bombas de las
         aeronaves, misiles antiaéreos, interceptores antimisil, defensa de punto, misiles de crucero y balísticos,
