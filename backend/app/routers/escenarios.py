@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from sqlalchemy.orm import Session
 
-from app import adversario, auth, diapositivas_html, informe_html, reloj, schemas, state
+from app import adversario, auth, diapositivas_html, informe_docx, informe_html, reloj, schemas, state
 from app.db import get_db
 from app.engine import toe
 from app.engine import inteligencia
@@ -716,6 +716,24 @@ def informe_csv(esc: Escenario = Depends(auth.escenario_dep), db: Session = Depe
     contenido = informe_html.render_csv(aar.construir_informe(db, esc))
     return Response(contenido, media_type="text/csv; charset=utf-8",
                     headers={"Content-Disposition": f'attachment; filename="combates_{esc.id}.csv"'})
+
+
+@router.get("/{escenario_id}/aar.docx")
+def informe_word(esc: Escenario = Depends(auth.escenario_dep), db: Session = Depends(get_db),
+                 usuario: Usuario = Depends(auth.usuario_actual)):
+    """Informe posterior en Word con el formato institucional de la DIDA (app/informe_docx.py)."""
+    from app.engine import disponibilidad
+
+    _informe_permitido(esc, usuario)
+    unidades = db.query(Unidad).filter(Unidad.escenario_id == esc.id).all()
+    esfuerzo = {b: disponibilidad.resumen(esc, b, unidades) for b in ("azul", "rojo")}
+    extra = {}
+    for b in ("azul", "rojo"):
+        n = naciones.obtener(getattr(esc, f"nacion_{b}", None))
+        extra[b] = f"{b.capitalize()} ({n.nombre})" if n is not None else b.capitalize()
+    contenido = informe_docx.construir(aar.construir_informe(db, esc), aar.construir_rubrica(db, esc), esfuerzo, extra)
+    return Response(contenido, media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    headers={"Content-Disposition": f'attachment; filename="Informe_DIDA_ejercicio_{esc.id}.docx"'})
 
 
 @router.get("/{escenario_id}/exportar")
