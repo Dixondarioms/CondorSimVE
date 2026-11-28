@@ -192,3 +192,28 @@ def test_el_lanzador_balistico_no_tira_a_lo_que_no_ve_ni_fuera_de_alcance(db_ses
     _unidad(db_session, esc, nombre="Base lejana", bando="azul", tipo="base", clase="base_aerea", lat=6.0, lon=0.0, velocidad_kmh=0)
     _jugar(db_session, esc)
     assert db_session.query(Orden).filter(Orden.unidad_id == lanzador.id).count() == 0
+
+
+def test_una_base_no_lanza_un_grupo_de_caza_nuevo_en_cada_decision(db_session):
+    """Ante aviacion enemiga a la vista, la base lanza un grupo y espera (30 min en nivel normal) para el siguiente."""
+    adversario._ULTIMO_DESPEGUE.clear()
+    esc = _escenario(db_session)
+    esc.ia_azul = True
+    db_session.commit()
+    base = _unidad(db_session, esc, nombre="Base", bando="azul", tipo="base", clase="base_aerea", lat=0.0, lon=0.0,
+                   velocidad_kmh=0, alcance_km=25, deteccion_km=300)
+    _unidad(db_session, esc, nombre="Intruso", bando="rojo", tipo="aerea", clase="caza", lat=0.3, lon=0.0,
+            velocidad_kmh=900, alcance_km=80, autonomia_km=1800)
+
+    def despegues():
+        return db_session.query(Orden).filter(Orden.escenario_id == esc.id, Orden.unidad_id == base.id,
+                                              Orden.tipo == "despegar").count()
+
+    _jugar(db_session, esc)
+    assert despegues() == 1
+    esc.sim_segundos = 10 * 60.0
+    _jugar(db_session, esc)
+    assert despegues() == 1  # 10 min despues: todavia espera
+    esc.sim_segundos = 31 * 60.0
+    _jugar(db_session, esc)
+    assert despegues() == 2

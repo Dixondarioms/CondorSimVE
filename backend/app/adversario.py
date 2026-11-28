@@ -56,6 +56,9 @@ REABASTECER = 20  # % de combustible o municion por debajo del cual una unidad d
 RELACION_MINIMA = 0.6  # ataque propio / defensa del blanco (de su clase) para atacar en tierra
 APROXIMACION = 0.8  # se acerca hasta este factor de su alcance
 GRUPO_CAZA = 2  # aeronaves por grupo que lanza una base
+# ultimo despegue ordenado por la IA desde cada base: (escenario, base) -> segundos simulados (si el servidor se
+# reinicia, se vuelve a esperar desde cero: no hace falta guardarlo)
+_ULTIMO_DESPEGUE: dict[tuple[int, int], float] = {}
 IA_CADA_S = 300.0  # segundos simulados entre dos decisiones del adversario (5 min: a 60x, cada 5 s reales)
 MISMO_DESTINO_KM = 3.0  # un destino nuevo a menos de esto (o del 10 % de lo que falta) es la misma orden
 VARADA_RECUERDA_S = 3 * 3600.0  # tiempo simulado que recuerda que una unidad no pudo llegar a un destino...
@@ -65,13 +68,15 @@ NIVELES = {
     # relacion: ataque/defensa minima para atacar en tierra; regreso: puntos de combustible sobre el de regreso;
     # aproximacion: fraccion de su alcance a la que se acerca; persecucion_km: hasta donde va por un blanco en tierra;
     # evita_antiaerea: tambien las aeronaves armadas evitan acercarse a la antiaerea conocida (salvo para batirla);
-    # cazas_por_enemigo: cazas propios en vuelo por cada aeronave enemiga a la vista antes de dejar de lanzar mas
+    # cazas_por_enemigo: cazas propios en vuelo por cada aeronave enemiga a la vista antes de dejar de lanzar mas;
+    # espera_despegue_min: minutos simulados entre dos grupos lanzados desde la misma base (sin esto, la IA lanzaba un
+    # grupo nuevo en cada decision mientras perdiera los anteriores)
     "prudente": {"relacion": 0.9, "regreso": 10, "aproximacion": 0.9, "persecucion_km": 30, "evita_antiaerea": True,
-                 "cazas_por_enemigo": 1.0},
+                 "cazas_por_enemigo": 1.0, "espera_despegue_min": 45},
     "normal": {"relacion": 0.6, "regreso": 0, "aproximacion": 0.8, "persecucion_km": 60, "evita_antiaerea": False,
-               "cazas_por_enemigo": 1.0},
+               "cazas_por_enemigo": 1.0, "espera_despegue_min": 30},
     "agresiva": {"relacion": 0.35, "regreso": -10, "aproximacion": 0.7, "persecucion_km": 150, "evita_antiaerea": False,
-                 "cazas_por_enemigo": 2.0},
+                 "cazas_por_enemigo": 2.0, "espera_despegue_min": 20},
 }
 PRIORIDAD = {"antiaerea": 1.6, "radar": 1.5, "guerra_electronica": 1.4, "lanzador_misiles": 1.4, "base_aerea": 1.3,
              "portaaviones": 1.3, "destructor": 1.2, "fragata": 1.2, "artilleria": 1.2, "caza": 1.2,
@@ -394,8 +399,13 @@ class _Turno:
                          and catalogo.perfil(a).ataque_vs.get("aerea", 0) >= 1.0]
         if not aviones_enemigos or len(cazas_propios) > len(aviones_enemigos) * self.nivel["cazas_por_enemigo"]:
             return
+        ahora = self.esc.sim_segundos or 0.0
+        clave = (self.esc.id, b.id)
+        if ahora - _ULTIMO_DESPEGUE.get(clave, -1e12) < self.nivel.get("espera_despegue_min", 30) * 60.0:
+            return  # la base ya lanzo un grupo hace poco
         for modelo in self.modelos_caza(b):
             if self.ordenar(b, tipo="despegar", modelo=modelo, aeronaves=GRUPO_CAZA):
+                _ULTIMO_DESPEGUE[clave] = ahora
                 return
 
     def modelos_caza(self, b):
