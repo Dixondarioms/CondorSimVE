@@ -465,7 +465,7 @@
     },
     {
       id: "zonas", seccion: "Defensa aérea y doctrina", titulo: "Áreas de patrulla y zonas de exclusión o de no vuelo",
-      claves: "zona zonas area areas de patrulla exclusion no vuelo poligono dibujar intrusion intruso armas libres sector referencia acompañe acompaña unidad circulo radio alrededor burbuja se mueve con la unidad",
+      claves: "kml google earth importar zona zonas area areas de patrulla exclusion no vuelo poligono dibujar intrusion intruso armas libres sector referencia acompañe acompaña unidad circulo radio alrededor burbuja se mueve con la unidad",
       texto: `<p>En la tarjeta <b>Áreas y zonas</b> (panel derecho) elija el tipo, escriba un nombre y pulse <b>Dibujar en el
         mapa</b>: clic en cada vértice y, para terminar, clic en el primero. El director las dibuja para todos o para un
         bando; cada bando, las suyas (el otro bando no las ve).</p>
@@ -480,7 +480,10 @@
         <p><b>Zonas que acompañan a una unidad</b>: seleccione una unidad propia y marque <b>Que acompañe a la unidad
         seleccionada</b> antes de dibujar, o escriba un <b>Radio</b> y pulse <b>Círculo alrededor de la unidad</b> (por
         ejemplo, una zona de exclusión de 20 km alrededor de una fragata o un área de patrulla sobre un grupo naval). La zona
-        se mueve con la unidad; si la unidad se pierde, queda donde estaba.</p>`,
+        se mueve con la unidad; si la unidad se pierde, queda donde estaba.</p>
+        <p><b>Importar de Google Earth (KML)…</b> trae lo ya dibujado en Google Earth: los polígonos quedan como zonas del
+        tipo elegido, las líneas como líneas de fase y los puntos como puntos de control, con su nombre. En Google Earth:
+        clic derecho sobre el lugar o la carpeta → «Guardar lugar como…» → tipo KML.</p>`,
     },
     {
       id: "defensa-aerea", seccion: "Defensa aérea y doctrina", titulo: "Radares y defensa antiaérea",

@@ -1386,12 +1386,14 @@
     const g = app.capas.informes;
     if (!g) return;
     g.clearLayers();
-    const detalle = (inf) => `${escapar(inf.fuente || "Informe")} (turno ${inf.turno}${inf.hasta_turno ? `, vigente hasta el ${inf.hasta_turno}` : ""}): ${escapar(inf.descripcion)}`;
+    // sin fuente (avisos del motor con lugar: vencen a la hora siguiente), el rombo dice que es
+    const fuenteDe = (inf) => inf.fuente || { combate: "Combate", despegue: "Despegue", logistica: "Logística", ciber: "Ciber" }[inf.tipo] || "Informe";
+    const detalle = (inf) => `${escapar(fuenteDe(inf))} (turno ${inf.turno}${inf.hasta_turno ? `, vigente hasta el ${inf.hasta_turno}` : ""}): ${escapar(inf.descripcion)}`;
     const puntos = informes.map((inf) => { const p = app.map.latLngToLayerPoint([inf.lat, inf.lon]); return { x: p.x, y: p.y }; });
     for (const grupo of Logica.agruparCercanos(puntos, RADIO_INFORMES)) {
       const miembros = grupo.miembros.map((i) => informes[i]);
       const unico = miembros.length === 1;
-      const texto = unico ? (miembros[0].fuente || "Informe") : `${miembros.length} informes`;
+      const texto = unico ? fuenteDe(miembros[0]) : `${miembros.length} informes`;
       const lugar = unico ? [miembros[0].lat, miembros[0].lon] : app.map.layerPointToLatLng([grupo.x, grupo.y]);
       const lista = miembros.slice(0, 8).map(detalle).join("<br>") + (miembros.length > 8 ? `<br>… y ${miembros.length - 8} más (acerque el mapa)` : "");
       L.marker(lugar, {
@@ -2950,6 +2952,43 @@
     while (caja.children.length > 4) caja.lastChild.remove();
     setTimeout(() => { div.classList.add("saliendo"); setTimeout(() => div.remove(), 700); }, DURACION_AVISO_MS);
   }
+
+  // ---------- importar de Google Earth (kml.js): poligonos -> zonas, lineas -> lineas de fase, puntos -> puntos de control
+  $("zona-kml").addEventListener("click", () => {
+    if (!app.escenarioId) return toast("Elija primero un escenario.");
+    $("zona-kml-archivo").value = "";
+    $("zona-kml-archivo").click();
+  });
+  $("zona-kml-archivo").addEventListener("change", async () => {
+    const archivo = $("zona-kml-archivo").files[0];
+    if (!archivo) return;
+    if (/\.kmz$/i.test(archivo.name)) return toast("Es un KMZ: en Google Earth guárdelo como KML (Guardar lugar como… → tipo KML).");
+    const figuras = Kml.leerKml(await archivo.text());
+    if (!figuras.length) return toast("El archivo no tiene polígonos, líneas ni puntos de Google Earth.");
+    const bando = esInstructor() ? $("zona-bando").value : undefined;
+    const hechas = [];
+    const fallas = [];
+    for (const f of figuras) {
+      const nombre = f.nombre || (f.tipo === "poligono" ? "Zona importada" : "Importado");
+      try {
+        if (f.tipo === "poligono") {
+          await api("POST", rutaEsc("/zonas"), { tipo: $("zona-tipo").value, nombre, puntos: f.puntos, bando,
+            armas: !$("zona-armas-fila").hidden && $("zona-armas").checked }, true);
+        } else {
+          const geometria = f.tipo === "linea"
+            ? { type: "LineString", coordinates: f.puntos.map(([lat, lon]) => [lon, lat]) }
+            : { type: "Point", coordinates: [f.puntos[0][1], f.puntos[0][0]] };
+          await api("POST", rutaEsc("/graficos"), { tipo: f.tipo === "linea" ? "linea_fase" : "punto_control", etiqueta: nombre.slice(0, 40),
+            geometria, ...(esInstructor() ? { bando } : {}) }, true);
+        }
+        hechas.push(f);
+      } catch (e) {
+        fallas.push(`${nombre}: ${e.message || e}`);
+      }
+    }
+    toast(`Importado de Google Earth: ${Kml.resumen(hechas)}`
+      + (fallas.length ? `. No se pudieron ${fallas.length}: ${fallas.slice(0, 3).join(" · ")}` : "."), !fallas.length);
+  });
 
   // ---------- avisos por voz (voz.js): preferencias de este puesto ----------
   app.voz = window.Voz ? Voz.crear() : null;

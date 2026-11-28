@@ -1227,6 +1227,10 @@
                 <label class="mini">Radio (km)<input id="zona-radio" type="number" min="1" max="300" step="1" value="20" inputmode="numeric"></label>
                 <button type="button" id="zona-circulo" class="mini secundario" title="Un círculo con ese radio alrededor de la unidad seleccionada">Círculo alrededor de la unidad</button>
               </div>
+              <div class="fila">
+                <button type="button" id="zona-kml" class="mini secundario" title="Polígonos → zonas del tipo elegido arriba; líneas → líneas de fase; puntos → puntos de control. En Google Earth: clic derecho → «Guardar lugar como…» → KML">Importar de Google Earth (KML)…</button>
+                <input type="file" id="zona-kml-archivo" accept=".kml,application/vnd.google-earth.kml+xml" hidden>
+              </div>
               <p class="ayuda">Un <b>área de patrulla</b> la recorre la unidad que recibe la orden Patrullar sobre ella, y ataca lo que entra si su doctrina lo permite. Quien cruza una <b>zona de exclusión</b> (todo lo que se mueve) o de <b>no vuelo</b> (aeronaves) dispara una alerta. Con <b>Que acompañe a la unidad seleccionada</b>, la zona se mueve con esa unidad.</p>
             </div>
             <ul id="zonas-lista" class="zonas-lista"></ul>
@@ -1565,6 +1569,7 @@
   <script src="/static/js/aguila.js"></script>
   <script src="/static/js/interfaz.js"></script>
   <script src="/static/js/voz.js"></script>
+  <script src="/static/js/kml.js"></script>
   <script src="/static/js/app.js"></script>
 </body>
 </html>
