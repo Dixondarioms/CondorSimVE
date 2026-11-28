@@ -269,14 +269,11 @@ def estado_para(
         # la interferencia no es secreta: el interferido la sufre y el emisor queda localizado
         "interferencias": [ge_mod.serializar(z) for z in ge_mod.contexto(db, escenario).zonas],
         "clima_zonas": [clima_mod.serializar(z) for z in clima_mod.zonas_de(db, escenario)],
-        # informes con posicion todavia vigentes (se dibujan en el mapa del bando destinatario): los inyectados por el
-        # director, las evaluaciones de daño, los avisos de rescate... siempre tienen vencimiento. Los avisos del motor
-        # en tiempo real llevan posicion (para ir al lugar con un clic) pero no vencen: no son informes del mapa.
+        # informes inyectados con posicion todavia vigentes (se dibujan en el mapa del bando destinatario)
         "informes": [
             {"id": e.id, "turno": e.turno, "tipo": e.tipo, "descripcion": e.descripcion, "lat": e.lat, "lon": e.lon,
              "hasta_turno": e.hasta_turno, "fuente": e.fuente or ""}
-            for e in q_eventos.filter(Evento.lat.isnot(None), Evento.hasta_turno.isnot(None),
-                                      Evento.hasta_turno >= escenario.turno_actual)
+            for e in q_eventos.filter(Evento.lat.isnot(None), or_(Evento.hasta_turno.is_(None), Evento.hasta_turno >= escenario.turno_actual))
         ],
         # misiones aereas: cada bando solo las suyas (el instructor y el observador, todas)
         "misiones": [misiones_mod.serializar(m) for m in misiones_mod.visibles_para(db, escenario, rol)],
