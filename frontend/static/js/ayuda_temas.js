@@ -681,6 +681,17 @@
       texto: `<p>En la tarjeta <b>Comunicaciones</b> (derecha) se escriben mensajes al resto del bando. Las comunicaciones pueden
         tener demoras o pérdidas si el director las simula.</p>`,
     },
+    {
+      id: "voz", seccion: "Estado Mayor (TIEM)", titulo: "Avisos por voz",
+      claves: "voz avisos hablar radio audio sonido parlante leer alertas en voz alta helena locutor",
+      texto: `<p>En el menú de su usuario (arriba a la derecha) → <b>Avisos por voz…</b> puede hacer que las alertas de su
+        bando se lean en voz alta, como por radio, con un tono antes de cada aviso. Elija si quiere oír <b>solo las
+        críticas</b> (pérdidas, ataques, intrusiones) o <b>todas</b>, la voz y la velocidad, y pruébelo con
+        <b>Probar</b>.</p>
+        <p>Usa las voces en español que trae el equipo, así que funciona sin internet; cada puesto elige lo suyo y oye solo
+        lo de su bando. Si el equipo no tiene voces en español, se pueden agregar en Windows: Configuración → Hora e
+        idioma → Voz.</p>`,
+    },
     // ------------------------------------------------------------------ informe
     {
       id: "informe", seccion: "Informe y repetición", titulo: "Informe, repetición y rúbrica",

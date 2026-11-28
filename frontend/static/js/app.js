@@ -2917,6 +2917,7 @@
     const texto = m.texto.replace(/^\[\d\d:\d\d\]\s*/, "");
     app.textosAlertas.add(m.texto);
     app.ultimaAlerta = m;
+    if (app.voz) app.voz.alerta(m);  // avisos por voz (voz.js)
     app.alertas.unshift({ nivel: m.nivel, texto, turno: app.data ? app.data.escenario.turno_actual : 0, horaVivo: hora,
       lat: m.lat, lon: m.lon, nueva: true, causa: m.causa });
     app.alertasSinLeer += 1;
@@ -2932,6 +2933,33 @@
     while (caja.children.length > 4) caja.lastChild.remove();
     setTimeout(() => { div.classList.add("saliendo"); setTimeout(() => div.remove(), 700); }, DURACION_AVISO_MS);
   }
+
+  // ---------- avisos por voz (voz.js): preferencias de este puesto ----------
+  app.voz = window.Voz ? Voz.crear() : null;
+  function mostrarDlgVoz() {
+    $("menu-perfil").hidden = true;
+    const v = app.voz;
+    const p = v ? v.preferencias() : Voz.POR_DEFECTO;
+    const voces = v ? v.voces() : [];
+    llenarSelect($("voz-voz"), [["", "Automática (la mejor en español)"], ...voces.map((x) => [x.name, `${x.name} (${x.lang})`])]);
+    $("voz-voz").value = voces.some((x) => x.name === p.voz) ? p.voz : "";
+    $("voz-activa").checked = !!p.activa;
+    $("voz-nivel").value = p.nivel;
+    $("voz-velocidad").value = String(p.velocidad);
+    $("voz-tono").checked = !!p.tono;
+    $("voz-aviso").hidden = !!(v && v.disponible() && voces.length);
+    if (!$("dlg-voz").open) $("dlg-voz").showModal();
+  }
+  function guardarVoz() {
+    if (!app.voz) return;
+    app.voz.configurar({ activa: $("voz-activa").checked, nivel: $("voz-nivel").value, voz: $("voz-voz").value,
+      velocidad: parseFloat($("voz-velocidad").value) || 1, tono: $("voz-tono").checked });
+  }
+  $("btn-voz").addEventListener("click", mostrarDlgVoz);
+  ["voz-activa", "voz-nivel", "voz-voz", "voz-velocidad", "voz-tono"].forEach((id) => $(id).addEventListener("change", guardarVoz));
+  $("voz-probar").addEventListener("click", () => { guardarVoz(); if (app.voz) app.voz.probar(); });
+  // las voces del sistema llegan despues de cargar la pagina: si el dialogo esta abierto, se vuelve a llenar
+  if (window.speechSynthesis) window.speechSynthesis.addEventListener("voiceschanged", () => { if ($("dlg-voz").open) mostrarDlgVoz(); });
 
   function actualizarPausaAuto(esc) {
     const visible = esc.estado === "pausado" && !!esc.pausa_motivo;

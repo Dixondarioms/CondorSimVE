@@ -119,6 +119,7 @@
           <div id="menu-perfil" class="menu" hidden>
             <b id="mp-nombre"></b>
             <span id="mp-rol" class="sec"></span>
+            <button id="btn-voz" type="button" class="secundario" title="Leer las alertas en voz alta, como por radio">Avisos por voz…</button>
             <button id="btn-cambiar-clave" type="button" class="secundario">Cambiar contraseña</button>
             <button id="btn-logout" type="button" class="secundario">Cerrar sesión</button>
           </div>
@@ -1493,6 +1494,27 @@
       <button>Cerrar</button>
     </form>
   </dialog>
+  <dialog id="dlg-voz" aria-labelledby="voz-titulo">
+    <form method="dialog">
+      <h3 id="voz-titulo">Avisos por voz</h3>
+      <p class="ayuda">Las alertas de su bando se leen en voz alta, como por radio, con las voces en español de este equipo
+        (funciona sin internet). Cada puesto elige lo suyo.</p>
+      <label class="chk"><input type="checkbox" id="voz-activa"><span>Leer las alertas en voz alta</span></label>
+      <div class="grid">
+        <label class="mini">Qué leer
+          <select id="voz-nivel"><option value="criticas">Solo las críticas (pérdidas, ataques, intrusiones…)</option><option value="todas">Todas las alertas</option></select>
+        </label>
+        <label class="mini">Voz<select id="voz-voz"></select></label>
+        <label class="mini">Velocidad<input type="range" id="voz-velocidad" min="0.8" max="1.4" step="0.05"></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="voz-tono"><span>Tono de radio antes de cada aviso</span></label>
+      <p id="voz-aviso" class="ayuda advertencia" hidden>Este navegador no tiene voces en español instaladas: no podrá leer los avisos.</p>
+      <div class="fila">
+        <button type="button" id="voz-probar" class="secundario">Probar</button>
+        <button type="submit" class="primario">Listo</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="dlg-arma" class="dlg-arma" aria-labelledby="arma-titulo">
     <h3 id="arma-titulo">Arma</h3>
     <div id="arma-cuerpo"></div>
@@ -1534,6 +1556,7 @@
   <script src="/static/js/infraestructura.js"></script>
   <script src="/static/js/aguila.js"></script>
   <script src="/static/js/interfaz.js"></script>
+  <script src="/static/js/voz.js"></script>
   <script src="/static/pruebas/arnes.js"></script>
   <script src="/static/js/app.js"></script>
 </body>
