@@ -600,13 +600,15 @@
     // ------------------------------------------------------------------ mapa
     {
       id: "capas", seccion: "El mapa", titulo: "Capas, estelas y símbolos",
-      claves: "capas mapa estela estelas rastro donde estuvo simbolos app-6 miniaturas cobertura niebla alcances relieve satelite zoom",
+      claves: "capas mapa estela estelas rastro donde estuvo simbolos app-6 miniaturas cobertura niebla alcances relieve satelite zoom informes rombos amarillos inteligencia",
       texto: `<p>En la tarjeta <b>Capas</b> (derecha) se enciende o apaga lo que muestra el mapa: terreno, cobertura de detección,
         niebla de guerra, unidades, alcances (al acercarse), últimos contactos, gráficos tácticos, objetivos, infraestructura,
         guerra electrónica, meteorología y misiones.</p>
         <ul><li><b>Estelas de movimiento</b>: la línea por donde pasó cada unidad, más tenue cuanto más vieja. Puede elegir su
         largo (de 10 minutos a 3 horas simuladas).</li>
-        <li><b>Símbolos militares (APP-6)</b> en lugar de las miniaturas.</li></ul>`,
+        <li><b>Símbolos militares (APP-6)</b> en lugar de las miniaturas.</li>
+        <li><b>Informes de inteligencia</b>: los rombos amarillos. Los que quedan muy juntos se muestran como uno solo
+        («5 informes»); pase el cursor para leerlos todos, o acerque el mapa para separarlos.</li></ul>`,
     },
     {
       id: "clima", seccion: "El mapa", titulo: "Clima, lluvia, tormentas y noche",

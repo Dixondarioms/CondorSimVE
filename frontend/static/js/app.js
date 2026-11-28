@@ -627,11 +627,15 @@
       map, capa: c.aerodromos,
       alCargar: () => { if (app.data) { app.aerodromos.actualizar(app.data.unidades); dibujarUnidades(app.data.unidades); } },
     });
-    const fronteras = L.geoJSON(null, { style: { color: "#1a1a1a", weight: 2.5, fill: false } }).addTo(c.referencias);
-    const estados = L.geoJSON(null, { style: { color: "#333", weight: 1, dashArray: "4 4", fill: false, opacity: 0.7 } }).addTo(c.referencias);
-    const rios = L.geoJSON(null, { style: { color: "#2f6fb0", weight: 1.5 } }).addTo(c.referencias);
+    // fronteras, estados, rios, lagos y carreteras de todas las regiones son decenas de miles de lineas: van en un solo
+    // lienzo (canvas) en vez de un elemento SVG por linea
+    const lineas = L.canvas({ padding: 0.5 });
+    const fronteras = L.geoJSON(null, { renderer: lineas, interactive: false, style: { color: "#1a1a1a", weight: 2.5, fill: false } }).addTo(c.referencias);
+    const estados = L.geoJSON(null, { renderer: lineas, interactive: false, style: { color: "#333", weight: 1, dashArray: "4 4", fill: false, opacity: 0.7 } }).addTo(c.referencias);
+    const rios = L.geoJSON(null, { renderer: lineas, interactive: false, style: { color: "#2f6fb0", weight: 1.5 } }).addTo(c.referencias);
     // carreteras reales (tools/preparar_vias.py): se ven al acercar el mapa (ajustarPorZoom)
     c.carreteras = L.geoJSON(null, {
+      renderer: lineas,
       style: (f) => (f.properties.nivel === 2 ? { color: "#e8b04a", weight: 2, opacity: 0.9 } : { color: "#c99a55", weight: 1.1, opacity: 0.75 }),
       interactive: false,
     });
@@ -640,20 +644,26 @@
       style: { color: "#2ecc71", weight: 6, opacity: 0.85, lineCap: "butt" },
       onEachFeature: (f, capa) => capa.bindTooltip(Logica.textoTramoPro(f.properties), { sticky: true }),
     });
-    const lagos = L.geoJSON(null, { style: { color: "#2f6fb0", weight: 1, fillColor: "#78aacd", fillOpacity: 0.7 } }).addTo(c.referencias);
+    const lagos = L.geoJSON(null, { renderer: lineas, interactive: false, style: { color: "#2f6fb0", weight: 1, fillColor: "#78aacd", fillOpacity: 0.7 } }).addTo(c.referencias);
     // ciudades: cada una con su nivel (lp1 a lp4) para que ajustarPorZoom esconda de lejos las chicas y los nombres
     const lugarNuevo = Logica.filtroLugaresRepetidos();
+    // ciudades de todas las regiones (~1.000, cada una con su nombre fijo): solo van al mapa las de la vista
+    // (actualizarLugares); con todas, cada paso del zoom reubicaba los mil nombres y el mapa se movia 4 veces mas lento
+    app.lugaresTodos = [];
+    c.lugares = L.layerGroup().addTo(c.referencias);
     const lugares = L.geoJSON(null, {
       filter: (f) => lugarNuevo(f.properties.name || "", ...f.geometry.coordinates),
       pointToLayer: (f, ll) => {
         const n = Logica.nivelLugar(f.properties.pop);
         const m = L.circleMarker(ll, { radius: n === 1 ? 3.5 : 3, color: "#222", weight: 1, fillColor: "#fff", fillOpacity: 1, className: `lugar-punto lp${n}` });
         m.bindTooltip(f.properties.name || "", { permanent: true, direction: "right", className: `nombre-lugar lp${n}`, offset: [4, 0] });
-        return m;
+        app.lugaresTodos.push(m);
+        return L.layerGroup(); // la ciudad la pone actualizarLugares, no esta capa
       },
-    }).addTo(c.referencias);
+    });
+    const cargarLugares = { addData(g) { lugares.addData(g); actualizarLugares(); } };
     for (const m of mapas) {
-      for (const [archivo, capa] of [["fronteras", fronteras], ["estados", estados], ["rios", rios], ["lagos", lagos], ["lugares", lugares], ["carreteras", c.carreteras], ["tramos_pro", c.tramos_pro]]) {
+      for (const [archivo, capa] of [["fronteras", fronteras], ["estados", estados], ["rios", rios], ["lagos", lagos], ["lugares", cargarLugares], ["carreteras", c.carreteras], ["tramos_pro", c.tramos_pro]]) {
         fetch(`/static/geo/${m.id}/${archivo}.geojson`).then((r) => (r.ok ? r.json() : null)).then((g) => { if (g) capa.addData(g); }).catch(() => {});
       }
     }
@@ -680,7 +690,7 @@
     app.rendererEstelas = L.canvas({ padding: 0.3 });
     app.meteo = ClimaMapa.crear({ L, mapa: map, capa: c.meteorologia, etiqueta: Logica.etiquetaClima, texto: Logica.textoZonaClima, escapar });
     try { if (localStorage.getItem("condor.vistaClima") === "satelite") app.meteo.fijarVista("satelite", 0); } catch (_) { /* sin almacenamiento */ }
-    app.capaActiva = { terreno: true, estelas: true, cobertura: false, niebla: esBando(app.usuario.rol), unidades: true, alcances: true, contactos: true, referencias: true, graficos: true, bases_ven: true, aerodromos: true, objetivos: true, infraestructura: true, ge: true, meteorologia: true, misiones: true, zonas: true, aerovias: true, tramos_pro: false };
+    app.capaActiva = { terreno: true, estelas: true, cobertura: false, niebla: esBando(app.usuario.rol), unidades: true, alcances: true, contactos: true, informes: true, referencias: true, graficos: true, bases_ven: true, aerodromos: true, objetivos: true, infraestructura: true, ge: true, meteorologia: true, misiones: true, zonas: true, aerovias: true, tramos_pro: false };
     if (app.capaActiva.niebla) c.niebla.addTo(map);
 
     let pendiente = null;
@@ -697,12 +707,13 @@
     });
     map.on("click", alClickMapa);
     map.on("contextmenu", menuDelMapa);
-    map.on("moveend", () => despejarRotulos());
+    map.on("moveend", () => { despejarRotulos(); actualizarLugares(); });
     map.on("movestart zoomstart", () => Interfaz.cerrarMenu());
     map.on("zoomend", () => {
       app.flechas.forEach((f) => f.actualizar());
       ajustarPorZoom();
       if (app.data && !(app.informe && app.informe.activo())) dibujarUnidades(app.data.unidades); // el tamaño de las unidades depende del zoom
+      dibujarInformes(app.informesActuales || []); // los que se tocan en pantalla se agrupan segun el zoom
     });
   }
 
@@ -715,7 +726,7 @@
     else if (nombre === "unidades") { poner(g.unidades, encendida); poner(g.ordenes, encendida); poner(g.obras, encendida); ajustarPorZoom(); if (encendida) app.flechas.forEach((f) => f.actualizar()); }
     else if (nombre === "alcances") ajustarPorZoom();
     else if (nombre === "graficos") poner(app.graficos.capa, encendida);
-    else if (nombre === "contactos") { poner(g.contactos, encendida); poner(g.informes, encendida); poner(g.incertidumbre, encendida); }
+    else if (nombre === "contactos") { poner(g.contactos, encendida); poner(g.incertidumbre, encendida); }
     else if (nombre === "estelas") { poner(g.estelas, encendida); dibujarEstelas(); }
     else if (g[nombre]) poner(g[nombre], encendida);
   }
@@ -1019,6 +1030,20 @@
     if (carreteras) {
       if (z >= Logica.ZOOM_CARRETERAS) app.capas.referencias.addLayer(carreteras);
       else app.capas.referencias.removeLayer(carreteras);
+    }
+    actualizarLugares();
+  }
+
+  /** Solo las ciudades que se ven (con un margen) estan en el mapa: sus nombres fijos son elementos de la pagina y se
+   * reubican en cada paso del zoom. */
+  function actualizarLugares() {
+    if (!app.map || !app.lugaresTodos || !app.capas.lugares) return;
+    const vista = app.map.getBounds().pad(0.5);
+    const g = app.capas.lugares;
+    for (const m of app.lugaresTodos) {
+      const ver = vista.contains(m.getLatLng());
+      if (ver && !g.hasLayer(m)) g.addLayer(m);
+      else if (!ver && g.hasLayer(m)) g.removeLayer(m);
     }
   }
 
@@ -1351,16 +1376,27 @@
     despejarRotulos();  // la elegida muestra su nombre aunque lo tape otra
   }
 
-  /** Informes inyectados con posicion (inteligencia, poblacion...): rombo amarillo con la fuente, hasta que caduquen. */
+  /** Informes inyectados con posicion (inteligencia, poblacion...): rombo amarillo con la fuente, hasta que caduquen.
+   * Los que quedan a menos de RADIO_INFORMES px en pantalla se juntan en un solo rombo «N informes» (se recalcula al
+   * cambiar el zoom): sobre el frente se amontonaban y tapaban las unidades. */
+  const RADIO_INFORMES = 46;
   function dibujarInformes(informes) {
+    app.informesActuales = informes;
     const g = app.capas.informes;
+    if (!g) return;
     g.clearLayers();
-    for (const inf of informes) {
-      const fuente = inf.fuente || "Informe";
-      L.marker([inf.lat, inf.lon], {
-        icon: L.divIcon({ className: "informe-marca", iconSize: [90, 36], iconAnchor: [45, 8], html: `<span class="rombo"></span><span class="fuente">${escapar(fuente)}</span>` }),
+    const detalle = (inf) => `${escapar(inf.fuente || "Informe")} (turno ${inf.turno}${inf.hasta_turno ? `, vigente hasta el ${inf.hasta_turno}` : ""}): ${escapar(inf.descripcion)}`;
+    const puntos = informes.map((inf) => { const p = app.map.latLngToLayerPoint([inf.lat, inf.lon]); return { x: p.x, y: p.y }; });
+    for (const grupo of Logica.agruparCercanos(puntos, RADIO_INFORMES)) {
+      const miembros = grupo.miembros.map((i) => informes[i]);
+      const unico = miembros.length === 1;
+      const texto = unico ? (miembros[0].fuente || "Informe") : `${miembros.length} informes`;
+      const lugar = unico ? [miembros[0].lat, miembros[0].lon] : app.map.layerPointToLatLng([grupo.x, grupo.y]);
+      const lista = miembros.slice(0, 8).map(detalle).join("<br>") + (miembros.length > 8 ? `<br>… y ${miembros.length - 8} más (acerque el mapa)` : "");
+      L.marker(lugar, {
+        icon: L.divIcon({ className: `informe-marca${unico ? "" : " grupo"}`, iconSize: [90, 36], iconAnchor: [45, 8], html: `<span class="rombo"></span><span class="fuente">${escapar(texto)}</span>` }),
         keyboard: false,
-      }).bindTooltip(`${escapar(fuente)} (turno ${inf.turno}${inf.hasta_turno ? `, vigente hasta el ${inf.hasta_turno}` : ""}): ${escapar(inf.descripcion)}`, { direction: "top", offset: [0, -10] }).addTo(g);
+      }).bindTooltip(lista, { direction: "top", offset: [0, -10] }).addTo(g);
     }
   }
 

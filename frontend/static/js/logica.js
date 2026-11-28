@@ -675,6 +675,25 @@
 
   /** Nombres que se pisan en la pantalla: de cada grupo de puntos a menos de `px` pixeles entre si, solo el primero
    * (el elegido, si esta) muestra su nombre; devuelve los ids que lo esconden. puntos: [{id, x, y, prioridad}]. */
+  /** Agrupa puntos de pantalla {x, y} que quedan a menos de `radio` px del primero de su grupo (en el orden dado).
+   * Devuelve [{x, y, miembros: [indices]}] con (x, y) el centro del grupo. */
+  function agruparCercanos(puntos, radio = 40) {
+    const grupos = [];
+    const usado = new Array(puntos.length).fill(false);
+    for (let i = 0; i < puntos.length; i++) {
+      if (usado[i]) continue;
+      const miembros = [i];
+      usado[i] = true;
+      for (let j = i + 1; j < puntos.length; j++) {
+        if (!usado[j] && Math.hypot(puntos[j].x - puntos[i].x, puntos[j].y - puntos[i].y) < radio) { miembros.push(j); usado[j] = true; }
+      }
+      const x = miembros.reduce((s, k) => s + puntos[k].x, 0) / miembros.length;
+      const y = miembros.reduce((s, k) => s + puntos[k].y, 0) / miembros.length;
+      grupos.push({ x, y, miembros });
+    }
+    return grupos;
+  }
+
   function rotulosTapados(puntos, px = 26) {
     const orden = [...puntos].sort((a, b) => (b.prioridad || 0) - (a.prioridad || 0));
     const visibles = [];
@@ -1555,7 +1574,7 @@
     misilesDisponibles, textoMisil, MAX_MISILES_SALVA, MUNICION_POR_MISIL, PISTA_INOPERATIVA, PARTES_BASE, textoPartesBase,
     esTransporte, embarcada, aBordo, transportesCercanos, CAPACIDAD_TRANSPORTE, esAvionTransporte, capacidadTransporte,
     paracaidistasABordo, puedeLanzarParacaidistas, puedeDesembarcar,
-    distanciaKm, destinoPorRumbo, rumboObjetivo, textoRumbo, siembraMinas, barreMinas, textoDefensaPunto, esAvionAsw, esHeloAsw, alcanceTorpedo, PROFUNDIDADES, APRESTOS, textoApresto, senalesUnidad, estimarRuta, textoPuntoRuta, rotulosTapados, anillosArmas, VELOCIDADES, AYUDA_VELOCIDAD, textoTramo, textoReglaAuto, textoAccionAuto, opcionesDeCarga, cargaParaRol, textoCarga, detalleArmas, fichaDeCodigo, fichasDeCarga, fichasDeUnidad, filasFichaArma, interceptable, ACCIONES_INTERCEPCION, FASES_INTERCEPCION, textoIntercepcion, textoEstimacionIntercepcion, etiquetaCanal, canalesDe, resumenEntrega, TIPOS_GRAFICO, latLngsDe, puedeBorrarGrafico,
+    distanciaKm, destinoPorRumbo, rumboObjetivo, textoRumbo, siembraMinas, barreMinas, textoDefensaPunto, esAvionAsw, esHeloAsw, alcanceTorpedo, PROFUNDIDADES, APRESTOS, textoApresto, senalesUnidad, estimarRuta, textoPuntoRuta, rotulosTapados, agruparCercanos, anillosArmas, VELOCIDADES, AYUDA_VELOCIDAD, textoTramo, textoReglaAuto, textoAccionAuto, opcionesDeCarga, cargaParaRol, textoCarga, detalleArmas, fichaDeCodigo, fichasDeCarga, fichasDeUnidad, filasFichaArma, interceptable, ACCIONES_INTERCEPCION, FASES_INTERCEPCION, textoIntercepcion, textoEstimacionIntercepcion, etiquetaCanal, canalesDe, resumenEntrega, TIPOS_GRAFICO, latLngsDe, puedeBorrarGrafico,
     BANDOS, esBando, pct, fechaUtc, segundosRestantes, formatoTiempo, objetivosDisponibles,
     unidadesConOrdenes, etiquetaClima, textoListos, trayectorias, movimientosDelTurno, puntoEnRuta, lineasCombate, describirCombate,
     turnosReproducibles, RAMAS, ramaDe, agruparPorRama, horaSimulada, textoHora, efectosClima, visibilidadPct,

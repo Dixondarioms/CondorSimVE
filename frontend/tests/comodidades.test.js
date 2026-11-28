@@ -75,3 +75,22 @@ test("de lejos las aeronaves se achican mas y el grupo muestra menos siluetas", 
   assert.equal(L.siluetasGrupo(4, 6), 1);
   assert.equal(L.siluetasGrupo(undefined, 6), 1);
 });
+
+// ---------- informes de inteligencia: los que se tocan en pantalla se agrupan ----------
+const Lg = require("../static/js/logica.js");
+
+test("los informes muy juntos se agrupan en uno y los lejanos quedan solos", () => {
+  const g = Lg.agruparCercanos([{ x: 0, y: 0 }, { x: 10, y: 5 }, { x: 200, y: 0 }, { x: 30, y: -20 }], 46);
+  assert.equal(g.length, 2);
+  assert.deepEqual(g[0].miembros, [0, 1, 3]);
+  assert.deepEqual(g[1].miembros, [2]);
+  assert.ok(Math.abs(g[0].x - 40 / 3) < 1e-9 && Math.abs(g[0].y - (-15 / 3)) < 1e-9);  // el centro del grupo
+  assert.deepEqual(Lg.agruparCercanos([], 46), []);
+});
+
+test("al acercar el mapa los informes se separan", () => {
+  const lejos = [{ x: 0, y: 0 }, { x: 40, y: 0 }];
+  assert.equal(Lg.agruparCercanos(lejos, 46).length, 1);
+  assert.equal(Lg.agruparCercanos(lejos.map((p) => ({ x: p.x * 2, y: p.y })), 46).length, 2);
+});
+

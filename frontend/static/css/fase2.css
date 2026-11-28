@@ -377,6 +377,7 @@ body.planificando-mision #barra-graficos { display: none; }
 .informe-marca { background: none; border: none; }
 .informe-marca .rombo { display: block; width: 16px; height: 16px; margin: 0 auto; transform: rotate(45deg); background: #ffd21f; border: 2px solid #1b1f24; box-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
 .informe-marca .fuente { display: block; margin-top: 4px; font: 700 10px var(--fuente); color: #1b1f24; background: #ffd21f; border-radius: 3px; padding: 1px 5px; white-space: nowrap; text-align: center; }
+.informe-marca.grupo .rombo { width: 20px; height: 20px; box-shadow: 0 0 0 3px rgba(255, 210, 31, .35), 0 1px 4px rgba(0, 0, 0, .6); }
 #btn-evento-posicion.activo { outline: 2px solid var(--azul); }
 
 /* ---- seleccion multiple ---- */
