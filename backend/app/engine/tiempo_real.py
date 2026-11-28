@@ -158,6 +158,7 @@ class Mundo:
     """Lo que el motor recuerda entre pasos y no hace falta guardar: si el servidor se reinicia, se rehace solo."""
 
     visibles: dict = field(default_factory=lambda: {"azul": set(), "rojo": set()})
+    eyecciones: dict = field(default_factory=dict)  # aeronaves perdidas en vuelo que aun no completan una entera
     detectado: bool = False  # ya hubo una deteccion desde que arranco el servidor
     visto_en: dict = field(default_factory=dict)  # (bando, unidad_id) -> segundo simulado en que se la vio
     movio_en: dict = field(default_factory=dict)  # unidad_id -> ultimo segundo simulado en que se movio
@@ -693,6 +694,7 @@ def _logistica(ctx: _Ctx) -> None:
                             fraccion)
         if mant_mod.aplica(ctx.esc):
             _mantenimiento(ctx, fraccion)
+        _rescates(ctx)  # busqueda y rescate en combate (engine/rescate.py)
     if ctx.t - m.cisternas_en >= CISTERNA_CADA_S:
         minutos = (ctx.t - m.cisternas_en) / 60.0
         m.cisternas_en = ctx.t
@@ -2396,11 +2398,45 @@ def _defensa_aerea(ctx: _Ctx) -> None:
                 bat.municion = max(0.0, 100.0 * (1 - usados / total))
 
 
+def _eyecciones(ctx: _Ctx, u: Unidad, perdida: float) -> None:
+    """Tripulantes de las aeronaves que un grupo en vuelo pierde (engine/rescate.py): se suman las perdidas parciales
+    hasta completar aeronaves enteras; los que se eyectan quedan aislados en el lugar, a la espera del rescate."""
+    if not aeronaves_mod.en_vuelo(u) or catalogo.es_misil(u):
+        return
+    acum = ctx.mundo.eyecciones
+    acum[u.id] = acum.get(u.id, 0.0) + (u.aeronaves or 1) * min(perdida, u.fuerza) / 100.0
+    enteras = math.floor(acum[u.id] + 1e-6)
+    if enteras < 1:
+        return
+    acum[u.id] -= enteras
+    d = rescate_mod.registrar(ctx.esc, u, enteras, ctx.esc.turno_actual, ctx.terreno)
+    if d is not None:
+        texto = (f"{d['tripulantes']} tripulante(s) de {u.nombre} se eyectaron "
+                 f"({'en el agua' if d['medio'] == 'agua' else 'en tierra'}): esperan rescate (CSAR).")
+        ctx.evento("combate", u.bando, texto, d["lat"], d["lon"])
+        ctx.alerta("perdida", u.bando, texto, d["lat"], d["lon"], "critica")
+
+
+def _rescates(ctx: _Ctx) -> None:
+    """Un helicoptero propio en vuelo a RADIO_RESCATE_KM o menos de una tripulacion aislada la recoge."""
+    if not any(d["estado"] == "aislado" for d in rescate_mod.lista(ctx.esc)):
+        return
+    for h in ctx.lista:
+        if h.estado != "activa" or not aeronaves_mod.en_vuelo(h) or not rescate_mod.puede_rescatar(h):
+            continue
+        for d in rescate_mod.rescatar(ctx.esc, h, ctx.esc.turno_actual):
+            texto = f"{h.nombre} rescató a {d['tripulantes']} tripulante(s) de {d['grupo']}."
+            ctx.evento("logistica", h.bando, texto, d["lat"], d["lon"])
+            ctx.alerta("mision", h.bando, texto, d["lat"], d["lon"])
+            ctx.informe.cambios = True
+
+
 def _aplicar_perdidas(ctx: _Ctx) -> None:
     for uid, perdida in ctx.perdidas.items():
         u = ctx.unidades[uid]
         if u.estado != "activa":
             continue
+        _eyecciones(ctx, u, perdida)
         u.fuerza = max(0.0, u.fuerza - perdida)
         if u.fuerza > 0.05:  # el impacto daña uno o dos de sus sistemas (engine/sistemas.py)
             for s in sistemas_mod.recibir(u, perdida, ctx.esc.semilla or 0, ctx.t):

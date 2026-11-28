@@ -271,6 +271,16 @@
         muestra su taller y la cola. La A-4 planifica las salidas con las aeronaves que realmente están listas.</p>`,
     },
     {
+      id: "rescate", seccion: "Aviación", titulo: "Búsqueda y rescate en combate (CSAR)",
+      claves: "rescate csar sar eyeccion eyectado piloto derribado tripulacion aislada capturado helicoptero paracaidas",
+      texto: `<p>Cuando un grupo en vuelo pierde aeronaves, sus tripulantes se eyectan y quedan <b>aislados</b> en el lugar
+        del derribo: el mapa los marca con <b>⛑</b> y la pestaña SITUACIÓN los lista.</p>
+        <ul><li>Un <b>helicóptero propio</b> en vuelo a 5 km o menos los rescata (hasta su capacidad). Lleve al helicóptero
+        con una orden de mover o patrullar sobre el lugar, mejor con cazas que cubran la zona.</li>
+        <li>Si hay tropas enemigas a 10 km o menos pueden <b>capturarlos</b> (menos probable con cazas propios cerca).</li>
+        <li>Pasado su tiempo de supervivencia (en el agua, mucho menor) se dan por perdidos.</li></ul>`,
+    },
+    {
       id: "cargas", seccion: "Aviación", titulo: "Cargas de armamento y existencias de armas",
       claves: "carga cargas armamento misiles bombas aire-aire ataque antibuque sead reconocimiento existencias pañol rearmar municion armas pk probabilidad alcance arma",
       texto: `<p>Al despegar se elige la <b>carga de armamento</b> según el modelo: <i>aire-aire</i>, <i>ataque</i>,

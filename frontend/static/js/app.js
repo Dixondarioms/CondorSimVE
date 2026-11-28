@@ -673,6 +673,7 @@
     c.contactos = L.layerGroup().addTo(map);
     c.incertidumbre = L.layerGroup().addTo(map);  // circulos de incertidumbre de los contactos enemigos
     c.informes = L.layerGroup().addTo(map);
+    c.derribados = L.layerGroup().addTo(map);  // tripulaciones aisladas que esperan rescate (engine/rescate.py)
     c.unidades = L.layerGroup().addTo(map);
     c.ordenes = L.layerGroup().addTo(map);
     c.alcances = L.layerGroup(); // se agrega al acercar el mapa (ajustarPorZoom)
@@ -1397,6 +1398,22 @@
         icon: L.divIcon({ className: `informe-marca${unico ? "" : " grupo"}`, iconSize: [90, 36], iconAnchor: [45, 8], html: `<span class="rombo"></span><span class="fuente">${escapar(texto)}</span>` }),
         keyboard: false,
       }).bindTooltip(lista, { direction: "top", offset: [0, -10] }).addTo(g);
+    }
+  }
+
+  /** Tripulaciones aisladas (eyectadas) que esperan rescate: un paracaidas en el lugar del derribo. */
+  function dibujarDerribados(lista) {
+    const g = app.capas.derribados;
+    if (!g) return;
+    g.clearLayers();
+    for (const d of lista) {
+      if (d.estado !== "aislado") continue;
+      const propio = !esBando(app.usuario.rol) || d.bando === app.usuario.rol;
+      L.marker([d.lat, d.lon], {
+        icon: L.divIcon({ className: `derribado-marca ${d.bando}`, iconSize: [28, 28], iconAnchor: [14, 14], html: "<span>⛑</span>" }),
+        keyboard: false,
+      }).bindTooltip(`${d.tripulantes} tripulante(s) de ${escapar(d.grupo)} ${d.medio === "agua" ? "en el agua" : "en tierra"}`
+        + (propio ? ": esperan rescate. Un helicóptero propio a 5 km o menos los recoge." : " (enemigos)."), { direction: "top" }).addTo(g);
     }
   }
 
@@ -3345,6 +3362,7 @@
     ajustarPorZoom();
     dibujarContactos(data.contactos || []);
     dibujarInformes(data.informes || []);
+    dibujarDerribados(data.derribados || []);
     dibujarObras(data.obras || []);
     dibujarInterferencias(data.interferencias || []);
     dibujarZonasClima(data.clima_zonas || []);

@@ -641,3 +641,9 @@ body.modo-historico #sec-orden { display: none; }
 .mant-ficha > span { display: block; font-size: 11px; letter-spacing: .04em; color: var(--texto-sec); text-transform: uppercase; margin-bottom: 2px; }
 .mant-ficha .barra { height: 5px; background: rgba(255, 255, 255, .08); border-radius: 3px; overflow: hidden; margin-top: 4px; }
 .mant-ficha .barra span { display: block; height: 100%; background: #e8b04a; }
+
+/* tripulaciones aisladas que esperan rescate (engine/rescate.py) */
+.derribado-marca { background: none; border: none; }
+.derribado-marca span { display: block; width: 26px; height: 26px; line-height: 24px; text-align: center; font-size: 15px; border-radius: 50%; background: #fff; border: 2px solid #ff9f1a; box-shadow: 0 0 0 3px rgba(255, 159, 26, .35); animation: derribado 1.6s ease-in-out infinite; }
+.derribado-marca.rojo span { border-color: #e5484d; }
+@keyframes derribado { 50% { box-shadow: 0 0 0 7px rgba(255, 159, 26, .15); } }
