@@ -43,6 +43,7 @@ from app.engine import inteligencia as intel_mod
 from app.engine import warden as warden_mod
 from app.engine import transmisiones as trans_mod
 from app.engine import apresto as apresto_mod
+from app.engine import mantenimiento as mant_mod
 from app.engine import doctrina as doctrina_mod
 from app.engine.vision import cuadro_sensores, unidades_visibles
 from app.models.contacto import Contacto
@@ -64,7 +65,7 @@ CAMPOS_OCULTOS = (
     "base_id", "espera_restante", "mision", "mision_lat", "mision_lon", "blanco_id",
     "emitiendo", "fuego_libre", "stock_combustible", "stock_municion", "dano_pista", "dano_plataforma", "dano_combustible", "refugios",
     "transporte_id", "personal_inicial", "personal_actual", "sistema_da", "pista_largo_m", "pista_util_m", "recorrido",
-    "ruta", "orden_id", "doctrina", "apresto", "velocidad_actual", "contramedidas", "enlace", "iff",
+    "ruta", "orden_id", "doctrina", "apresto", "velocidad_actual", "contramedidas", "enlace", "iff", "mantenimiento",
 )
 TURNOS_ORDENES = 3  # ordenes ya resueltas que viajan con el estado (el historial completo esta en el AAR)
 CAMPOS_SOLO_INSTRUCTOR = ("com_latencia_ms", "com_jitter_ms", "com_perdida_pct", "com_ordenes_pct", "inteligencia", "apresto")
@@ -226,6 +227,7 @@ def estado_para(
                             "despega_en_min": max(0, round(falta / 60)) if falta is not None and u.en_tierra else None}
         else:
             d["apresto"] = None
+        d["mantenimiento"] = mant_mod.publico(u, escenario)  # horas de vuelo y taller (engine/mantenimiento.py)
         if es_bando(rol) and u.bando != rol:
             for oculto in CAMPOS_OCULTOS:
                 d[oculto] = None

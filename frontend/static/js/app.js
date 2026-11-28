@@ -2197,6 +2197,12 @@
           `<button type="button" class="mini ${m === u.apresto.minutos ? "primario" : "secundario"}" data-apresto="${m}">${n}</button>`).join("")}</div>`
           + `<p class="ayuda">${escapar(Logica.textoApresto(u.apresto, u.en_tierra))}</p>`
         : "")
+      + (!oculto && u.mantenimiento && u.estado === "activa"  // horas de vuelo y taller (engine/mantenimiento.py)
+        ? `<div class="mant-ficha"><span>Mantenimiento</span>${Logica.textoMantenimiento(u.mantenimiento).map((l) => `<p class="ayuda">${escapar(l)}</p>`).join("")}`
+          + (u.mantenimiento.intervalo && !u.mantenimiento.en_taller
+            ? `<div class="barra"><span style="width:${Math.min(100, Math.round(100 * u.mantenimiento.horas / u.mantenimiento.intervalo))}%"></span></div>` : "")
+          + "</div>"
+        : "")
       + (esInstructor() && app.porId.get(app.seleccion) ? '<button id="btn-eliminar-unidad" class="peligro mini" type="button">Eliminar unidad del escenario</button>' : "");
     // la columna de la foto no se toca entre redibujos (cada estado nuevo): si se la saca de la pagina aunque sea un
     // instante, el navegador cancela la descarga y la foto nunca llega a verse

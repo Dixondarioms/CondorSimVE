@@ -32,6 +32,9 @@ from dataclasses import dataclass, field
 from sqlalchemy.orm import Session
 
 from app.engine import armas as armas_mod
+from app.engine import disponibilidad as disp_mod
+from app.engine import mantenimiento as mant_mod
+from app.engine import toe as toe_mod
 from app.engine import aar, bases as bases_mod, catalogo, combat, geo, logistica, movimiento, relieve, vision
 from app.engine import aeronaves as aeronaves_mod
 from app.engine import apoyo_aereo as apoyo_mod
@@ -391,6 +394,23 @@ def aplicar_orden(db: Session, esc: Escenario, orden: Orden, unidad: Unidad) -> 
     if orden.tipo == "despegar":
         datos = aeronaves_mod.decodificar(orden.detalle)
         modelo_id, n = datos.get("modelo"), int(datos.get("aeronaves") or 1)
+        falta = ""
+        if mant_mod.aplica(esc):  # disponibilidad: las que no estan listas quedan en el taller (engine/mantenimiento.py)
+            todas = db.query(Unidad).filter(Unidad.escenario_id == esc.id).all()
+            pilotos, tecnicos, tripulaciones = toe_mod.cobertura_aerea(todas, esc, unidad.bando)
+            listas, al_taller, falta = mant_mod.listas_al_despegar(esc, unidad, modelo_id, n, tecnicos, pilotos,
+                                                                  tripulaciones, f"orden{orden.id}")
+            if al_taller:
+                mant_mod.ingresar(esc, unidad, modelo_id, al_taller, "no_lista", esc.sim_segundos or 0.0)
+                disp_mod.sumar(esc, unidad.bando, no_disponibles=al_taller)
+            if listas <= 0:
+                orden.estado = "rechazada"
+                orden.resultado = f"[{hora}] Ninguna aeronave lista para despegar de {unidad.nombre}: {falta}."
+                db.add(Evento(escenario_id=esc.id, turno=esc.turno_actual, sim_segundos=esc.sim_segundos, tipo="logistica",
+                              bando_destino=unidad.bando, descripcion=orden.resultado))
+                return
+            n = listas
+            disp_mod.sumar(esc, unidad.bando, salidas=n)
         lanzados = db.query(Unidad).filter(Unidad.escenario_id == esc.id, Unidad.tipo == "aerea",
                                            Unidad.estado == "activa").count()
         grupo = aeronaves_mod.crear_grupo(unidad, modelo_id, n, datos.get("indicativo", ""), lanzados % 6)
@@ -402,7 +422,8 @@ def aplicar_orden(db: Session, esc: Escenario, orden: Orden, unidad: Unidad) -> 
         db.flush()
         orden.estado = "resuelta"
         orden.resultado = (f"[{hora}] {grupo.nombre} ({catalogo.MODELOS[modelo_id].corto} x{n}) despegó de {unidad.nombre}"
-                           + (f" con {carga}" if carga else "") + " y espera órdenes sobre la base.")
+                           + (f" con {carga}" if carga else "") + " y espera órdenes sobre la base."
+                           + (f" Salieron {n} de {datos.get('aeronaves')}: {falta}." if falta else ""))
         db.add(Evento(escenario_id=esc.id, turno=esc.turno_actual, sim_segundos=esc.sim_segundos, tipo="despegue", bando_destino=unidad.bando,
                       descripcion=f"[{hora}] Despegó {grupo.nombre} desde {unidad.nombre}."))
         return
@@ -669,6 +690,8 @@ def _logistica(ctx: _Ctx) -> None:
                 ctx.informe.cambios = True
         orders._reabastecer(ctx.lista, ctx.bit, {b: infra_mod.factor_combustible(ctx.lista, b) for b in ("azul", "rojo")},
                             fraccion)
+        if mant_mod.aplica(ctx.esc):
+            _mantenimiento(ctx, fraccion)
     if ctx.t - m.cisternas_en >= CISTERNA_CADA_S:
         minutos = (ctx.t - m.cisternas_en) / 60.0
         m.cisternas_en = ctx.t
@@ -678,6 +701,65 @@ def _logistica(ctx: _Ctx) -> None:
                 if r["receptores"]:
                     detalle = ", ".join(f"{n} ({k} aeronave{'s' if k != 1 else ''})" for n, k, _ in r["receptores"])
                     ctx.evento("logistica", t.bando, f"{t.nombre} reabasteció en vuelo a {detalle}.")
+
+
+def _mantenimiento(ctx: _Ctx, horas: float) -> None:
+    """Horas de vuelo, fallas en vuelo y talleres de las bases (engine/mantenimiento.py), cada LOGISTICA_CADA_S."""
+    for u in list(ctx.lista):
+        if not aeronaves_mod.en_vuelo(u) or not mant_mod.es_grupo(u):
+            continue
+        u.horas_vuelo = (u.horas_vuelo or 0.0) + horas
+        disp_mod.sumar(ctx.esc, u.bando, horas=horas * max(1, u.aeronaves or 1))
+        if u.mant_motivo == "falla":
+            continue  # ya regresa por una falla
+        k = mant_mod.fallas(ctx.esc, u, horas, ctx.t)
+        if not k:
+            continue
+        operativas = max(1, round((u.aeronaves or 1) * max(0.0, u.fuerza) / 100.0))
+        if u.id in ctx.en_mision:  # la mision sigue con las que quedan (su regreso lo resuelve la mision)
+            k = min(k, operativas - 1)
+            if k <= 0:
+                continue
+        base = aeronaves_mod.base_mas_cercana(u, ctx.lista)
+        disp_mod.sumar(ctx.esc, u.bando, abortos=k)
+        ctx.informe.cambios = True
+        if k >= operativas:
+            u.mant_motivo = "falla"
+            if base is not None:
+                _regresar(ctx, u, ctx.orden_de(u), base, "falla tecnica",
+                          f"{u.nombre} tiene una falla técnica y regresa a {base.nombre} (al aterrizar va al taller).")
+            else:
+                ctx.evento("logistica", u.bando, f"{u.nombre} tiene una falla técnica y no hay una base propia disponible.")
+            continue
+        u.aeronaves = max(1, (u.aeronaves or 1) - k)
+        if base is not None:
+            mant_mod.ingresar(ctx.esc, base, u.modelo, k, "falla", ctx.t)
+        ctx.evento("logistica", u.bando, f"{k} aeronave(s) de {u.nombre} tienen una falla técnica y regresan"
+                   + (f" al taller de {base.nombre}" if base is not None else "") + f"; el grupo sigue con {u.aeronaves}.")
+    for bando, texto in mant_mod.pendientes_en_tierra(ctx.esc, ctx.lista, ctx.t):
+        ctx.evento("logistica", bando, texto)
+        ctx.informe.cambios = True
+    textos, nuevas = mant_mod.avanzar(ctx.esc, ctx.lista, ctx.t, _grupo_reparado(ctx))
+    for g in nuevas:
+        ctx.db.add(g)
+        ctx.db.flush()
+        ctx.lista.append(g)
+        ctx.unidades[g.id] = g
+    for bando, texto in textos:
+        ctx.evento("logistica", bando, texto)
+        ctx.informe.cambios = True
+
+
+def _grupo_reparado(ctx: _Ctx):
+    """Arma un grupo en tierra con aeronaves que salieron del taller (sin agregarlo a la sesion)."""
+    def crear(base: Unidad, modelo_id: str, n: int) -> Unidad | None:
+        if modelo_id not in catalogo.MODELOS:
+            return None
+        g = aeronaves_mod.crear_grupo(base, modelo_id, n, "")
+        aeronaves_mod.aterrizar(g, base, len(aeronaves_mod.estacionadas(base, ctx.lista)))
+        g.espera_restante, g.espera_hasta = 0, None  # sale del taller lista (cargada y armada)
+        return g
+    return crear
 
 
 def _pausa_automatica(ctx: _Ctx) -> None:
@@ -1416,7 +1498,7 @@ def _candidato_relevo(ctx: _Ctx, u: Unidad, punto) -> Unidad | None:
     """Aeronave propia en tierra, lista, de la misma clase, sin orden y no en mantenimiento: la mas cercana al punto."""
     listas = [a for a in ctx.lista if a.bando == u.bando and a.tipo == "aerea" and a.estado == "activa" and a.en_tierra
               and a.clase == u.clase and not a.orden_id and a.despega_hasta is None and a.espera_hasta is None
-              and aeronaves_mod.apresto(a) != aeronaves_mod.MANTENIMIENTO]
+              and not aeronaves_mod.en_mantenimiento(a)]
     return min(listas, key=lambda a: geo.distancia_km(a.lat, a.lon, punto[0], punto[1]), default=None)
 
 

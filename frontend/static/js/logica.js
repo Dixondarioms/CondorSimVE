@@ -357,6 +357,7 @@
       return { texto: "Base operativa", clase: "ok" };
     }
     if (u.en_tierra) {
+      if (u.mantenimiento && u.mantenimiento.en_taller) return { texto: u.mantenimiento.en_cola ? "Taller · en cola" : "En taller", clase: "mov" };
       return u.espera_restante > 0
         ? { texto: `En base · ${u.espera_restante} t`, clase: "mov" }
         : { texto: "En base · lista", clase: "ok" };
@@ -755,6 +756,28 @@
   /** Apresto de una aeronave en tierra (engine/aeronaves.py): minutos de alerta; 0 = en mantenimiento. */
   const APRESTOS = [[5, "Alerta 5"], [15, "Alerta 15"], [30, "Alerta 30"], [60, "Alerta 60"], [0, "Mantenimiento"]];
   /** Texto del apresto para el panel de la unidad. */
+  /** Mantenimiento (engine/mantenimiento.py) para la ficha: lineas de texto de un grupo o del taller de una base. */
+  function horasTexto(min) {
+    return min >= 60 ? `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")} min` : `${min} min`;
+  }
+  function textoMantenimiento(m) {
+    if (!m) return [];
+    if (m.taller) {
+      const lineas = [`Taller: ${m.ocupados} de ${m.equipos} equipos de mantenimiento ocupados.`];
+      for (const e of m.taller) {
+        lineas.push(`${e.nombre} ×${e.n} · ${e.motivo} · ${e.en_cola ? "en cola" : `lista en ${horasTexto(e.listo_en_min || 0)}`}`);
+      }
+      if (!m.taller.length) lineas.push("Sin aeronaves en el taller.");
+      return lineas;
+    }
+    if (m.en_taller) {
+      return [m.en_cola ? `En la cola del taller (${m.motivo}): espera un equipo de mantenimiento libre.`
+        : `En el taller (${m.motivo}): disponible en ${horasTexto(m.listo_en_min || 0)}.`];
+    }
+    const h = String(m.horas).replace(".", ",");
+    return [`Horas de vuelo: ${h} de ${m.intervalo} h (al cumplirlas, la próxima vez que aterrice va a inspección).`];
+  }
+
   function textoApresto(a, enTierra) {
     if (!a) return "";
     if (a.despega_en_min != null) return `Carreteando: despega en ${a.despega_en_min} min.`;
@@ -1574,7 +1597,7 @@
     misilesDisponibles, textoMisil, MAX_MISILES_SALVA, MUNICION_POR_MISIL, PISTA_INOPERATIVA, PARTES_BASE, textoPartesBase,
     esTransporte, embarcada, aBordo, transportesCercanos, CAPACIDAD_TRANSPORTE, esAvionTransporte, capacidadTransporte,
     paracaidistasABordo, puedeLanzarParacaidistas, puedeDesembarcar,
-    distanciaKm, destinoPorRumbo, rumboObjetivo, textoRumbo, siembraMinas, barreMinas, textoDefensaPunto, esAvionAsw, esHeloAsw, alcanceTorpedo, PROFUNDIDADES, APRESTOS, textoApresto, senalesUnidad, estimarRuta, textoPuntoRuta, rotulosTapados, agruparCercanos, anillosArmas, VELOCIDADES, AYUDA_VELOCIDAD, textoTramo, textoReglaAuto, textoAccionAuto, opcionesDeCarga, cargaParaRol, textoCarga, detalleArmas, fichaDeCodigo, fichasDeCarga, fichasDeUnidad, filasFichaArma, interceptable, ACCIONES_INTERCEPCION, FASES_INTERCEPCION, textoIntercepcion, textoEstimacionIntercepcion, etiquetaCanal, canalesDe, resumenEntrega, TIPOS_GRAFICO, latLngsDe, puedeBorrarGrafico,
+    distanciaKm, destinoPorRumbo, rumboObjetivo, textoRumbo, siembraMinas, barreMinas, textoDefensaPunto, esAvionAsw, esHeloAsw, alcanceTorpedo, PROFUNDIDADES, APRESTOS, textoApresto, senalesUnidad, estimarRuta, textoPuntoRuta, rotulosTapados, agruparCercanos, textoMantenimiento, anillosArmas, VELOCIDADES, AYUDA_VELOCIDAD, textoTramo, textoReglaAuto, textoAccionAuto, opcionesDeCarga, cargaParaRol, textoCarga, detalleArmas, fichaDeCodigo, fichasDeCarga, fichasDeUnidad, filasFichaArma, interceptable, ACCIONES_INTERCEPCION, FASES_INTERCEPCION, textoIntercepcion, textoEstimacionIntercepcion, etiquetaCanal, canalesDe, resumenEntrega, TIPOS_GRAFICO, latLngsDe, puedeBorrarGrafico,
     BANDOS, esBando, pct, fechaUtc, segundosRestantes, formatoTiempo, objetivosDisponibles,
     unidadesConOrdenes, etiquetaClima, textoListos, trayectorias, movimientosDelTurno, puntoEnRuta, lineasCombate, describirCombate,
     turnosReproducibles, RAMAS, ramaDe, agruparPorRama, horaSimulada, textoHora, efectosClima, visibilidadPct,

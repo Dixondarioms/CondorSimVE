@@ -175,6 +175,13 @@ class Unidad(Base):
     recarga_hasta: Mapped[float | None] = mapped_column(Float, nullable=True)
     # Cóndor: doctrina propia de la unidad (lo que no fija, lo hereda de su bando; engine/doctrina.py)
     doctrina_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # mantenimiento de las aeronaves (engine/mantenimiento.py, con «Disponibilidad y fallas»): horas de vuelo del grupo
+    # desde su ultima inspeccion; en mantenimiento hasta (segundos simulados; -1 = en la cola del taller) y por que
+    # ("falla" | "inspeccion"); en una base, las aeronaves que estan en su taller (lista JSON)
+    horas_vuelo: Mapped[float] = mapped_column(Float, default=0.0, server_default="0")
+    mant_hasta: Mapped[float | None] = mapped_column(Float, nullable=True)
+    mant_motivo: Mapped[str | None] = mapped_column(String(12), nullable=True)
+    taller_json: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     @property
     def doctrina(self) -> dict:

@@ -417,7 +417,7 @@ class UnidadOut(BaseModel):
     # bases aereas: largo de la pista y pista util con su dano (engine/plataformas.py)
     pista_largo_m: float | None = None
     pista_util_m: float | None = None
-
+    mantenimiento: dict | None = None  # horas de vuelo y taller (engine/mantenimiento.py)
 
 class OrdenCreate(BaseModel):
     unidad_id: int | None = None  # obligatorio salvo dentro de un lote (POST /ordenes/lote)

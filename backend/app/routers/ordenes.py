@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app import auth, schemas, state
 from app.db import get_db
+from app.engine import mantenimiento as mant_mod
 from app.engine import aeronaves as aeronaves_mod
 from app.engine import armas as armas_mod
 from app.engine import asw as asw_mod
@@ -97,6 +98,9 @@ def _crear_orden(payload: schemas.OrdenCreate, esc: Escenario, db: Session, usua
             status_code=400,
             detail=f"En tierra: le falta {_falta_texto(esc, unidad)} para reabastecer y rearmar antes de despegar",
         )
+    vuelo = ("mover", "atacar", "patrullar", "interceptar", "sonoboyas", "sonar", "minar", "paracaidistas")
+    if unidad.en_tierra and payload.tipo in vuelo and mant_mod.motivo_sin_despegar(unidad, esc):
+        raise HTTPException(status_code=400, detail=mant_mod.motivo_sin_despegar(unidad, esc))
     if (unidad.en_tierra and aeronaves_mod.apresto(unidad) == aeronaves_mod.MANTENIMIENTO
             and payload.tipo in ("mover", "atacar", "patrullar", "interceptar", "sonoboyas", "sonar", "minar", "paracaidistas")):
         raise HTTPException(status_code=400, detail="En mantenimiento: cambie su apresto (alerta) para que pueda despegar")

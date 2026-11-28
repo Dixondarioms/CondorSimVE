@@ -635,3 +635,9 @@ a.boton-enlace:hover { border-color: var(--azul); }
 .historica { color: #ffd166; letter-spacing: .04em; }
 body.modo-historico #sec-orden { display: none; }
 #plantilla-lista li.grupo-plantillas { display: block; font-weight: 700; color: #ffd166; border: 0; padding-top: 14px; }
+
+/* mantenimiento en la ficha de la unidad (engine/mantenimiento.py) */
+.mant-ficha { margin-top: 8px; }
+.mant-ficha > span { display: block; font-size: 11px; letter-spacing: .04em; color: var(--texto-sec); text-transform: uppercase; margin-bottom: 2px; }
+.mant-ficha .barra { height: 5px; background: rgba(255, 255, 255, .08); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+.mant-ficha .barra span { display: block; height: 100%; background: #e8b04a; }

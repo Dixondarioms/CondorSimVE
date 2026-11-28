@@ -44,12 +44,16 @@ def es_dron_modelo(modelo_id: str | None) -> bool:
 
 def aeronaves_en_servicio(unidades, drones: bool = False) -> int:
     """Aeronaves activas tripuladas (o, con drones=True, drones activos): cada categoria tiene su tope. Los misiles
-    de crucero en vuelo no cuentan para ninguno."""
-    return sum(
-        max(1, u.aeronaves or 1) for u in unidades
-        if u.tipo == "aerea" and u.estado == "activa" and catalogo.obtener(u.clase, u.tipo).dron == drones
-        and not catalogo.es_misil(u)
-    )
+    de crucero en vuelo no cuentan para ninguno; las del taller de una base, si (engine/mantenimiento.py)."""
+    from app.engine import mantenimiento  # importacion tardia: evita un ciclo
+
+    total = 0
+    for u in unidades:
+        if u.tipo == "aerea" and u.estado == "activa" and catalogo.obtener(u.clase, u.tipo).dron == drones                 and not catalogo.es_misil(u):
+            total += max(1, u.aeronaves or 1)
+        elif getattr(u, "taller_json", None) and u.estado == "activa":
+            total += mantenimiento.sueltas_en_taller(u, drones)
+    return total
 
 
 def aeronaves_comprometidas(
@@ -183,7 +187,15 @@ def capacidad(base) -> int:
 
 
 def plazas_libres(base, unidades) -> int:
-    return capacidad(base) - sum(max(1, u.aeronaves or 1) for u in estacionadas(base, unidades))
+    from app.engine import mantenimiento  # importacion tardia: evita un ciclo
+
+    return (capacidad(base) - sum(max(1, u.aeronaves or 1) for u in estacionadas(base, unidades))
+            - mantenimiento.sueltas_en_taller(base))  # las del taller tambien ocupan lugar
+
+
+def en_mantenimiento(u) -> bool:
+    """En tierra y sin poder despegar: apresto «Mantenimiento» elegido por el bando o en el taller de su base."""
+    return u.en_tierra and (apresto(u) == MANTENIMIENTO or getattr(u, "mant_hasta", None) is not None)
 
 
 def puede_operar_en(u, base) -> bool:

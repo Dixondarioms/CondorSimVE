@@ -256,6 +256,21 @@
         <p>Consejo: deje en alerta 5 solo los cazas de defensa aérea que deben salir ya; el resto, en alerta 15 o 30.</p>`,
     },
     {
+      id: "mantenimiento", seccion: "Aviación", titulo: "Mantenimiento y disponibilidad de las aeronaves",
+      claves: "mantenimiento taller disponibilidad fallas inspeccion horas de vuelo equipos tecnicos averia reparacion a-4 logistica",
+      texto: `<p>Con <b>Disponibilidad, fallas y mantenimiento</b> encendida (CONSOLA → Dirección):</p>
+        <ul><li>Cada grupo suma <b>horas de vuelo</b>. Al cumplir las de su tipo (cazas 15 h, ataque 20 h, helicópteros 10 h,
+        drones 25 h), la próxima vez que aterriza entra a <b>inspección programada</b>.</li>
+        <li>En vuelo una aeronave puede tener una <b>falla técnica</b>: deja su grupo y va al taller de la base más cercana.
+        Si fallan todas, el grupo regresa solo.</li>
+        <li>Al despegar desde una base, las que <b>no están listas</b> quedan en el taller en lugar de salir.</li>
+        <li>Cada base tiene <b>4 equipos de mantenimiento</b> (un portaaviones, 2; una base muy dañada, la mitad): si hay
+        más aeronaves que equipos, esperan en cola. Al terminar vuelven a estar listas en la base.</li>
+        <li>Las del taller cuentan para el tope de aeronaves del bando y ocupan plazas de la base.</li></ul>
+        <p>La ficha de cada grupo muestra sus horas y, si está en el taller, cuándo queda disponible; la ficha de la base
+        muestra su taller y la cola. La A-4 planifica las salidas con las aeronaves que realmente están listas.</p>`,
+    },
+    {
       id: "cargas", seccion: "Aviación", titulo: "Cargas de armamento y existencias de armas",
       claves: "carga cargas armamento misiles bombas aire-aire ataque antibuque sead reconocimiento existencias pañol rearmar municion armas pk probabilidad alcance arma",
       texto: `<p>Al despegar se elige la <b>carga de armamento</b> según el modelo: <i>aire-aire</i>, <i>ataque</i>,

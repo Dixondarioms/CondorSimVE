@@ -94,3 +94,25 @@ test("al acercar el mapa los informes se separan", () => {
   assert.equal(Lg.agruparCercanos(lejos.map((p) => ({ x: p.x * 2, y: p.y })), 46).length, 2);
 });
 
+
+// ---------- mantenimiento de las aeronaves (engine/mantenimiento.py) ----------
+test("la ficha cuenta las horas de vuelo, el taller del grupo y el de la base", () => {
+  assert.match(Lg.textoMantenimiento({ horas: 3.5, intervalo: 15, en_taller: false })[0], /Horas de vuelo: 3,5 de 15 h/);
+  assert.match(Lg.textoMantenimiento({ en_taller: true, en_cola: true, motivo: "falla técnica" })[0], /cola del taller \(falla técnica\)/);
+  assert.match(Lg.textoMantenimiento({ en_taller: true, en_cola: false, motivo: "inspección programada", listo_en_min: 130 })[0],
+    /disponible en 2 h 10 min/);
+  const base = Lg.textoMantenimiento({ equipos: 4, ocupados: 3, taller: [
+    { nombre: "F-16", n: 3, motivo: "falla técnica", en_cola: false, listo_en_min: 45 },
+    { nombre: "Halcón", n: 2, motivo: "inspección programada", en_cola: true }] });
+  assert.equal(base[0], "Taller: 3 de 4 equipos de mantenimiento ocupados.");
+  assert.match(base[1], /F-16 ×3 · falla técnica · lista en 45 min/);
+  assert.match(base[2], /Halcón ×2 · inspección programada · en cola/);
+  assert.deepEqual(Lg.textoMantenimiento(null), []);
+});
+
+test("en el orden de batalla el grupo en el taller se ve como tal", () => {
+  const g = { id: 1, tipo: "aerea", clase: "caza", estado: "activa", fuerza: 100, en_tierra: true, espera_restante: 0 };
+  assert.equal(Lg.estadoUnidad({ ...g, mantenimiento: { en_taller: true, en_cola: false } }).texto, "En taller");
+  assert.equal(Lg.estadoUnidad({ ...g, mantenimiento: { en_taller: true, en_cola: true } }).texto, "Taller · en cola");
+  assert.equal(Lg.estadoUnidad({ ...g, mantenimiento: { en_taller: false } }).texto, "En base · lista");
+});
