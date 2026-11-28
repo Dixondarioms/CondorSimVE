@@ -68,3 +68,22 @@ clave de API en `backend\.env` (`ELEVENLABS_API_KEY=...`; ese archivo no se sube
 [--velocidad 1.05]` regraba solo las escenas que cambiaron. Cada carácter del guion consume un crédito (el tutorial usa
 unos 9 700; el plan gratuito da 10 000 al mes). El montaje es el mismo. `generar_video.py --guion guion_tutorial
 --comprobar` dice qué capturas, clips o locuciones faltan. La locución queda en `salida/locucion_tutorial/` (versionada).
+
+## Video del Cóndor para un stand (1920×1536, sin locución)
+
+`backend\venv\Scripts\python tools\video\video_stand.py` genera `dist/video/stand/Condor_stand_1920x1536.mp4`: unos
+2 min a 30 cuadros/s, con música y sin voz, para una pantalla de exposición. Muestra el Cóndor funcionando sobre el
+**mapa ficticio** (País Azul contra País Rojo, los dos bandos conducidos por el adversario automático): acceso, teatro de
+operaciones, movimiento en tiempo real, combate aéreo, operaciones navales, fichas de unidades y de armas, catálogo con
+las **fotos reales** de aviones, helicópteros, buques, tanques, defensa aérea y radares, niebla de guerra, relieve, TIEM y
+videowall. Estilo del video del IGLA-S: rótulo con barra amarilla, sello «MODO DEMOSTRACIÓN», escudo de la DIDA,
+portada y cierre.
+
+| Archivo | Qué hace |
+|---|---|
+| `stand_preparar.py` | Base propia del video en `dist/video/stand/` (no toca la del aula): cuenta de director con contraseña al azar (`cuentas.json`), ejercicio en el mapa ficticio con modelos reales y una flota por bando. |
+| `stand_grabar.py` | Graba cada escena con Chrome y la placa de video, con el **tiempo virtual** (30 cuadros/s exactos aunque dibujar 1920×1536 sea lento), contra el servidor del video en el puerto 8131. Los catálogos se guardan como la columna entera de tarjetas y `stand_montar.py` la desplaza (grabar decenas de fotos cuadro a cuadro era muy lento). |
+| `stand_montar.py` | Rótulos, cámara hacia lo que se muestra, fundidos, portada, cierre y música generada; `--cuadro 12` guarda solo el cuadro del segundo 12 para revisar. |
+
+`video_stand.py --solo-montar` rearma el MP4 con las escenas ya grabadas (por ejemplo, tras cambiar un rótulo en
+`stand_montar.py`). Grabar todo tarda unos 40 minutos.

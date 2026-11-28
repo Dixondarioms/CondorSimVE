@@ -32,13 +32,16 @@ def _puerto_libre() -> int:
 
 
 class Navegador:
-    def __init__(self, ancho=1440, alto=900, escala=1):
-        """`escala`: pixeles fisicos por pixel CSS (2 con 1920x1080 da capturas 4K)."""
+    def __init__(self, ancho=1440, alto=900, escala=1, gpu=False):
+        """`escala`: pixeles fisicos por pixel CSS (2 con 1920x1080 da capturas 4K). `gpu`: usa la placa de video
+        (el mapa se dibuja varias veces mas rapido; para grabar video)."""
         self.ancho, self.alto, self.escala = ancho, alto, escala
         self.puerto = _puerto_libre()
         self.perfil = tempfile.TemporaryDirectory()
+        graficos = (["--enable-gpu", "--use-angle=d3d11", "--enable-gpu-rasterization", "--ignore-gpu-blocklist"]
+                    if gpu else ["--disable-gpu"])
         self.proceso = subprocess.Popen(
-            [CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--no-default-browser-check",
+            [CHROME, "--headless=new", *graficos, "--hide-scrollbars", "--no-first-run", "--no-default-browser-check",
              f"--remote-debugging-port={self.puerto}", "--remote-allow-origins=*", f"--user-data-dir={self.perfil.name}",
              f"--window-size={ancho},{alto}", f"--force-device-scale-factor={escala}",
              *(["--no-sandbox"] if hasattr(os, "geteuid") and os.geteuid() == 0 else []), "about:blank"],
