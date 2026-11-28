@@ -719,6 +719,16 @@
         pero la célula, ocupada en defender, no puede atacar.</li>
         <li><b>Restaurar</b> un sistema afectado acorta a la mitad lo que le queda (una vez cada 30 min).</li></ul>`,
     },
+    {
+      id: "asistente", seccion: "Estado Mayor (TIEM)", titulo: "Asistente del director",
+      claves: "asistente director sugerencias consejos ejercicio frio desequilibrio sin ordenes rescate final",
+      texto: `<p>En CONSOLA, la tarjeta <b>Asistente del director</b> sugiere qué mirar según cómo va el ejercicio: un bando
+        de alumnos que lleva un rato sin dar órdenes, un largo tiempo sin combates, un desequilibrio grande de pérdidas,
+        muchas unidades con combustible o munición crítica, muchas aeronaves en el taller, tripulaciones esperando
+        rescate o el final planificado cerca.</p>
+        <p>No decide nada. Cada sugerencia puede llevar a la herramienta que corresponde (eventos automáticos, detener el
+        reloj, finalizar) y se puede <b>descartar</b>.</p>`,
+    },
     // ------------------------------------------------------------------ informe
     {
       id: "informe", seccion: "Informe y repetición", titulo: "Informe, repetición y rúbrica",

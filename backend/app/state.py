@@ -45,6 +45,7 @@ from app.engine import transmisiones as trans_mod
 from app.engine import apresto as apresto_mod
 from app.engine import mantenimiento as mant_mod
 from app.engine import ciber as ciber_mod
+from app.engine import asistente as asistente_mod
 from app.engine import doctrina as doctrina_mod
 from app.engine.vision import cuadro_sensores, unidades_visibles
 from app.models.contacto import Contacto
@@ -296,6 +297,8 @@ def estado_para(
         "esfuerzo": {b: disp_mod.resumen(escenario, b, todas) for b in bandos_propios},
         # ciberdefensa: postura, ataques lanzados y efectos sufridos (engine/ciber.py)
         "ciber": ciber_mod.publico(escenario, todas, rol),
+        # asistente del director: sugerencias segun como va el ejercicio (engine/asistente.py), solo para el director
+        "asistente": asistente_mod.sugerencias(db, escenario, todas) if rol == "instructor" else [],
         # recuperacion de personal (tripulaciones derribadas) y puntos de recobre operacional
         "derribados": rescate_mod.visibles(escenario, rol, todas),
         "recuperacion": {b: rescate_mod.resumen(escenario, b) for b in bandos_propios},

@@ -2953,6 +2953,51 @@
     setTimeout(() => { div.classList.add("saliendo"); setTimeout(() => div.remove(), 700); }, DURACION_AVISO_MS);
   }
 
+  // ---------- asistente del director (engine/asistente.py): sugerencias, descartables ----------
+  const CLAVE_DESCARTADAS = "condor.asistente.descartadas";
+  const descartadas = () => { try { return new Set(JSON.parse(localStorage.getItem(CLAVE_DESCARTADAS) || "[]")); } catch (_) { return new Set(); } };
+  const ACCIONES_ASISTENTE = { eventos: "Ir a eventos automáticos", pausa: "Detener el reloj", finalizar: "Ir a Finalizar" };
+  function renderAsistente(data) {
+    if (!esInstructor()) return;
+    const lista = (data.asistente || []).filter((s) => !descartadas().has(s.id));
+    $("asistente-contador").textContent = lista.length ? String(lista.length) : "";
+    const ul = $("asistente-lista");
+    limpiar(ul);
+    if (!lista.length) ul.appendChild(Object.assign(document.createElement("li"), { className: "vacio", textContent: "Sin sugerencias por ahora." }));
+    for (const s of lista) {
+      const li = document.createElement("li");
+      li.className = `asistente-${s.nivel}`;
+      li.appendChild(Object.assign(document.createElement("span"), { textContent: s.texto + " " }));
+      if (ACCIONES_ASISTENTE[s.accion]) {
+        const b = Object.assign(document.createElement("button"), { type: "button", className: "mini secundario", textContent: ACCIONES_ASISTENTE[s.accion] });
+        b.dataset.accion = s.accion;
+        li.appendChild(b);
+      }
+      const x = Object.assign(document.createElement("button"), { type: "button", className: "mini", textContent: "Descartar" });
+      x.dataset.descartar = s.id;
+      li.appendChild(x);
+      ul.appendChild(li);
+    }
+  }
+  $("asistente-lista").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button");
+    if (!b) return;
+    if (b.dataset.descartar) {
+      const d = descartadas();
+      d.add(b.dataset.descartar);
+      try { localStorage.setItem(CLAVE_DESCARTADAS, JSON.stringify([...d].slice(-200))); } catch (_) { /* sin almacenamiento */ }
+    } else if (b.dataset.accion === "eventos") {
+      $("sec-eventos-auto").open = true;
+      $("sec-eventos-auto").scrollIntoView({ block: "start" });
+    } else if (b.dataset.accion === "pausa") {
+      if ($("btn-marcha-texto").textContent.includes("DETENER")) $("btn-marcha").click();
+    } else if (b.dataset.accion === "finalizar") {
+      const f = [...document.querySelectorAll("button")].find((x) => x.textContent.trim() === "Finalizar");
+      if (f) f.scrollIntoView({ block: "center" });
+    }
+    if (app.data) renderAsistente(app.data);
+  });
+
   // ---------- importar de Google Earth (kml.js): poligonos -> zonas, lineas -> lineas de fase, puntos -> puntos de control
   $("zona-kml").addEventListener("click", () => {
     if (!app.escenarioId) return toast("Elija primero un escenario.");
@@ -3402,6 +3447,7 @@
     dibujarContactos(data.contactos || []);
     dibujarInformes(data.informes || []);
     dibujarDerribados(data.derribados || []);
+    renderAsistente(data);
     dibujarObras(data.obras || []);
     dibujarInterferencias(data.interferencias || []);
     dibujarZonasClima(data.clima_zonas || []);
