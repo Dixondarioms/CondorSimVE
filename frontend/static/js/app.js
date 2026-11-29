@@ -4464,6 +4464,9 @@
   $("pan-emitir").addEventListener("change", actualizarAvisoPantallas);
   $("pan-cancelar").addEventListener("click", () => $("dlg-pantallas").close());
   $("btn-pantallas").addEventListener("click", mostrarDlgPantallas);
+  $("btn-banco").addEventListener("click", () => {
+    window.open(`/static/banco.html${app.escenarioId ? `?escenario=${app.escenarioId}` : ""}`, "_blank", "noopener");
+  });
   $("btn-3d-vivo").addEventListener("click", () => {
     if (!app.escenarioId) return toast("Elija primero un escenario.");
     window.open(`/static/replay3d.html?escenario=${app.escenarioId}&vivo=1`, "_blank", "noopener");

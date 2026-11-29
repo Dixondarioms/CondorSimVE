@@ -762,6 +762,19 @@
         <li>CONSOLA → <b>Escenario</b> → <b>Usuarios con acceso</b>: marque las cuentas que entran a este ejercicio.</li></ul>`,
     },
     {
+      id: "banco", seccion: "Dirección del ejercicio", titulo: "Banco de pruebas de realismo", director: true,
+      claves: "banco pruebas realismo calibrar escenario perdidas corridas azar promedio rango ia creible",
+      texto: `<p><b>Banco de pruebas…</b> (arriba, junto a «Desde plantilla…») corre un escenario varias veces con el
+        adversario automático conduciendo los dos bandos, en una base aparte: no toca los ejercicios reales ni frena el
+        servidor. Se elige el escenario (una plantilla o un ejercicio tal como está ahora), la duración simulada, cuántas
+        corridas y el nivel de la IA.</p>
+        <p>Para cada bando muestra el promedio y el rango de lo que pierde: aeronaves (en combate aire-aire o por la
+        antiaérea), unidades de tierra y buques, objetivos cumplidos y puntos; y la pérdida por hora comparada con una
+        referencia (creíble, alto, muy alto). Con el azar encendido cada corrida sale distinta. Sirve para revisar un
+        escenario antes de usarlo con alumnos: si un bando pierde demasiado, conviene cambiar sus medios o el nivel de la
+        IA. Una corrida de 2 horas tarda de 1 a 3 minutos.</p>`,
+    },
+    {
       id: "conducir", seccion: "Dirección del ejercicio", titulo: "Conducir el ejercicio", director: true,
       claves: "conducir director reloj inyectar eventos informes ajuste manual ver como conducir bando adversario automatico ia demostracion interruptores fuego automatico niebla",
       texto: `<ul><li>Abajo: <b>PONER EN MARCHA / DETENER EL RELOJ</b>, la velocidad y <b>+1 h</b>.</li>

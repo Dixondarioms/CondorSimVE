@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cóndor · Banco de pruebas de realismo</title>
+<link rel="icon" href="/static/img/condor_icono_64.png">
+<style>
+  html, body { margin: 0; background: #0d1117; color: #e6edf3; font: 14px "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 1200px; margin: 0 auto; padding: 18px 20px 40px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .ayuda { color: #8b949e; font-size: 13px; margin: 0 0 14px; max-width: 900px; }
+  form { display: flex; gap: 14px; flex-wrap: wrap; align-items: end; background: #161b22; border: 1px solid #30363d;
+         border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #8b949e; }
+  label.chk { flex-direction: row; align-items: center; gap: 6px; color: #e6edf3; font-size: 13px; padding-bottom: 7px; }
+  select, button { background: #21262d; color: #e6edf3; border: 1px solid #30363d; border-radius: 6px; padding: 7px 10px; font: inherit; }
+  select#origen { min-width: 340px; }
+  button { cursor: pointer; } button:hover { background: #30363d; }
+  button.primario { background: #1f6feb; border-color: #388bfd; } button.primario:hover { background: #388bfd; }
+  button:disabled { opacity: .5; cursor: default; }
+  #avance { margin: 0 0 14px; color: #c9d1d9; }
+  .barra { height: 8px; background: #30363d; border-radius: 4px; overflow: hidden; max-width: 500px; margin-top: 6px; }
+  .barra span { display: block; height: 100%; background: #1f6feb; transition: width .4s; }
+  #aviso { color: #f0b72f; margin: 0 0 12px; }
+  .bandos { display: grid; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); gap: 16px; }
+  .tarjeta { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 14px 16px; }
+  .tarjeta h2 { font-size: 16px; margin: 0 0 8px; } h2.azul { color: #60a5fa; } h2.rojo { color: #f87171; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 5px 8px; border-bottom: 1px solid #21262d; text-align: right; }
+  th:first-child, td:first-child { text-align: left; } th { color: #8b949e; font-weight: 600; }
+  td.rango { color: #8b949e; font-size: 12px; }
+  .nivel { display: inline-block; border-radius: 10px; padding: 1px 8px; font-size: 12px; font-weight: 600; }
+  .nivel.creible { background: #1a3a26; color: #7ee787; } .nivel.alto { background: #3d2e0b; color: #f0b72f; }
+  .nivel.muy-alto { background: #4c1414; color: #ff7b72; }
+  .lectura { margin: 10px 0 0; font-size: 13px; line-height: 1.6; }
+  .nota { color: #8b949e; font-size: 12px; margin-top: 14px; max-width: 900px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Banco de pruebas de realismo</h1>
+  <p class="ayuda">Corre un escenario varias veces con el adversario automático conduciendo los dos bandos, en una base
+    aparte (no toca los ejercicios reales), y resume lo que pierde cada bando: aeronaves (por combate aire-aire o
+    antiaérea), unidades de tierra y buques, objetivos y puntos. Con el azar encendido cada corrida sale distinta: se ve
+    el promedio y el rango. Sirve para revisar un escenario antes de usarlo con alumnos.</p>
+  <form id="form">
+    <label>Escenario a probar<select id="origen" aria-label="Escenario a probar"></select></label>
+    <label>Duración simulada<select id="horas">
+      <option value="1">1 hora</option><option value="2" selected>2 horas</option><option value="3">3 horas</option>
+      <option value="4">4 horas</option><option value="6">6 horas</option><option value="8">8 horas</option></select></label>
+    <label>Corridas<select id="repeticiones"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+    <label>Nivel de la IA<select id="nivel"><option value="prudente">Prudente</option><option value="normal" selected>Normal</option><option value="agresiva">Agresiva</option></select></label>
+    <label class="chk"><input type="checkbox" id="azar" checked>Con azar</label>
+    <button id="btn-correr" class="primario" type="button">Correr prueba</button>
+    <button id="btn-cancelar" type="button" disabled>Cancelar</button>
+  </form>
+  <div id="aviso" hidden></div>
+  <div id="avance" hidden></div>
+  <div class="bandos" id="bandos"></div>
+  <p class="nota">Referencias (pérdida por hora de combate intenso; orientativas): aeronaves hasta 10 %/h, creíble; hasta
+    20 %/h, alto; más, muy alto. Tierra y mar: 5 y 10 %/h. En la historia, una fuerza aérea pierde pocas aeronaves por
+    salida (1 a 5 %). Cada corrida de 2 horas tarda de 1 a 3 minutos según el escenario.</p>
+</main>
+<script src="/static/js/banco.js"></script>
+</body>
+</html>
