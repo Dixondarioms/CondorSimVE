@@ -25,7 +25,7 @@ from app.models.usuario import Usuario
 
 CAMPOS_UNIDAD = (
     "id", "nombre", "bando", "tipo", "clase", "sidc", "lat", "lon", "fuerza", "estado",
-    "combustible", "municion",
+    "combustible", "municion", "modelo",
 )
 
 
@@ -232,7 +232,7 @@ def construir_informe(db: Session, escenario: Escenario) -> dict:
 # ---------------------------------------------------------------------------------------------------------
 # Replay animado: lo justo para animar el mapa turno a turno (posiciones, combates con su lugar, novedades y
 # marcador acumulado). Es un subconjunto de `construir_informe`, sin ordenes ni combustible/municion.
-CAMPOS_REPLAY = ("id", "nombre", "bando", "tipo", "clase", "sidc", "lat", "lon", "fuerza", "estado")
+CAMPOS_REPLAY = ("id", "nombre", "bando", "tipo", "clase", "modelo", "sidc", "lat", "lon", "fuerza", "estado")
 # novedades que ven ambos bandos en la repeticion (las dirigidas a un solo bando no se muestran)
 TIPOS_NOVEDAD_PUBLICA = ("ajuste", "clima", "logistica")
 
@@ -302,7 +302,7 @@ def _replay_en_vivo(db: Session, escenario: Escenario, fotogramas: list) -> dict
             if u is None:
                 continue
             filas.append({"id": uid, "nombre": u.nombre, "bando": u.bando, "tipo": u.tipo, "clase": u.clase,
-                          "sidc": u.sidc, "lat": lat, "lon": lon, "fuerza": fuerza, "estado": estado})
+                          "modelo": u.modelo or "", "sidc": u.sidc, "lat": lat, "lon": lon, "fuerza": fuerza, "estado": estado})
 
         def en_cuadro(x) -> bool:
             t = getattr(x, "sim_segundos", None)

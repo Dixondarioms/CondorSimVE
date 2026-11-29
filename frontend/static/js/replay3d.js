@@ -114,6 +114,7 @@ async function iniciar() {
   escena.fog = new THREE.Fog(0x9cc3e6, lado * 1.2, lado * 3.5);
   const camara = new THREE.PerspectiveCamera(50, cont.clientWidth / cont.clientHeight, 0.5, lado * 10);
   const controles = new OrbitControls(camara, render.domElement);
+  controles.zoomToCursor = true;  // la rueda acerca hacia donde apunta el raton
   controles.maxPolarAngle = Math.PI * 0.47;
   controles.enableDamping = true;
   const vistaGeneral = () => {
@@ -157,6 +158,78 @@ async function iniciar() {
     base: new THREE.CylinderGeometry(1.6 * escala, 1.6 * escala, 0.4 * escala, 6),
     terrestre: new THREE.BoxGeometry(1.4 * escala, 0.9 * escala, 1.4 * escala),
   };
+  // Las miniaturas de cada unidad (js/modelo3d.js + js/miniaturas.js, las mismas del mapa) pasadas a three.js.
+  // Ejes de la malla: x estribor, y proa, z arriba -> three: x, -z, y (la proa queda hacia -z, el norte).
+  const M3 = window.Modelo3d;
+  const TAM_MALLA = 1.5 * escala;  // radio en planta de un caza (tam 1), en km de escena
+  const geometrias = new Map();
+  function geometriaDe(id, bando) {
+    const clave = `${id}|${bando}`;
+    if (geometrias.has(clave)) return geometrias.get(clave);
+    const m = M3 && M3.piezas3d(id);
+    let res = null;
+    if (m && m.piezas.length) {
+      const capas = { opaca: { pos: [], col: [] }, clara: { pos: [], col: [], alfa: 0.3 } };
+      let radio = 0, zMin = Infinity;
+      for (const p of m.piezas) for (const f of p.caras) for (const [x, y, z] of f) {
+        radio = Math.max(radio, Math.hypot(x, y));
+        zMin = Math.min(zMin, z);
+      }
+      const k = TAM_MALLA * (m.tam || 1) / (radio || 1);
+      const z0 = m.suelo ? zMin : 0;  // lo que va en tierra o en el agua se apoya sobre su base
+      for (const p of m.piezas) {
+        const base = p.tono === "deriva" || p.tono === "bando" ? M3.COLOR[bando] || M3.COLOR.neutro : M3.COLOR[p.tono] || M3.COLOR.cuerpo;
+        const capa = base.length > 3 ? capas.clara : capas.opaca;
+        if (base.length > 3) capa.alfa = base[3];
+        const c = [base[0] / 255, base[1] / 255, base[2] / 255];
+        for (const f of p.caras) {
+          const v = f.map(([x, y, z]) => [x * k, (z - z0) * k, -y * k]);
+          for (let i = 1; i < v.length - 1; i++) {  // abanico de triangulos (las caras son convexas)
+            for (const q of [v[0], v[i], v[i + 1]]) { capa.pos.push(...q); capa.col.push(...c); }
+          }
+        }
+      }
+      const hacer = (capa) => {
+        if (!capa.pos.length) return null;
+        const g = new THREE.BufferGeometry();
+        g.setAttribute("position", new THREE.Float32BufferAttribute(capa.pos, 3));
+        g.setAttribute("color", new THREE.Float32BufferAttribute(capa.col, 3));
+        g.computeVertexNormals();
+        return g;
+      };
+      res = { opaca: hacer(capas.opaca), clara: hacer(capas.clara), alfa: capas.clara.alfa,
+        alto: TAM_MALLA * (m.tam || 1), rumbo: m.rumbo, suelo: !!m.suelo };
+    }
+    geometrias.set(clave, res);
+    return res;
+  }
+
+  /** Malla 3D de la unidad (su modelo o su clase) o, si no tiene, una figura simple. */
+  function cuerpoDe(u) {
+    const id = M3 ? M3.mallaPara(u) : null;
+    const geo = id ? geometriaDe(id, u.bando) : null;
+    const g = new THREE.Group();
+    const materiales = [];
+    if (geo) {
+      if (geo.opaca) {
+        const mat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.75, metalness: 0.1 });
+        materiales.push(mat);
+        g.add(new THREE.Mesh(geo.opaca, mat));
+      }
+      if (geo.clara) {
+        const mat = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: geo.alfa, depthWrite: false, side: THREE.DoubleSide });
+        materiales.push(mat);
+        g.add(new THREE.Mesh(geo.clara, mat));
+      }
+      if (geo.rumbo != null) g.rotation.y = -geo.rumbo * Math.PI / 180;
+      return { g, materiales, alto: geo.alto, giraFijo: geo.rumbo != null, modelo3d: true };
+    }
+    const color = L.colorBando(u.bando);
+    const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.25 });
+    g.add(new THREE.Mesh(formas[u.tipo] || formas.terrestre, mat));
+    return { g, materiales: [mat], alto: 1.2 * escala, giraFijo: false, modelo3d: false, colorBase: color };
+  }
+
   const objetos = new Map();
   const grupoUnidades = new THREE.Group();
   escena.add(grupoUnidades);
@@ -165,12 +238,12 @@ async function iniciar() {
     let o = objetos.get(u.id);
     if (o) return o;
     const color = L.colorBando(u.bando);
-    const malla = new THREE.Mesh(formas[u.tipo] || formas.terrestre, new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.25 }));
+    const malla = cuerpoDe(u);
     const g = new THREE.Group();
-    g.add(malla);
+    g.add(malla.g);
     const rotulo = etiqueta(u.nombre, u.bando === "azul" ? "#93c5fd" : u.bando === "rojo" ? "#fca5a5" : "#e5e7eb");
     rotulo.scale.set(rotulo.userData.relacion * 1.1 * escala, 1.1 * escala, 1);
-    rotulo.position.y = 2.2 * escala;
+    rotulo.position.y = malla.alto + 1.2 * escala;
     g.add(rotulo);
     let poste = null, estela = null;
     if (u.tipo === "aerea") {
@@ -206,10 +279,23 @@ async function iniciar() {
     destellos.push({ objetos3d, inicio: performance.now() });
   }
 
+  /** Gira la unidad hacia donde se mueve (la proa de la malla mira a -z). */
+  function orientar(o, p) {
+    if (o.malla.giraFijo) return;
+    const previa = o.previa;
+    o.previa = p.clone();
+    if (!previa) return;
+    const dx = p.x - previa.x, dz = p.z - previa.z;
+    if (Math.hypot(dx, dz) < 0.02) return;  // detenida o casi: conserva el rumbo
+    const rumbo = Math.atan2(dx, -dz);
+    if (o.malla.modelo3d) o.malla.g.rotation.y = -rumbo;
+    else if (o.u.tipo === "aerea") o.malla.g.rotation.y = Math.PI - rumbo;  // el cono simple apunta a +z
+  }
+
   function posicion(u) {
     const p = L.proyectar(u.lat, u.lon, lim);
     const suelo = alturaKm(u.lat, u.lon);
-    const y = u.tipo === "aerea" ? suelo + ALTURA_AVION_KM : u.tipo === "naval" ? 0.3 * escala : suelo + 0.5 * escala;
+    const y = u.tipo === "aerea" ? suelo + ALTURA_AVION_KM : u.tipo === "naval" ? 0.05 : suelo + 0.05;
     return new THREE.Vector3(p.x, y, p.z);
   }
 
@@ -245,8 +331,13 @@ async function iniciar() {
       o.g.position.copy(p);
       o.g.visible = true;
       const destruida = u.estado === "destruida";
-      o.malla.material.color.setHex(destruida ? 0x52525b : L.colorBando(u.bando));
-      o.malla.material.emissiveIntensity = destruida ? 0 : 0.25;
+      if (o.destruida !== destruida) {  // los restos quedan en gris oscuro
+        o.destruida = destruida;
+        for (const mat of o.malla.materiales) {
+          mat.color.setHex(destruida ? 0x3f3f46 : o.malla.modelo3d ? 0xffffff : o.malla.colorBase);
+          if (!o.malla.modelo3d) mat.emissiveIntensity = destruida ? 0 : 0.25;
+        }
+      }
       o.rotulo.visible = $("nombres").checked && !destruida;
       if (o.poste) {
         o.poste.geometry.setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, alturaKm(u.lat, u.lon) - p.y, 0)]);
@@ -258,11 +349,8 @@ async function iniciar() {
         while (o.puntos.length > LARGO_ESTELA) o.puntos.shift();
         o.estela.geometry.setFromPoints(o.puntos);
         o.estela.visible = !destruida && o.puntos.length > 1;
-        if (u.tipo === "aerea" && o.puntos.length > 1) {
-          const a = o.puntos[o.puntos.length - 2];
-          o.malla.lookAt(p.clone().add(p.clone().sub(a)));  // la punta hacia donde va
-        }
       }
+      orientar(o, p);
     }
     for (const [uid, o] of objetos) {
       if (!vivos.has(uid)) { o.g.visible = false; if (o.estela) o.estela.visible = false; }
@@ -280,6 +368,20 @@ async function iniciar() {
       $("pts-rojo").textContent = (m.rojo || {}).total ?? 0;
     }
     barra.value = String(t);
+  }
+
+  /** Las unidades y sus nombres se achican al acercar la camara (como los iconos de un mapa): de lejos se ven, de
+   * cerca no tapan todo. 1 = tamaño en la vista general. */
+  function ajustarTamanos() {
+    for (const o of objetos.values()) {
+      if (!o.g.visible) continue;
+      const d = camara.position.distanceTo(o.g.position);
+      const f = Math.min(1, Math.max(0.12, Math.sqrt(d / (lado * 1.1))));
+      o.malla.g.scale.setScalar(f);
+      const h = d * 0.022;  // el nombre conserva su tamaño en pantalla (unos 11 px de alto)
+      o.rotulo.scale.set(o.rotulo.userData.relacion * h, h, 1);
+      o.rotulo.position.y = o.malla.alto * f + h * 0.7;
+    }
   }
 
   function cuadroAnimado(ahora) {
@@ -300,6 +402,7 @@ async function iniciar() {
       }
     }
     controles.update();
+    ajustarTamanos();
     render.render(escena, camara);
     requestAnimationFrame(cuadroAnimado);
   }
@@ -325,7 +428,13 @@ async function iniciar() {
   });
   actualizar();
   aviso("");
-  window.__replay3d = { cuadros: cuadros.length, unidades: objetos.size, foto: !!foto, celdas };  // para las pruebas
+  window.__replay3d = { cuadros: cuadros.length, unidades: objetos.size, foto: !!foto, celdas,
+    mirar(lat, lon, km, aire = false) {  // para las pruebas: acerca la camara a un punto (o a la altura de vuelo)
+      const q = L.proyectar(lat, lon, lim), y = alturaKm(lat, lon) + (aire ? ALTURA_AVION_KM : 0);
+      controles.target.set(q.x, y, q.z);
+      camara.position.set(q.x + km * 0.6, y + km * 0.7, q.z + km * 0.8);
+      controles.update();
+    } };  // para las pruebas
   requestAnimationFrame(cuadroAnimado);
 }
 

@@ -42,3 +42,18 @@ test("los buques se dibujan mas grandes que un caza y el personal mas chico", ()
   assert.ok(px("infanteria") < px("caza"));
   assert.ok(px("base_aerea") > px("fragata"));
 });
+
+test("piezas3d entrega la malla cruda para el visor 3D (todas las clases y nada para ids desconocidos)", () => {
+  for (const clase of CLASES) {
+    const id = M.mallaPara({ clase });
+    const m = M.piezas3d(id);
+    assert.ok(m && m.piezas.length > 0, clase);
+    for (const p of m.piezas) {
+      assert.ok(p.tono === "deriva" || p.tono === "bando" || M.COLOR[p.tono], `${clase}: tono ${p.tono}`);
+      for (const f of p.caras) assert.ok(f.length >= 3 && f.every((v) => v.length === 3 && v.every(Number.isFinite)));
+    }
+    assert.ok(m.tam > 0);
+  }
+  assert.equal(M.piezas3d("no_existe"), null);
+  assert.equal(M.piezas3d(M.mallaPara({ clase: "base_aerea" })).suelo, true);
+});

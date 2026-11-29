@@ -282,6 +282,13 @@
     return Object.prototype.hasOwnProperty.call(POR_CLASE, u.clase) ? POR_CLASE[u.clase] : null;
   }
 
+  /** Malla cruda de `id` para otros dibujos (el visor 3D): piezas sin proyectar y sus datos, o null si no existe. */
+  function piezas3d(id) {
+    if (!tieneMalla(id)) return null;
+    const m = malla(id);
+    return { piezas: m.piezas, ...info(id) };
+  }
+
   /** Posiciones (x, y) de cada avion del grupo en el sistema local (y = proa). */
   function formacion(n) {
     const k = Math.max(1, Math.min(4, Math.round(n || 1)));
@@ -558,7 +565,7 @@
 
   const api = {
     svg, proyectar, semilado, mallaPara, formacion, rumbo, tamanoSugerido, marcador, disposicion, urlSprite, tieneSprite, spritePara,
-    registrar, primitivas, tamRelativo, gira, info,
+    registrar, primitivas, tamRelativo, gira, info, piezas3d, COLOR,
     get MALLAS() { return Object.keys(MALLAS); },
     SPRITES: Object.keys(SPRITES), PASO_RUMBO,
   };

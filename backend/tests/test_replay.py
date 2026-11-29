@@ -33,7 +33,7 @@ def test_el_replay_tiene_un_cuadro_cada_cinco_minutos(api):
     for c in cuadros:
         assert len(c["unidades"]) == 3
         for u in c["unidades"]:
-            assert set(u) == {"id", "nombre", "bando", "tipo", "clase", "sidc", "lat", "lon", "fuerza", "estado"}
+            assert set(u) == {"id", "nombre", "bando", "tipo", "clase", "modelo", "sidc", "lat", "lon", "fuerza", "estado"}
     lat_a = [next(u for u in c["unidades"] if u["id"] == a["id"])["lat"] for c in cuadros]
     assert lat_a[0] == 0.0 and 0 < lat_a[1] < lat_a[2] < lat_a[4]  # avanza de a poco, cuadro a cuadro
     assert abs(lat_a[12] - 0.1) < 0.005 and abs(lat_a[24] - 0.02) < 0.005  # al final de las horas 1 y 2
