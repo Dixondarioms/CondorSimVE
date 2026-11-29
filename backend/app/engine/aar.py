@@ -12,7 +12,7 @@ from app.engine import catalogo, puestos
 from app.engine import objetivos as objetivos_mod
 from app.engine import gastos as gastos_mod
 from app.engine import orders as orders_mod
-from app.models.aar import Combate, Fotograma, Instantanea, RegistroLogistico
+from app.models.aar import Combate, Deteccion, Fotograma, Instantanea, RegistroLogistico
 from app.models.asignacion import Asignacion
 from app.models.contacto import Contacto
 from app.models.escenario import Escenario
@@ -222,11 +222,69 @@ def construir_informe(db: Session, escenario: Escenario) -> dict:
                         for e in eventos if e.tipo == "fuego_amigo"],
         # reproduccion historica: lo que paso en la realidad y lo que resulto en el simulador (engine/historicas.py)
         "historia": _historia(escenario, unidades),
+        "deteccion": resumen_deteccion(db, escenario, unidades, combates),
         "objetivos": [
             state.serializar_objetivo(o, unidades)
             for o in db.query(Objetivo).filter(Objetivo.escenario_id == escenario.id).order_by(Objetivo.id)
         ],
     }
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Deteccion y alerta temprana (tiempo real): quien vio a quien y si los ataques llegaron con aviso
+def _episodios_por_blanco(detecciones: list, fin: float) -> dict:
+    """{(bando, blanco_id): [(desde, hasta)]}; una deteccion abierta llega hasta `fin`."""
+    salida: dict = {}
+    for d in detecciones:
+        salida.setdefault((d.bando, d.blanco_id), []).append((d.desde, d.hasta if d.hasta is not None else fin))
+    return salida
+
+
+def alerta_de(episodios: dict, bando: str, atacante_id: int, t: float) -> float | None:
+    """Minutos que hacia que `bando` tenia detectado al atacante cuando este lo ataco en `t` (None: sorpresa)."""
+    for desde, hasta in episodios.get((bando, atacante_id), []):
+        if desde <= t <= hasta:
+            return (t - desde) / 60.0
+    return None
+
+
+def resumen_deteccion(db: Session, escenario: Escenario, unidades: dict, combates: list) -> dict | None:
+    """Por bando: cuantos enemigos detecto (aeronaves aparte y por sus emisiones), los sensores que mas detectaron, y
+    de los ataques enemigos que recibio, cuantos vio venir (con cuantos minutos de aviso, en promedio) y cuantos fueron
+    sorpresa (el atacante no estaba detectado: una bateria que no se conocia, un avion que entro sin ser visto). None
+    si el ejercicio no registro detecciones (por turnos o anterior a esta funcion)."""
+    detecciones = db.query(Deteccion).filter(Deteccion.escenario_id == escenario.id).all()
+    if not detecciones:
+        return None
+    fin = float(escenario.sim_segundos or 0.0)
+    episodios = _episodios_por_blanco(detecciones, fin)
+    salida = {}
+    for b in objetivos_mod.BANDOS:
+        propias = [d for d in detecciones if d.bando == b]
+        blancos = {d.blanco_id for d in propias}
+        sensores: dict[int, int] = {}
+        for d in propias:
+            if d.sensor_id:
+                sensores[d.sensor_id] = sensores.get(d.sensor_id, 0) + 1
+        recibidos = [c for c in combates if c.defensor_bando == b and c.atacante_bando not in (b, "neutral")
+                     and c.sim_segundos is not None]
+        avisos, sorpresas = [], []
+        for c in recibidos:
+            m = alerta_de(episodios, b, c.atacante_id, c.sim_segundos)
+            (sorpresas if m is None else avisos).append(c if m is None else m)
+        salida[b] = {
+            "contactos": len(blancos),
+            "aereos": sum(1 for i in blancos if unidades.get(i) is not None and unidades[i].tipo == "aerea"),
+            "por_emisiones": len({d.blanco_id for d in propias if d.medio == "emisiones"}),
+            "sensores": [{"nombre": unidades[s].nombre, "detecciones": n}
+                         for s, n in sorted(sensores.items(), key=lambda x: -x[1])[:5] if s in unidades],
+            "ataques_recibidos": len(recibidos), "con_aviso": len(avisos),
+            "aviso_medio_min": round(sum(avisos) / len(avisos), 1) if avisos else None,
+            "sorpresas": len(sorpresas),
+            "sorpresas_ejemplos": [{"hora": _hora(escenario, c.sim_segundos), "atacante": c.atacante_nombre,
+                                    "defensor": c.defensor_nombre} for c in sorpresas[:5]],
+        }
+    return salida
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -310,6 +368,8 @@ def _replay_en_vivo(db: Session, escenario: Escenario, fotogramas: list) -> dict
         cuadros.append({
             "turno": f.turno, "sim_segundos": f.sim_segundos, "hora": _hora(escenario, f.sim_segundos),
             "clima": f.clima, "unidades": filas,
+            # quien detectaba a quien en ese momento ([sensor, blanco]; None en ejercicios anteriores a esto)
+            "detecciones": json.loads(f.detecciones_json) if f.detecciones_json else None,
             "combates": [_combate_dict(c) for c in combates if en_cuadro(c)],
             "eventos": [{"id": e.id, "tipo": e.tipo, "descripcion": e.descripcion} for e in eventos
                         if en_cuadro(e) and (e.tipo in TIPOS_NOVEDAD_PUBLICA or e.bando_destino == "todos")],
@@ -371,6 +431,8 @@ def replay_ahora(db: Session, escenario: Escenario, desde: float | None = None) 
     q = db.query(Combate).filter(Combate.escenario_id == escenario.id)
     if desde is not None:
         q = q.filter(Combate.sim_segundos > desde)
+    ultimo = (db.query(Fotograma).filter(Fotograma.escenario_id == escenario.id)
+              .order_by(Fotograma.sim_segundos.desc()).first())
     return {
         "estado": escenario.estado,
         "cuadro": {
@@ -378,6 +440,8 @@ def replay_ahora(db: Session, escenario: Escenario, desde: float | None = None) 
             "unidades": [{c: (getattr(u, c) or "") if c == "modelo" else getattr(u, c) for c in CAMPOS_REPLAY} for u in unidades],
             "combates": [_combate_dict(c) for c in q.order_by(Combate.id).limit(200)],
             "eventos": [], "marcador": objetivos_mod.marcador(db, escenario), "vivo": True,
+            # las detecciones del ultimo fotograma (las de este instante solo las tiene el motor en memoria)
+            "detecciones": json.loads(ultimo.detecciones_json) if ultimo is not None and ultimo.detecciones_json else None,
         },
     }
 

@@ -37,6 +37,27 @@ class Fotograma(Base):
     turno: Mapped[int] = mapped_column(Integer)
     clima: Mapped[str] = mapped_column(String(20), default="despejado")
     datos_json: Mapped[str] = mapped_column(Text)
+    # quien detecta a quien en ese instante: [[sensor_id, blanco_id], ...] (sensor 0: por sus emisiones o sonoboyas)
+    detecciones_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class Deteccion(Base):
+    """Un periodo en que un bando tuvo a una unidad enemiga detectada (tiempo real): desde cuando, hasta cuando
+    (None: seguia detectada) y con que la detecto primero. Sirve para el informe (alerta temprana, sorpresa) y para
+    la repeticion."""
+
+    __tablename__ = "detecciones"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    escenario_id: Mapped[int] = mapped_column(ForeignKey("escenarios.id"), index=True)
+    bando: Mapped[str] = mapped_column(String(10))  # el bando que detecta
+    blanco_id: Mapped[int] = mapped_column(Integer)  # la unidad enemiga detectada
+    sensor_id: Mapped[int | None] = mapped_column(Integer, nullable=True)  # la unidad propia que la detecto primero
+    medio: Mapped[str] = mapped_column(String(12), default="sensor")  # sensor | emisiones | sonoboyas
+    desde: Mapped[float] = mapped_column(Float)  # segundos simulados
+    hasta: Mapped[float | None] = mapped_column(Float, nullable=True)
+    lat: Mapped[float] = mapped_column(Float)  # donde estaba el blanco al detectarlo
+    lon: Mapped[float] = mapped_column(Float)
 
 
 class Combate(Base):

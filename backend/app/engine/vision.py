@@ -155,9 +155,10 @@ def cuadro_sensores(unidades, bando: str, terreno: Terreno, clima="despejado", g
 
 
 def unidades_visibles(unidades, bando: str, terreno: Terreno, clima: str = "despejado", ge=None,
-                      enlazadas: set | None = None) -> list:
+                      enlazadas: set | None = None, quien: dict | None = None) -> list:
     """Unidades que el bando indicado puede ver (propias + enemigas detectadas + interferidores enemigos activos).
-    Con `enlazadas` (imagen comun por enlace de datos, engine/enlace.py) solo cuentan los sensores de esas unidades."""
+    Con `enlazadas` (imagen comun por enlace de datos, engine/enlace.py) solo cuentan los sensores de esas unidades.
+    Con `quien` (un diccionario), anota con que se detecto cada enemiga: {id: (sensor_id o None, medio)}."""
     propias = [u for u in unidades if u.bando == bando]
     detectores = [u for u in propias if u.estado == "activa" and getattr(u, "transporte_id", None) is None
                   and (enlazadas is None or u.id in enlazadas)]
@@ -170,15 +171,24 @@ def unidades_visibles(unidades, bando: str, terreno: Terreno, clima: str = "desp
             continue  # lo que viaja a bordo de un transporte no se ve por separado
         if ge is not None and ge.emite(enemiga):
             visibles.append(enemiga)
+            if quien is not None:
+                quien[enemiga.id] = (None, "emisiones")
             continue
         lat, lon = enemiga.lat, enemiga.lon
         ancho = 1.0 / max(0.05, math.cos(math.radians(lat)))  # un grado de longitud se achica hacia los polos
         cerca = (d for d, dl, do, cota, oye in sensores
                  if oye or (abs(dl - lat) <= cota and abs(do - lon) <= cota * ancho))
-        if any(detecta(d, enemiga, terreno, clima, ge) for d in cerca):
+        sensor = next((d for d in cerca if detecta(d, enemiga, terreno, clima, ge)), None)
+        if sensor is not None:
             visibles.append(enemiga)
+            if quien is not None:
+                quien[enemiga.id] = (sensor.id, "sensor")
     from app.engine import asw  # importacion tardia: lo que oyen las sonoboyas del bando
 
     ya = {u.id for u in visibles}
-    visibles += [u for u in asw.por_boyas(unidades, bando) if u.id not in ya]
+    por_boyas = [u for u in asw.por_boyas(unidades, bando) if u.id not in ya]
+    if quien is not None:
+        for u in por_boyas:
+            quien[u.id] = (None, "sonoboyas")
+    visibles += por_boyas
     return visibles

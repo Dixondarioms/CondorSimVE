@@ -261,6 +261,8 @@ def render_html(informe: dict, rubrica: dict | None = None) -> str:
         perdidas_html += ("<h3>Armas gastadas</h3>" + _tabla(["Bando", "Tipo", "Arma", "Cantidad"], filas, num=(3,))
                           if filas else '<p class="meta">Todavía no se gastaron armas.</p>')
 
+    deteccion_html = _deteccion_html(informe.get("deteccion"))
+
     # estado inicial vs final de cada unidad
     con_unidades = [t for t in turnos if t["unidades"]]
     inicial = {u["id"]: u for u in con_unidades[0]["unidades"]} if con_unidades else {}
@@ -286,10 +288,36 @@ def render_html(informe: dict, rubrica: dict | None = None) -> str:
 {colateral_html}
 {fuego_amigo_html}
 {perdidas_html}
+{deteccion_html}
 <h2>Estado final de las unidades</h2>{unidades_tabla}
 {_rubrica_html(rubrica)}
 <h2>Cronologia</h2>{"".join(secciones) or "<p class='meta'>Aun no se cumplio ninguna hora del ejercicio.</p>"}
 </body></html>"""
+
+
+def _deteccion_html(det: dict | None) -> str:
+    """Deteccion y alerta temprana por bando (engine/aar.resumen_deteccion)."""
+    if not det:
+        return ""
+    filas = []
+    for b, x in det.items():
+        aviso = f'{x["aviso_medio_min"]:.0f} min' if x["aviso_medio_min"] is not None else "—"
+        filas.append([_bando(b), str(x["contactos"]), str(x["aereos"]), str(x["ataques_recibidos"]), str(x["con_aviso"]),
+                      aviso, str(x["sorpresas"])])
+    html = ("<h2>Detección y alerta temprana</h2>"
+            '<p class="meta">Enemigos detectados por cada bando y, de los ataques enemigos que recibió, cuántos vio venir '
+            "(el atacante ya estaba detectado), con cuánto aviso en promedio, y cuántos fueron sorpresa.</p>"
+            + _tabla(["Bando", "Enemigos detectados", "Aeronaves", "Ataques recibidos", "Vistos venir", "Aviso medio",
+                      "Sorpresas"], filas, num=(1, 2, 3, 4, 6)))
+    for b, x in det.items():
+        if x["sensores"]:
+            html += (f"<h3>{_bando(b)}: sensores que más detectaron</h3><ul>"
+                     + "".join(f'<li>{e(s["nombre"])}: {s["detecciones"]}</li>' for s in x["sensores"]) + "</ul>")
+        if x["sorpresas_ejemplos"]:
+            html += (f"<h3>{_bando(b)}: ataques por sorpresa (ejemplos)</h3><ul>"
+                     + "".join(f'<li>{e(s["hora"])} · {e(s["atacante"])} contra {e(s["defensor"])}</li>'
+                               for s in x["sorpresas_ejemplos"]) + "</ul>")
+    return html
 
 
 def render_csv(informe: dict) -> str:

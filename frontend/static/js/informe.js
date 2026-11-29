@@ -172,6 +172,22 @@
         if (gastos.length) cont.appendChild(tabla(["Bando", "Tipo", "Arma", "Cantidad"], gastos, [3]));
         else cont.appendChild(Object.assign(document.createElement("p"), { className: "ayuda", textContent: "Todavía no se gastaron armas." }));
       }
+      const det = datos.deteccion;  // deteccion y alerta temprana por bando (engine/aar.resumen_deteccion)
+      if (det) {
+        const titulo = (t) => Object.assign(document.createElement("h4"), { textContent: t });
+        const parrafo = (t, clase) => Object.assign(document.createElement("p"), { textContent: t, className: clase || "" });
+        cont.appendChild(titulo("Detección y alerta temprana"));
+        cont.appendChild(parrafo("De los ataques enemigos que recibió cada bando: cuántos vio venir (el atacante ya estaba "
+          + "detectado), con cuánto aviso en promedio y cuántos fueron sorpresa.", "ayuda"));
+        cont.appendChild(tabla(["Bando", "Enemigos detectados", "Aeronaves", "Ataques recibidos", "Vistos venir", "Aviso medio", "Sorpresas"],
+          Object.entries(det).map(([b, x]) => [{ texto: b, clase: "tag-" + b }, x.contactos, x.aereos, x.ataques_recibidos,
+            x.con_aviso, x.aviso_medio_min == null ? "—" : `${Math.round(x.aviso_medio_min)} min`, x.sorpresas]), [1, 2, 3, 4, 6]));
+        const sensores = Object.entries(det).flatMap(([b, x]) => x.sensores.map((s) => [{ texto: b, clase: "tag-" + b }, s.nombre, s.detecciones]));
+        if (sensores.length) {
+          cont.appendChild(titulo("Sensores que más detectaron"));
+          cont.appendChild(tabla(["Bando", "Sensor", "Enemigos detectados"], sensores, [2]));
+        }
+      }
       const conUnidades = turnos;
       if (conUnidades.length) {
         const ini = new Map(conUnidades[0].unidades.map((u) => [u.id, u]));

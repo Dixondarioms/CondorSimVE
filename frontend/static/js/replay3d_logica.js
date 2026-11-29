@@ -245,6 +245,21 @@
     return pares;
   }
 
+  /** Detecciones reales guardadas en el cuadro ([[sensor, blanco], ...]) como pares de unidades, sin las que no son
+   * de un sensor (emisiones, sonoboyas) ni las de unidades que no estan. null si el cuadro no las trae (ejercicios
+   * anteriores): entonces se estiman por alcance (`detecciones`). */
+  function deteccionesDelCuadro(cuadro, porId) {
+    if (!cuadro || !Array.isArray(cuadro.detecciones)) return null;
+    const pares = [];
+    for (const [s, b] of cuadro.detecciones) {
+      const sensor = porId.get(s), blanco = porId.get(b);
+      if (!sensor || !blanco || sensor.bando === blanco.bando || blanco.estado === "destruida") continue;
+      if ((blanco.bando !== "azul" && blanco.bando !== "rojo") || NO_UNIDAD.includes(blanco.clase)) continue;
+      pares.push({ sensor, blanco });
+    }
+    return pares;
+  }
+
   // ---------------------------------------------------------------- objetivos
   /** Estado de un objetivo en un cuadro: "cumplido" o "fallido" desde el turno en que se resolvio (como el
    * marcador), "pendiente" antes. */
@@ -273,7 +288,7 @@
   const api = {
     limites, proyectar, tamanoKm, unidadesEn, regionDeFoto, zoomPara, teselas, lon2x, lat2y, colorBando, KM_GRADO, NO_UNIDAD,
     tipoDisparo, vueloDisparo, puntoDisparo, cupulaDe, luzPara, minutosDe, trayectoria, misionesDe, CLASES_AA, CLASES_RADAR,
-    marcasDeTiempo, agruparCombates, distanciaKm, detecciones, estadoObjetivo, calidadInicial, calidadSegun, resolucionPara, CALIDADES,
+    marcasDeTiempo, agruparCombates, distanciaKm, detecciones, deteccionesDelCuadro, estadoObjetivo, calidadInicial, calidadSegun, resolucionPara, CALIDADES,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.Replay3DLogica = api;

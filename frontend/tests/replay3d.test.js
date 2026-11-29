@@ -152,3 +152,12 @@ test("estado de un objetivo en cada cuadro, calidad inicial y bajada automática
   assert.equal(R.resolucionPara("alta", 3), 2);
   assert.equal(R.resolucionPara("baja", 2), 0.7);
 });
+
+test("detecciones reales del cuadro: pares sensor-blanco enemigos y vivos; null si el cuadro no las trae", () => {
+  const u = (id, bando, extra = {}) => ({ id, bando, clase: "caza", estado: "activa", ...extra });
+  const porId = new Map([u(1, "azul"), u(2, "rojo"), u(3, "rojo", { estado: "destruida" }), u(4, "neutral"), u(5, "azul")].map((x) => [x.id, x]));
+  const pares = R.deteccionesDelCuadro({ detecciones: [[1, 2], [1, 3], [1, 4], [0, 2], [2, 1], [1, 5], [9, 2]] }, porId);
+  assert.deepEqual(pares.map((p) => [p.sensor.id, p.blanco.id]), [[1, 2], [2, 1]]);
+  assert.equal(R.deteccionesDelCuadro({}, porId), null);
+  assert.deepEqual(R.deteccionesDelCuadro({ detecciones: [] }, porId), []);
+});

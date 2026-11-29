@@ -3,6 +3,7 @@ minutos simulados con las posiciones de todas las unidades, los combates de ese 
 publicas y el marcador acumulado."""
 
 from tests.test_api import _preparar
+from tests.test_tiempo_real import mundo_limpio  # noqa: F401 - fixture automatica (los ids se repiten entre pruebas)
 
 
 def _jugar_tres_horas(api):
@@ -134,3 +135,18 @@ def test_el_replay_trae_los_objetivos_con_lugar(api):
     obj = prof.get(f"{base}/aar/replay").json()["objetivos"]
     assert [(o["nombre"], o["unidad_id"], o["puntos"]) for o in obj] == [("Batir R1", r1["id"], 20)]
     assert {"estado", "turno_resuelto", "radio_km", "lat", "lon", "bando"} <= set(obj[0])
+
+
+def test_se_guardan_las_detecciones_y_el_informe_cuenta_la_alerta_temprana(api):
+    prof, base, a, r1, r2 = _jugar_tres_horas(api)
+    rp = prof.get(f"{base}/aar/replay").json()
+    pares = {tuple(p) for c in rp["turnos"] for p in (c["detecciones"] or [])}
+    assert (a["id"], r1["id"]) in pares and (r1["id"], a["id"]) in pares  # se ven entre si (a 5 km)
+    assert all((s, r2["id"]) not in pares for s in (a["id"],))  # R2 esta a 200 km: nadie lo ve
+    det = prof.get(f"{base}/aar").json()["deteccion"]
+    assert det["azul"]["contactos"] >= 1 and det["rojo"]["contactos"] >= 1
+    rojo = det["rojo"]
+    assert rojo["ataques_recibidos"] > 0 and rojo["con_aviso"] == rojo["ataques_recibidos"] and rojo["sorpresas"] == 0
+    assert rojo["aviso_medio_min"] > 0
+    assert any(s["nombre"] == "R1" for s in rojo["sensores"])
+    assert "Detección y alerta temprana" in prof.get(f"{base}/aar.html").text

@@ -472,7 +472,7 @@ async function iniciar() {
     }
     if (seguido != null) llenarFicha(porId.get(seguido));
     actualizarObjetivos(porId);
-    actualizarDetecciones(unidades);
+    actualizarDetecciones(unidades, porId);
     aplicarLuz();
     const i = Math.min(cuadros.length - 1, Math.floor(t));
     if (i !== cuadroPrevio) {
@@ -820,15 +820,20 @@ async function iniciar() {
   lineasDet.visible = false;
   escena.add(lineasDet);
   let nDetecciones = 0;
-  /** Lineas de cada radar o avion de alerta temprana a las aeronaves enemigas dentro de su alcance de deteccion. */
-  function actualizarDetecciones(unidades) {
+  let deteccionesReales = false;
+  /** Lineas de cada sensor a los enemigos que detecta: las guardadas en el cuadro (quien detectaba a quien de
+   * verdad) o, en ejercicios anteriores, las estimadas por alcance (radares contra aeronaves enemigas). */
+  function actualizarDetecciones(unidades, porId) {
     lineasDet.visible = $("detecciones").checked;
     nDetecciones = 0;
     if (!lineasDet.visible) return;
     const pos = geoDet.attributes.position, col = geoDet.attributes.color;
     const c = new THREE.Color();
     let k = 0;
-    for (const p of L.detecciones(unidades, fichas)) {
+    const cuadro = cuadros[Math.min(cuadros.length - 1, Math.floor(t))];
+    const reales = L.deteccionesDelCuadro(cuadro, porId);
+    deteccionesReales = reales !== null;
+    for (const p of reales || L.detecciones(unidades, fichas)) {
       if (k >= MAX_DETECCIONES) break;
       const a = objetos.get(p.sensor.id), b = objetos.get(p.blanco.id);
       if (!a || !b || !a.g.visible || !b.g.visible) continue;
@@ -1183,7 +1188,7 @@ async function iniciar() {
   window.__replay3d = { cuadros: cuadros.length, unidades: objetos.size, foto: !!foto, celdas, seguir, soltar, irA,
     iniciarPresentacion, terminarPresentacion, alternarDetras, iniciarVivo, detenerVivo,
     extra: () => ({ marcas: marcas.length, objetivos: objetivos3d.filter((x) => x.g.visible).length, detecciones: nDetecciones,
-      presentacion: !!presentacion, detras, enVivo, cuadros: cuadros.length, calidad: nivelCalidad, fps: medida.fps }),
+      presentacion: !!presentacion, detras, enVivo, deteccionesReales, cuadros: cuadros.length, calidad: nivelCalidad, fps: medida.fps }),
     forzarClima(c) { climaForzado = c; claveLuz = ""; aplicarLuz(); },
     estado: () => ({ seguido, disparos: disparos.vivos.length, cupulas: [...cupulas.values()].filter((c) => c && c.g.visible).length,
       rutas: rutasTodas.children.length, luz: luzActual, clima: $("clima").textContent, grabando: !!grabador, tipoVideo: tipoVideo() }),
