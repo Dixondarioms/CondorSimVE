@@ -2,10 +2,14 @@
 
 Al despegar (o al planificar la mision) se elige la carga del grupo segun su modelo: aire-aire, ataque, antibuque,
 SEAD o reconocimiento. Cada carga lleva una cantidad real de misiles y bombas por aeronave (los codigos de armamento
-de la OTA, engine/ota.py), cada arma con su alcance y su probabilidad de impacto. El daño de cada pasada sigue saliendo
-de la tabla de combate (engine/combat.py, decision del usuario: el balance no cambia); la carga decide cuantas pasadas
-hay y con que arma: contra que se puede tirar, desde que distancia y la bonificacion del arma (guiada, antirradiacion;
-engine/ota.py). Cada pasada gasta armas reales: un misil por aeronave, la mitad de las bombas o los cohetes. La
+de la OTA, engine/ota.py), cada arma con su alcance y su probabilidad de impacto. El daño de las pasadas contra
+superficie sigue saliendo de la tabla de combate (engine/combat.py); la carga decide cuantas pasadas hay y con que arma:
+contra que se puede tirar, desde que distancia y la bonificacion del arma (guiada, antirradiacion; engine/ota.py). El
+combate aire-aire se resuelve misil por misil (`derribos_aire_aire`), como la defensa aerea: cada misil tiene su
+probabilidad de impacto y derriba aeronaves; quien tira no pierde fuerza por tirar (antes una pasada aire-aire valia una
+hora de combate de la tabla para los dos lados y las perdidas resultaban muy altas). Cada pasada gasta armas reales: un
+misil por aeronave (en aire-aire, a lo sumo MISILES_POR_BLANCO por aeronave enemiga), la mitad de las bombas o los
+cohetes. La
 municion en % de la aeronave se calcula de lo que le queda (asi siguen valiendo el regreso sin armamento y los
 informes). Las aeronaves sin carga (de ejercicios anteriores) siguen con la municion en %.
 
@@ -34,6 +38,7 @@ FACTOR_PANOL = 0.5  # el pañol de un buque guarda la mitad que una base
 ALCANCE_BOMBA_KM = 3.0  # una bomba se suelta casi encima del blanco (las guiadas, desde su alcance)
 NOMBRES_CARGA = {"aire_aire": "Aire-aire", "ataque": "Ataque", "antibuque": "Antibuque", "sead": "SEAD (antirradiación)",
                  "antisubmarina": "Antisubmarina (torpedos)", "reconocimiento": "Reconocimiento"}
+MISILES_POR_BLANCO = 2  # aire-aire: doctrina de tiro (dos misiles por aeronave enemiga, no todo el grupo contra una)
 CANTIDAD = {"aa_largo": 4, "aa_corto": 2, "as": 2, "ar": 2, "ab": 2, "CKH": 6, "CKL": 4, "ALP": 6, "HLF": 4,
             "TOW": 4, "ATK": 4, "VKR": 4, "UMT": 4, "MAM": 4, "BA7": 4,
             "SHT": 4, "HJ10": 4, "HEL": 4, "MOK": 4, "AR1": 4, "SAD": 2}
@@ -246,15 +251,39 @@ def por_pasada(u, codigo: str) -> int:
     return n
 
 
-def gastar(u, codigo: str) -> int:
-    """Descuenta las armas de una pasada; devuelve cuantas tiro."""
+def gastar(u, codigo: str, maximo: int | None = None) -> int:
+    """Descuenta las armas de una pasada (a lo sumo `maximo`); devuelve cuantas tiro."""
     d = datos(u)
     if d is None or codigo not in d["quedan"]:
         return 0
     tiradas = min(d["quedan"][codigo], por_pasada(u, codigo))
+    if maximo is not None:
+        tiradas = max(0, min(tiradas, maximo))
     d["quedan"][codigo] -= tiradas
     _guardar(u, d)
     return tiradas
+
+
+def aeronaves_vivas(u) -> int:
+    """Aeronaves del grupo que siguen en vuelo segun su fuerza (la fuerza es el % del grupo que queda)."""
+    n = max(1, int(getattr(u, "aeronaves", 1) or 1))
+    return max(1, round(n * max(0.0, u.fuerza) / 100.0)) if u.fuerza > 0 else 0
+
+
+def derribos_aire_aire(pk: float, misiles: int, blancos: int, sorteo=None) -> float:
+    """Aeronaves derribadas cuando se tiran `misiles` contra un grupo de `blancos` aeronaves, cada misil con
+    probabilidad de impacto `pk`: los misiles se reparten entre las aeronaves (una aeronave cae si la alcanza al menos
+    uno de los suyos). Sin `sorteo`, el valor esperado; con `sorteo` (funcion que da un numero entre 0 y 1), un
+    resultado entero reproducible."""
+    if misiles <= 0 or blancos <= 0 or pk <= 0:
+        return 0.0
+    tiradas_a = min(blancos, misiles)
+    base, extra = divmod(misiles, tiradas_a)
+    total = 0.0
+    for i in range(tiradas_a):
+        p = 1.0 - (1.0 - pk) ** (base + (1 if i < extra else 0))
+        total += (1.0 if sorteo() < p else 0.0) if sorteo is not None else p
+    return total
 
 
 def municion_pct(u) -> float:

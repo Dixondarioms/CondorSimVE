@@ -83,9 +83,9 @@ def test_automatica_elige_el_misil_que_alcanza_y_el_operador_puede_fijar_uno():
 def test_la_probabilidad_baja_con_interferencia_evasion_firma_y_de_noche_para_los_canones():
     misil, canon = BUK.armas[0], ZU.armas[0]
     base, _, _ = da.pk_efectivo(misil, _P(clase="caza"), interferida=False, noche=False, tripulada=False, firma=1.0, altura_m=1500)
-    assert base == pytest.approx(misil.pk)
+    assert base == pytest.approx(misil.pk * da.FACTOR_COMBATE)  # rendimiento en combate, no de poligono
     interf, ef, _ = da.pk_efectivo(misil, _P(clase="caza"), interferida=True, noche=False, tripulada=False, firma=1.0, altura_m=1500)
-    assert interf == pytest.approx(misil.pk * da.FACTOR_INTERFERENCIA_PK) and "interferido" in ef[0]
+    assert interf == pytest.approx(base * da.FACTOR_INTERFERENCIA_PK) and any("interferido" in e for e in ef)
     evade, _, evasion = da.pk_efectivo(misil, _P(clase="caza"), interferida=False, noche=False, tripulada=True, firma=1.0, altura_m=1500)
     assert evasion and evade < base
     furtivo, _, _ = da.pk_efectivo(misil, _P(clase="caza"), interferida=False, noche=False, tripulada=False, firma=0.3, altura_m=1500)
@@ -93,7 +93,7 @@ def test_la_probabilidad_baja_con_interferencia_evasion_firma_y_de_noche_para_lo
     dia, _, _ = da.pk_efectivo(canon, _P(clase="helicoptero"), interferida=False, noche=False, tripulada=False, firma=1.0, altura_m=60)
     noche, _, _ = da.pk_efectivo(canon, _P(clase="helicoptero"), interferida=False, noche=True, tripulada=False, firma=1.0, altura_m=60)
     assert noche == pytest.approx(dia * da.FACTOR_NOCHE_CANON)
-    assert dia > canon.pk  # los helicopteros son blanco facil para los canones
+    assert dia > canon.pk * da.FACTOR_COMBATE  # los helicopteros son blanco facil para los canones
 
 
 # ---------- enfrentamiento ----------

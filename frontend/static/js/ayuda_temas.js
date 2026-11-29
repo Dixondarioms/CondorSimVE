@@ -291,7 +291,14 @@
         se calcula con lo que queda.</li>
         <li>Se tira con el arma que sirve contra ese blanco y desde su alcance: los misiles aire-aire contra aviones, los
         antibuque contra buques, los antirradiación contra radares que emiten. Las bombas se sueltan casi encima del blanco.</li>
-        <li>El daño de cada pasada sale de la misma tabla de combate de siempre; el arma guiada o antirradiación suma.</li></ul>
+        <li>Contra superficie, el daño de cada pasada sale de la tabla de combate de siempre; el arma guiada o antirradiación suma.</li>
+        <li><b>Aire-aire</b>, misil por misil: tiran las aeronaves que le quedan al grupo, a lo sumo dos misiles por cada
+        aeronave enemiga. Cada misil tiene su probabilidad de impacto, que baja en combate real (la mitad de la de polígono),
+        lejos del tiro seguro (más allá de la mitad del alcance el blanco puede escapar), con la maniobra evasiva, las
+        bengalas y el chaff, la firma radar reducida y contra un blanco a muy baja altura. Cada aeronave derribada resta su
+        parte de la fuerza del grupo; quien tira no pierde fuerza por tirar.</li>
+        <li>Un grupo aéreo que en combate queda con la mitad de sus aeronaves o menos (una pareja que pierde una) se
+        <b>retira</b> a su base.</li></ul>
         <p>En el panel de abajo se ven la carga (con alcance y probabilidad de impacto de cada arma) y, en las bases y los
         portaaviones, las <b>existencias de armas</b>: despegar y rearmar las toma de ahí. Son abundantes; el director las
         puede cambiar y guardar.</p>`,

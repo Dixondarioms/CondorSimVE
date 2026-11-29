@@ -118,3 +118,30 @@ def test_api_despegue_con_carga_ota_y_existencias(api):
     assert not ota.validar("CAP", "f16", None, {"carga": "aire_aire", "armamento_primario": "M120"})
     cat = alfa.get("/api/catalogo").json()
     assert cat["cargas"]["f16"]["aire_aire"]["M120"] == 4 and cat["armas"]["HPN"]["tipo"] == "ab"
+
+
+# ---------- aire-aire misil por misil ----------
+def test_derribos_aire_aire_reparte_los_misiles_entre_los_blancos():
+    # 2 misiles a 0.5 contra 2 aeronaves: uno a cada una -> 1 derribo esperado
+    assert armas.derribos_aire_aire(0.5, 2, 2) == 1.0
+    # 2 misiles contra 1 aeronave: 1 - 0.5^2
+    assert armas.derribos_aire_aire(0.5, 2, 1) == 0.75
+    # 3 misiles contra 2: una recibe dos (0.75) y la otra uno (0.5)
+    assert armas.derribos_aire_aire(0.5, 3, 2) == 1.25
+    assert armas.derribos_aire_aire(0.5, 0, 2) == 0.0
+    assert armas.derribos_aire_aire(0.0, 4, 2) == 0.0
+    # con sorteo, resultado entero
+    assert armas.derribos_aire_aire(0.5, 2, 2, sorteo=lambda: 0.1) == 2.0
+    assert armas.derribos_aire_aire(0.5, 2, 2, sorteo=lambda: 0.9) == 0.0
+
+
+def test_aeronaves_vivas_y_tope_de_misiles_por_pasada():
+    u = Unidad(nombre="G", bando="azul", tipo="aerea", lat=0, lon=0, aeronaves=4, fuerza=50.0)
+    assert armas.aeronaves_vivas(u) == 2
+    u.fuerza = 0.0
+    assert armas.aeronaves_vivas(u) == 0
+    u.fuerza, u.aeronaves = 100.0, 4
+    u.armamento_json = json.dumps({"nombre": "aire_aire", "quedan": {"M120": 8}, "por_aeronave": {"M120": 2}})
+    assert armas.gastar(u, "M120", maximo=2) == 2  # dos misiles por blanco contra una sola aeronave
+    assert json.loads(u.armamento_json)["quedan"]["M120"] == 6
+    assert armas.gastar(u, "M120") == 4

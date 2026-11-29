@@ -33,6 +33,7 @@ from sqlalchemy.orm import Session
 
 from app import schemas, state
 from app.engine import aeronaves as aeronaves_mod
+from app.engine import armas as armas_mod
 from app.engine import balisticos as balisticos_mod
 from app.engine import catalogo, defensa_aerea, geo
 from app.engine import guerra_electronica as ge_mod
@@ -73,7 +74,8 @@ NIVELES = {
     # grupo nuevo en cada decision mientras perdiera los anteriores)
     "prudente": {"relacion": 0.9, "regreso": 10, "aproximacion": 0.9, "persecucion_km": 30, "evita_antiaerea": True,
                  "cazas_por_enemigo": 1.0, "espera_despegue_min": 45},
-    "normal": {"relacion": 0.6, "regreso": 0, "aproximacion": 0.8, "persecucion_km": 60, "evita_antiaerea": False,
+    # normal tambien evita la cobertura antiaerea conocida (salvo para batirla), como lo haria una fuerza aerea real
+    "normal": {"relacion": 0.6, "regreso": 0, "aproximacion": 0.8, "persecucion_km": 60, "evita_antiaerea": True,
                "cazas_por_enemigo": 1.0, "espera_despegue_min": 30},
     "agresiva": {"relacion": 0.35, "regreso": -10, "aproximacion": 0.7, "persecucion_km": 150, "evita_antiaerea": False,
                  "cazas_por_enemigo": 2.0, "espera_despegue_min": 20},
@@ -128,6 +130,17 @@ class _Turno:
         self.bases_enemigas = [u for u in todas if u.bando not in (bando, "neutral") and u.tipo == "base" and u.estado == "activa"]
         self.contactos = [c for c in db.query(Contacto).filter(Contacto.escenario_id == esc.id, Contacto.bando == bando)
                           if c.unidad_id not in ids_vistos]
+        # defensa aerea enemiga que se dejo de ver: se recuerda donde estaba (contacto clasificado), con su alcance
+        por_id = {u.id: u for u in todas}
+        self.antiaerea_recordada = []
+        for c in self.contactos:
+            x = por_id.get(c.unidad_id)
+            if x is None or x.estado != "activa" or x.tipo == "aerea" or c.etapa == "desconocido":
+                continue
+            cx = catalogo.obtener(x.clase, x.tipo)
+            if cx.defensa_aerea:
+                s = defensa_aerea.sistema(x)
+                self.antiaerea_recordada.append((c.lat, c.lon, max(a.alcance_max_km for a in s.armas) if s else cx.alcance_km))
         self.objetivos = db.query(Objetivo).filter(Objetivo.escenario_id == esc.id, Objetivo.bando == bando,
                                                    Objetivo.estado == "pendiente").all()
         self.decisiones: list[str] = []
@@ -193,8 +206,38 @@ class _Turno:
     def puede_batir(u, e) -> float:
         return catalogo.perfil(u).ataque_vs.get(tipo_efectivo(e), 0.0)
 
+    def cobertura_antiaerea(self):
+        """[(lat, lon, alcance_km)] de la defensa aerea enemiga de superficie conocida (sin los cazas): la que se ve y la
+        que se vio (ultimo contacto clasificado)."""
+        lista = list(self.antiaerea_recordada)
+        for e in self.enemigos:
+            c = catalogo.obtener(e.clase, e.tipo)
+            if c.defensa_aerea and e.tipo != "aerea":
+                s = defensa_aerea.sistema(e)
+                lista.append((e.lat, e.lon, max(a.alcance_max_km for a in s.armas) if s else c.alcance_km))
+        return lista
+
+    def blanco_protegido(self, u, e) -> bool:
+        """Con el nivel que evita la antiaerea, una aeronave no va por un blanco que esta bajo la cobertura de la defensa
+        aerea enemiga conocida (se lo cubre el paraguas antiaereo) ni, si no puede pelear en el aire, al alcance de los
+        cazas enemigos a la vista. A la antiaerea misma solo la ataca si la puede
+        batir desde fuera de su alcance o con misiles antirradiacion (supresion de defensas)."""
+        if u.tipo != "aerea" or not self.nivel["evita_antiaerea"]:
+            return False
+        if catalogo.obtener(e.clase, e.tipo).defensa_aerea and e.tipo != "aerea":
+            if any(armas_mod.tipo(a) == "ar" for a in armas_mod.utiles(u, e)):
+                return False
+            s = defensa_aerea.sistema(e)
+            radio = max(a.alcance_max_km for a in s.armas) if s else catalogo.obtener(e.clase, e.tipo).alcance_km
+            return armas_mod.alcance(u, e) < radio
+        # una aeronave que no puede pelear en el aire (ataque, helicopteros, drones) tampoco va donde hay cazas enemigos
+        indefensa = catalogo.perfil(u).ataque_vs.get("aerea", 0.0) <= 0
+        zonas = self.amenazas() if indefensa else self.cobertura_antiaerea()
+        return any(geo.distancia_km(e.lat, e.lon, a, b) <= r for a, b, r in zonas)
+
     def mejor_blanco(self, u, alcance: float | None = None):
-        """El blanco visible que mas conviene: capacidad de ataque contra el, prioridad de su clase y cercania."""
+        """El blanco visible que mas conviene: capacidad de ataque contra el, prioridad de su clase y cercania (sin los
+        que protege la antiaerea enemiga, si el nivel la evita)."""
         mejor, puntaje = None, 0.0
         for e in self.enemigos:
             atk = self.puede_batir(u, e)
@@ -202,6 +245,8 @@ class _Turno:
                 continue
             d = geo.distancia_km(u.lat, u.lon, e.lat, e.lon)
             if alcance is not None and d > alcance:
+                continue
+            if self.blanco_protegido(u, e):
                 continue
             p = atk * PRIORIDAD.get(e.clase or "", 1.0) / (1 + d / 50)
             if p > puntaje:
@@ -237,8 +282,9 @@ class _Turno:
 
     def amenazas(self):
         """Defensas antiaereas y cazas enemigos visibles con el alcance de su clase (lo que se puede saber de ellos);
-        de un sistema de defensa aerea identificado (Buk, Pechora...) se conoce su alcance real."""
-        lista = []
+        de un sistema de defensa aerea identificado (Buk, Pechora...) se conoce su alcance real. Tambien la defensa aerea
+        que se vio antes y ya no se ve (se recuerda donde estaba)."""
+        lista = list(self.antiaerea_recordada)
         for e in self.enemigos:
             c = catalogo.obtener(e.clase, e.tipo)
             if c.defensa_aerea or (e.tipo == "aerea" and not e.en_tierra and c.ataque_vs.get("aerea", 0) >= 1.0):
@@ -304,6 +350,10 @@ class _Turno:
             es_base = any(b.id == o.unidad_id for b in self.bases_enemigas)
             if p and (es_base or o.unidad_id in {c.unidad_id for c in self.contactos}) \
                     and catalogo.perfil(u).ataque_vs.get("terrestre", 0) > 0:
+                # bajo el paraguas antiaereo enemigo conocido: espera a que lo supriman (si el nivel lo evita)
+                if self.nivel["evita_antiaerea"] and any(
+                        geo.distancia_km(p[0], p[1], a, b) <= r for a, b, r in self.cobertura_antiaerea()):
+                    continue
                 destinos.append(p)
         if not destinos:
             return False

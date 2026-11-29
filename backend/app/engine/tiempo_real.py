@@ -95,6 +95,8 @@ RADIO_ORBITA_KM = 12.0  # las aeronaves sin ruta orbitan en un circulo de este r
 LLEGADA_ORBITA_KM = RADIO_ORBITA_KM + 2.0
 RECARGA_PASADA_S = 300.0  # entre dos pasadas de ataque de una aeronave
 RECARGA_AIRE_AIRE_S = 180.0  # entre dos enfrentamientos aire-aire de una patrulla
+RETIRADA_PCT = 50.0  # un grupo aereo que en combate queda con esta fuerza o menos se retira (una pareja que pierde uno)
+TIRO_SEGURO = 0.5  # aire-aire: hasta esta fraccion del alcance del misil el blanco no puede escaparle
 CONTACTO_PERDIDO_S = 600.0  # sin ver el blanco este tiempo, el ataque se da por terminado
 AVISO_CONTACTO_S = 900.0  # un enemigo que reaparece despues de esto se informa como contacto nuevo
 DESPLIEGUE_POR_TURNO_S = 900.0  # tiempo quieta para disparar, por cada "turno de despliegue" del catalogo
@@ -1269,6 +1271,8 @@ def _pasada(ctx: _Ctx, a: Unidad, d: Unidad, orden: Orden | None, recarga_s: flo
         a.arma_elegida = arma
         if arma in misiles_mod.MISIL_DEL_ARMA and d.tipo == "naval":
             return _lanzar_antibuque(ctx, a, d, arma, recarga_s)
+        if armas_mod.tipo(arma) == "aa" and aeronaves_mod.en_vuelo(d):
+            return _pasada_aire_aire(ctx, a, d, orden, arma, recarga_s)
     clave = orden.id if orden is not None else int(ctx.t)
     parte = orden.detalle if orden is not None and orden.tipo == "atacar" else None
     perd_a, perd_d, gasto, res = _resolver(ctx, a, d, 1.0, clave, parte)
@@ -1296,6 +1300,90 @@ def _pasada(ctx: _Ctx, a: Unidad, d: Unidad, orden: Orden | None, recarga_s: flo
     if d.bando != a.bando:
         recibido = (f"{d.nombre} fue atacado" + (f" por {a.nombre}" if ctx.visible_para(a, d.bando) else "")
                     + f": perdió {perd_d:.0f} puntos de fuerza.")
+        ctx.evento("combate", d.bando, recibido, d.lat, d.lon)
+        ctx.alerta("ataque", d.bando, recibido, d.lat, d.lon, "critica")
+    return texto
+
+
+def pk_aire_aire(ctx: _Ctx, a: Unidad, d: Unidad, arma: str) -> tuple[float, list[str]]:
+    """Probabilidad de impacto de cada misil aire-aire contra `d` y lo que la afecto: el misil (armas.PK), el rendimiento
+    en combate (defensa_aerea.FACTOR_COMBATE), el tipo de blanco (aviones grandes y drones, mas faciles; a muy baja
+    altura, mas dificil), la distancia (lejos del tiro seguro el blanco puede virar y
+    escapar: a todo el alcance, la mitad), la maniobra evasiva de una aeronave tripulada, la firma radar (furtivos), los
+    daños de las armas del que tira y su adiestramiento."""
+    # el tipo de blanco como para la defensa aerea, salvo los helicopteros: para el misil de un caza, que tira desde
+    # arriba, un helicoptero a baja altura se pierde en el eco del terreno (abajo, FACTOR_COTA_BAJA_RADAR)
+    factor_blanco = 1.0 if (d.clase or "").startswith("helicoptero") else da_mod.FACTOR_BLANCO.get(d.clase or "", 1.0)
+    pk = armas_mod.pk(arma) * factor_blanco * da_mod.FACTOR_COMBATE
+    efectos: list[str] = []
+    if relieve.altura_sobre_terreno(d) < 100.0:
+        pk *= da_mod.FACTOR_COTA_BAJA_RADAR
+        efectos.append(f"blanco a muy baja altura x{da_mod.FACTOR_COTA_BAJA_RADAR:.2f}")
+    alcance = armas_mod.alcance_arma(arma)
+    if alcance > 0:
+        fr = min(1.0, geo.distancia_km(a.lat, a.lon, d.lat, d.lon) / alcance)
+        if fr > TIRO_SEGURO:
+            f = 1.0 - (fr - TIRO_SEGURO)
+            pk *= f
+            efectos.append(f"tiro a gran distancia x{f:.2f}")
+    cx = catalogo.obtener(d.clase, d.tipo)
+    if not (cx.dron or cx.misil or cx.se_consume):
+        pk *= da_mod.FACTOR_EVASION["misil_radar"]
+        efectos.append("maniobra evasiva")
+    firma = catalogo.firma(d)
+    if firma < 1.0:
+        pk *= 0.5 + 0.5 * firma
+        efectos.append(f"firma radar reducida x{0.5 + 0.5 * firma:.2f}")
+    pk *= sistemas_mod.factor(a, "armas") * apresto_mod.factor_adiestramiento(ctx.esc, a.bando)
+    return max(0.0, min(0.95, pk)), efectos
+
+
+def _pasada_aire_aire(ctx: _Ctx, a: Unidad, d: Unidad, orden: Orden | None, arma: str, recarga_s: float) -> str:
+    """Enfrentamiento aire-aire con misiles (como la defensa aerea): tiran las aeronaves que quedan en el grupo, a lo
+    sumo armas.MISILES_POR_BLANCO por aeronave enemiga; cada misil tiene su probabilidad de impacto (pk_aire_aire, y
+    las bengalas y el chaff del blanco la bajan) y cada aeronave derribada resta su parte de la fuerza del grupo. Quien
+    tira no pierde fuerza por tirar: si el otro responde, es su propio enfrentamiento."""
+    blancos = armas_mod.aeronaves_vivas(d)
+    tiradores = armas_mod.aeronaves_vivas(a)
+    if blancos <= 0 or tiradores <= 0:
+        return ""
+    tiradas = armas_mod.gastar(a, arma, maximo=min(tiradores, armas_mod.MISILES_POR_BLANCO * blancos))
+    if tiradas <= 0:
+        return ""
+    pk, efectos = pk_aire_aire(ctx, a, d, arma)
+    if contra_mod.usar(d):  # la aeronave atacada suelta bengalas y chaff
+        pk *= contra_mod.FACTOR
+        efectos.append(f"{d.nombre} soltó bengalas y chaff")
+        gastos_mod.anotar(ctx.db, ctx.esc, d, "Contramedidas", contra_mod.nombre(d), 1, ctx.t)
+    sorteo = None
+    if ctx.esc.azar:
+        clave = f"{ctx.esc.semilla}:{a.id}:{d.id}:{ctx.t:.0f}"
+        sorteo = random.Random(int.from_bytes(hashlib.sha256(clave.encode()).digest()[:8], "big")).random
+    derribos = armas_mod.derribos_aire_aire(pk, tiradas, blancos, sorteo)
+    total = max(1, int(d.aeronaves or 1))
+    perd_d = min(d.fuerza, derribos / total * 100.0)
+    _perder(ctx, d, perd_d)
+    gastos_mod.arma_aerea(ctx.db, ctx.esc, a, arma, tiradas, ctx.t)
+    _cambiar(ctx, a, "municion", armas_mod.municion_pct(a), "combate")
+    a.recarga_hasta = ctx.t + recarga_s
+    nombre_arma = ota_mod.ARMAMENTO[arma][0]
+    _registrar_combate(ctx, a, d, orden.id if orden is not None else None, 0.0, perd_d, pk,
+                       f"{tiradas} {nombre_arma}, probabilidad por misil {pk:.0%}" + (f"; {'; '.join(efectos)}" if efectos else ""))
+    if perd_d >= d.fuerza - 0.05:
+        resultado = f"derribó a {d.nombre}"
+    elif derribos >= 0.95:
+        n = round(derribos)
+        resultado = f"derribó {n} aeronave{'s' if n != 1 else ''} de {d.nombre}"
+    elif perd_d >= 0.5:
+        resultado = f"alcanzó a {d.nombre} (−{perd_d:.0f} puntos de fuerza)"
+    else:
+        resultado = f"falló contra {d.nombre}"
+    texto = f"{a.nombre} tiró {tiradas} {nombre_arma} y {resultado}."
+    _colateral(ctx, a, d, perd_d)
+    ctx.evento("combate", a.bando, texto, d.lat, d.lon)
+    if d.bando != a.bando:
+        recibido = (f"{d.nombre} fue atacado con misiles" + (f" por {a.nombre}" if ctx.visible_para(a, d.bando) else "")
+                    + (f": perdió {perd_d:.0f} puntos de fuerza." if perd_d >= 0.5 else ": los esquivó."))
         ctx.evento("combate", d.bando, recibido, d.lat, d.lon)
         ctx.alerta("ataque", d.bando, recibido, d.lat, d.lon, "critica")
     return texto
@@ -2431,13 +2519,33 @@ def _rescates(ctx: _Ctx) -> None:
             ctx.informe.cambios = True
 
 
+def _retirada(ctx: _Ctx, u: Unidad, antes: float) -> None:
+    """Un grupo aereo que en combate cae a RETIRADA_PCT o menos deja lo que hacia y vuelve a su base (con la mitad de
+    sus aeronaves derribadas, o una pareja que perdio a una, no sigue peleando). Las misiones planificadas resuelven su
+    propio regreso."""
+    if (antes <= RETIRADA_PCT or u.fuerza > RETIRADA_PCT + 1e-6 or u.fuerza <= 0.05 or not aeronaves_mod.en_vuelo(u)
+            or catalogo.es_misil(u) or catalogo.obtener(u.clase, u.tipo).se_consume or u.id in ctx.en_mision):
+        return
+    orden = ctx.orden_de(u)
+    if orden is not None and orden.tipo == "aterrizar":
+        return
+    base = aeronaves_mod.base_mas_cercana(u, ctx.lista)
+    if base is None:
+        return
+    texto = f"{u.nombre} perdió la mitad o más de sus aeronaves (le queda {u.fuerza:.0f} %) y se retira a {base.nombre}."
+    _regresar(ctx, u, orden, base, "retirada con bajas", texto)
+    ctx.alerta("perdida", u.bando, texto, u.lat, u.lon)
+
+
 def _aplicar_perdidas(ctx: _Ctx) -> None:
     for uid, perdida in ctx.perdidas.items():
         u = ctx.unidades[uid]
         if u.estado != "activa":
             continue
         _eyecciones(ctx, u, perdida)
+        antes = u.fuerza
         u.fuerza = max(0.0, u.fuerza - perdida)
+        _retirada(ctx, u, antes)
         if u.fuerza > 0.05:  # el impacto daña uno o dos de sus sistemas (engine/sistemas.py)
             for s in sistemas_mod.recibir(u, perdida, ctx.esc.semilla or 0, ctx.t):
                 texto = f"{u.nombre}: {sistemas_mod.nombre(u, s).lower()} fuera de servicio."

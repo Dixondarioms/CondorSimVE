@@ -34,6 +34,10 @@ EVALUACION_S = 10.0  # tras cada salva, evaluar el resultado antes de la siguien
 REACCION_CUE_S = 20.0  # si el radar propio no tenia la traza (avisa otro sensor del bando), se suma a la reaccion
 # modificadores de la probabilidad de derribo
 FACTOR_INTERFERENCIA_PK = 0.6  # misiles guiados por radar dentro de una interferencia enemiga
+# Las probabilidades de cada misil son de poligono (pruebas y datos de los fabricantes). En combate rinden bastante menos
+# (sorpresa, perturbadores propios de la aeronave, tacticas, fallas): la experiencia historica da entre la cuarta parte y
+# la mitad. Vale para la defensa aerea y para los misiles aire-aire (engine/tiempo_real.pk_aire_aire).
+FACTOR_COMBATE = 0.5
 # disciplina de fuego: disparo-observacion-disparo (una salva por aeronave del grupo en el turno; las que sobreviven se
 # baten el turno siguiente), un solo misil por salva lejos (hay tiempo de evaluar y repetir) y una reserva para la
 # autodefensa que solo se gasta contra blancos cercanos
@@ -491,8 +495,8 @@ class Resultado:
 
 def pk_efectivo(arma: Arma, blanco, *, interferida: bool, noche: bool, tripulada: bool, firma: float,
                 altura_m: float) -> tuple[float, list[str], bool]:
-    pk = arma.pk
-    efectos: list[str] = []
+    pk = arma.pk * FACTOR_COMBATE
+    efectos: list[str] = [f"en combate x{FACTOR_COMBATE:.2f}"]
     clase_blanco = getattr(blanco, "clase", "") or ""
     if clase_blanco in FACTOR_BLANCO:
         pk *= FACTOR_BLANCO[clase_blanco]
