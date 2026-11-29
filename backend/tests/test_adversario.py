@@ -277,3 +277,15 @@ def test_el_antirradiacion_deja_ciega_a_la_bateria_y_ya_no_se_la_vuelve_a_atacar
     assert sistemas.golpear(buk, "sensores", 40.0)  # 80 %: fuera de servicio
     assert adversario._Turno.radar_suprimido(buk)
     assert abs(sistemas.factor(buk, "sensores") - 0.2) < 1e-9
+
+
+def test_la_ia_no_cruza_la_cobertura_de_una_bateria_para_llegar_a_un_punto_seguro(db_session):
+    esc, f16, buk = _escena_sead(db_session)  # Buk de 70 km a 1,3° al norte
+    esc.niebla = False
+    db_session.commit()
+    t = adversario._Turno(db_session, esc, "azul", TerrenoFalso())
+    assert t.cruza_antiaerea(f16, 2.6, 0.0)  # detras de la bateria: el camino pasa por encima
+    assert not t.cruza_antiaerea(f16, 0.0, 1.0)  # hacia el este: lejos de la bateria
+    assert not t.cruza_antiaerea(f16, 0.5, 0.0)  # se acerca pero se queda afuera (a ~90 km)
+    t.nivel = adversario.NIVELES["agresiva"]
+    assert not t.cruza_antiaerea(f16, 2.6, 0.0)  # el nivel agresivo no lo tiene en cuenta

@@ -306,6 +306,25 @@ class _Turno:
     def en_peligro(self, lat, lon, margen=1.3) -> bool:
         return any(geo.distancia_km(lat, lon, a, b) <= r * margen for a, b, r in self.amenazas())
 
+    def cruza_antiaerea(self, u, lat, lon) -> bool:
+        """El vuelo en linea recta desde donde esta la aeronave hasta (lat, lon) pasa bajo la cobertura de una bateria
+        enemiga conocida (sin contar aquella bajo la que ya esta: salir de ella no es entrar). Un destino seguro puede
+        quedar detras de un paraguas antiaereo."""
+        if not self.nivel["evita_antiaerea"]:
+            return False
+        km_lat = 110.57
+        km_lon = 111.32 * math.cos(math.radians(u.lat))
+        bx, by = (lon - u.lon) * km_lon, (lat - u.lat) * km_lat
+        largo2 = bx * bx + by * by
+        for a, b, r in self.cobertura_antiaerea():
+            cx, cy = (b - u.lon) * km_lon, (a - u.lat) * km_lat
+            if cx * cx + cy * cy <= r * r:
+                continue  # ya esta adentro de esa cobertura
+            k = 0.0 if largo2 <= 0 else max(0.0, min(1.0, (cx * bx + cy * by) / largo2))
+            if (cx - k * bx) ** 2 + (cy - k * by) ** 2 <= r * r:
+                return True
+        return False
+
     def frente(self):
         """Centro del enemigo conocido (visto o ultimo contacto)."""
         return (_centro([(e.lat, e.lon) for e in self.enemigos] + [(c.lat, c.lon) for c in self.contactos])
@@ -344,7 +363,7 @@ class _Turno:
             if ida + vuelta * 1.15 < self.autonomia_restante(u):
                 lat, lon = _punto_a_distancia(u, blanco.lat, blanco.lon, u.alcance_km * self.nivel["aproximacion"])
                 expuesto = (self.nivel["evita_antiaerea"] and not catalogo.obtener(blanco.clase, blanco.tipo).defensa_aerea
-                            and self.en_peligro(lat, lon, 1.0))
+                            and (self.en_peligro(lat, lon, 1.0) or self.cruza_antiaerea(u, lat, lon)))
                 if not expuesto and self.mover(u, lat, lon):
                     return
         if u.municion > 0 and not sin_armas and self.hacia_objetivo_aereo(u):
@@ -377,7 +396,10 @@ class _Turno:
         vuelta = geo.distancia_km(lat, lon, base.lat, base.lon) if base else 0.0
         if ida + vuelta * 1.15 >= self.autonomia_restante(u):
             return False
-        return self.mover(u, *_punto_a_distancia(u, lat, lon, margen))
+        destino = _punto_a_distancia(u, lat, lon, margen)
+        if self.cruza_antiaerea(u, *destino):  # el camino pasa bajo una bateria enemiga: espera
+            return False
+        return self.mover(u, *destino)
 
     def aterrizar(self, u) -> bool:
         """En la base mas cercana que tenga plazas, contando las que ya piden otros grupos este turno."""
@@ -412,7 +434,7 @@ class _Turno:
             rumbo = _rumbo(origen[0], origen[1], frente[0], frente[1])
             for fraccion in (0.5, 0.3, 0.15):
                 candidato = geo.destino(origen[0], origen[1], rumbo, d * fraccion)
-                if not self.en_peligro(*candidato):
+                if not self.en_peligro(*candidato) and not self.cruza_antiaerea(u, *candidato):
                     punto = candidato
                     break
         if punto is None:
