@@ -325,7 +325,35 @@ def _replay_en_vivo(db: Session, escenario: Escenario, fotogramas: list) -> dict
             "tiempo_real": True, "duracion_cuadro_ms": DURACION_CUADRO_MS,
         },
         "turnos": cuadros,
+        **_extras_replay(db, escenario),
     }
+
+
+def _extras_replay(db: Session, escenario: Escenario) -> dict:
+    """Datos fijos de cada unidad para la repeticion en 3D (tipo, alcances, aeronaves del grupo) y las rutas
+    planificadas de las misiones aereas."""
+    from app.engine import misiones as misiones_mod  # importacion tardia
+
+    fichas = {}
+    for u in db.query(Unidad).filter(Unidad.escenario_id == escenario.id):
+        m = catalogo.MODELOS.get(u.modelo or "")
+        c = catalogo.CLASES.get(u.clase or "")
+        fichas[str(u.id)] = {
+            "tipo_nombre": m.nombre if m else (c.nombre if c else u.tipo),
+            "alcance_km": round(u.alcance_km or 0.0, 1), "deteccion_km": round(u.deteccion_km or 0.0, 1),
+            "velocidad_kmh": round(u.velocidad_kmh or 0.0), "aeronaves": u.aeronaves or 1,
+        }
+    rutas = []
+    for m in db.query(Mision).filter(Mision.escenario_id == escenario.id).order_by(Mision.id):
+        puntos = [[p["lat"], p["lon"]] for p in misiones_mod.puntos_de(m)
+                  if isinstance(p, dict) and p.get("lat") is not None and p.get("lon") is not None]
+        if not puntos:
+            continue
+        rol = misiones_mod.ROLES.get(m.rol)
+        rutas.append({"id": m.id, "unidad_id": m.unidad_id, "bando": m.bando, "rol": m.rol,
+                      "rol_nombre": rol.nombre if rol else m.rol, "nombre": m.nombre, "estado": m.estado,
+                      "puntos": puntos})
+    return {"fichas": fichas, "misiones": rutas}
 
 
 def construir_replay(db: Session, escenario: Escenario) -> dict:
@@ -364,6 +392,50 @@ def construir_replay(db: Session, escenario: Escenario) -> dict:
             "turno_actual": escenario.turno_actual, "hora_inicio_min": escenario.hora_inicio_min,
         },
         "turnos": turnos,
+        **_extras_replay(db, escenario),
+    }
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Comparacion de dos ejercicios: las cifras de cada bando y la curva del marcador en el tiempo
+def comparable(db: Session, escenario: Escenario) -> dict:
+    """Resumen de un ejercicio para compararlo con otro: por bando, puntos, objetivos, perdidas, daño infligido,
+    ordenes, misiones y armas gastadas; y la curva del marcador (minutos desde el inicio, o turnos)."""
+    inf = construir_informe(db, escenario)
+    rep = construir_replay(db, escenario)
+    misiones_por_bando: dict[str, int] = {}
+    for (bando,) in db.query(Mision.bando).filter(Mision.escenario_id == escenario.id):
+        misiones_por_bando[bando] = misiones_por_bando.get(bando, 0) + 1
+    bandos = {}
+    for b in objetivos_mod.BANDOS:
+        r = inf["resumen"].get(b, {})
+        m = inf["marcador"].get(b, {})
+        p = inf["perdidas_gastos"].get(b, {})
+        gastos = p.get("gastos", [])
+        bandos[b] = {
+            "puntos": m.get("total", 0), "objetivos_cumplidos": m.get("cumplidos", 0),
+            "objetivos_asignados": m.get("asignados", 0), "cumplidos_pct": m.get("cumplidos_pct"),
+            "unidades": r.get("unidades", 0), "destruidas": r.get("destruidas", 0),
+            "dano_infligido": round(r.get("dano_infligido", 0.0), 1), "fuerza_perdida": round(r.get("fuerza_perdida", 0.0), 1),
+            "combates_iniciados": r.get("combates_iniciados", 0), "ordenes_emitidas": r.get("ordenes_emitidas", 0),
+            "ordenes_rechazadas": r.get("ordenes_rechazadas", 0), "misiones": misiones_por_bando.get(b, 0),
+            "colateral": m.get("colateral", 0),
+            "fuego_amigo": sum(1 for x in inf.get("fuego_amigo", []) if x.get("bando") == b),
+            "perdidas": p.get("perdidas", {}),
+            "misiles": sum(g.get("cantidad", 0) for g in gastos if str(g.get("tipo", "")).startswith("Misiles")),
+            "bombas": sum(g.get("cantidad", 0) for g in gastos if g.get("tipo") == "Bombas"),
+        }
+    curva = []
+    for k, c in enumerate(rep.get("turnos", [])):
+        marcador = c.get("marcador") or {}
+        x = round(c["sim_segundos"] / 60, 1) if c.get("sim_segundos") is not None else k
+        curva.append({"x": x, "etiqueta": c.get("hora") or f"T{c.get('turno')}",
+                      **{b: (marcador.get(b) or {}).get("total", 0) for b in objetivos_mod.BANDOS}})
+    return {
+        "escenario": {"id": escenario.id, "nombre": escenario.nombre, "estado": escenario.estado,
+                      "creado_en": escenario.creado_en.isoformat() if escenario.creado_en else None,
+                      "tiempo_real": bool(rep.get("escenario", {}).get("tiempo_real"))},
+        "bandos": bandos, "curva": curva,
     }
 
 

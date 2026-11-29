@@ -85,3 +85,29 @@ def test_sin_turnos_resueltos_el_replay_esta_vacio(api):
     assert rp["turnos"] == [] and rp["escenario"]["turno_actual"] == 1
     # el informe completo sigue entregando lo mismo de siempre
     assert prof.get(f"{base}/aar").json()["turnos"] == []
+
+
+def test_el_replay_trae_fichas_de_cada_unidad_y_rutas_de_misiones(api):
+    prof, base, a, r1, r2 = _jugar_tres_horas(api)
+    rp = prof.get(f"{base}/aar/replay").json()
+    assert set(rp["fichas"]) == {str(a["id"]), str(r1["id"]), str(r2["id"])}
+    f = rp["fichas"][str(a["id"])]
+    assert f["alcance_km"] == 50 and f["deteccion_km"] == 10 and f["tipo_nombre"]
+    assert rp["misiones"] == []  # sin misiones aereas en este escenario
+
+
+def test_comparar_dos_ejercicios(api):
+    prof, base, a, r1, r2 = _jugar_tres_horas(api)
+    otro = prof.post("/api/escenarios", json={"nombre": "Otra vez"}).json()
+    r = prof.get(f"{base}/aar/comparar/{otro['id']}")
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d["a"]["escenario"]["id"] == int(base.rsplit("/", 1)[1]) and d["b"]["escenario"]["id"] == otro["id"]
+    azul = d["a"]["bandos"]["azul"]
+    assert {"puntos", "destruidas", "dano_infligido", "fuerza_perdida", "misiles", "perdidas"} <= set(azul)
+    assert d["a"]["bandos"]["rojo"]["fuerza_perdida"] > 0  # A ataco a R1
+    assert len(d["a"]["curva"]) == 37 and d["a"]["curva"][-1]["x"] == 180.0
+    assert d["b"]["curva"] == []
+    # los alumnos no comparan ejercicios sin finalizar (mismos permisos que el informe)
+    assert api("alfa").get(f"{base}/aar/comparar/{otro['id']}").status_code in (403, 404)
+    assert prof.get(f"{base}/aar/comparar/999999").status_code == 404

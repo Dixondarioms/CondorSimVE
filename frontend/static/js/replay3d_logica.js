@@ -84,7 +84,94 @@
 
   const colorBando = (b) => (b === "azul" ? 0x3b82f6 : b === "rojo" ? 0xef4444 : 0xd4d4d8);
 
-  const api = { limites, proyectar, tamanoKm, unidadesEn, regionDeFoto, zoomPara, teselas, lon2x, lat2y, colorBando, KM_GRADO, NO_UNIDAD };
+  // ---------------------------------------------------------------- disparos
+  const CLASES_AA = ["antiaerea", "antiaerea_portatil", "artilleria_antiaerea"];
+  const CLASES_RADAR = ["radar", "alerta_temprana"];
+  const CLASES_OBUS = ["artilleria", "lanzacohetes", "mortero"];
+
+  /** Como se dibuja un disparo: "misil" (aeronaves, antiaereas, buques o a mas de 8 km), "obus" (artilleria: va en
+   * arco) o "trazadora" (fuego directo a corta distancia). */
+  function tipoDisparo(atacante, distanciaKm) {
+    if (!atacante) return "misil";
+    if (CLASES_OBUS.includes(atacante.clase)) return "obus";
+    if (atacante.tipo === "aerea" || atacante.tipo === "naval" || CLASES_AA.includes(atacante.clase)) return "misil";
+    return distanciaKm > 8 ? "misil" : "trazadora";
+  }
+
+  /** Segundos (reales, a 1x) que tarda en verse un disparo segun la distancia: entre 0,6 y 2,2 s. */
+  const vueloDisparo = (distanciaKm) => Math.max(0.6, Math.min(2.2, 0.5 + distanciaKm / 60));
+
+  /** Punto de la trayectoria de un disparo en la fraccion `k` (0 a 1). `a` y `b`: {x, y, z}. El obus sube en arco
+   * (un cuarto de la distancia); el misil sube un poco y baja sobre el blanco. */
+  function puntoDisparo(a, b, k, tipo) {
+    const d = Math.hypot(b.x - a.x, b.z - a.z);
+    const sube = tipo === "obus" ? d * 0.25 : tipo === "misil" ? Math.min(6, d * 0.08) : 0;
+    return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k + sube * 4 * k * (1 - k), z: a.z + (b.z - a.z) * k };
+  }
+
+  // ---------------------------------------------------------------- alcances
+  /** Cupula de alcance de una unidad: {tipo: "defensa"|"radar", radioKm} o null. Defensas antiaereas: alcance de sus
+   * armas; radares de tierra: alcance de deteccion. */
+  function cupulaDe(u, ficha) {
+    if (!u || !ficha || u.tipo === "aerea") return null;
+    if (CLASES_AA.includes(u.clase) && ficha.alcance_km > 0) return { tipo: "defensa", radioKm: Math.max(2, ficha.alcance_km) };
+    if (CLASES_RADAR.includes(u.clase) && ficha.deteccion_km > 0) return { tipo: "radar", radioKm: Math.max(2, ficha.deteccion_km) };
+    return null;
+  }
+
+  // ---------------------------------------------------------------- luz y clima
+  const minutosDe = (hora) => {
+    const m = /^(\d{1,2}):(\d{2})/.exec(hora || "");
+    return m ? (Number(m[1]) * 60 + Number(m[2])) % 1440 : 720;
+  };
+  const mezclar = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+  const hex = ([r, g, b]) => (r << 16) | (g << 8) | b;
+
+  /** Luz de la escena segun la hora y el clima. Sol: sale a las 06:00, cenit a las 12:00, se pone a las 18:00.
+   * Devuelve {elevacion (grados, negativa de noche), azimut (grados desde el norte), sol, ambiente (intensidades),
+   * colorSol, cielo (colores 0xRRGGBB), niebla (0 a 1, cuanto se acerca), nubes (0 a 1), lluvia (bool), noche (bool)}. */
+  function luzPara(hora, clima) {
+    const min = minutosDe(hora);
+    const elevacion = 90 * Math.sin(((min - 360) / 720) * Math.PI);  // -90 a medianoche, 90 al mediodia
+    const azimut = 90 + ((min - 360) / 720) * 180;  // este (90) a oeste (270)
+    const dia = Math.max(0, Math.min(1, (elevacion + 6) / 26));  // 0 de noche, 1 con el sol a mas de 20 grados
+    const ocaso = Math.max(0, 1 - Math.abs(elevacion - 4) / 14) * (elevacion > -6 ? 1 : 0);  // luz dorada al salir y ponerse
+    const nubes = { despejado: 0, nublado: 0.6, lluvia: 0.85, tormenta: 1 }[clima] ?? 0;
+    const tapa = 1 - 0.45 * nubes;
+    let cielo = mezclar([16, 24, 44], [156, 195, 230], dia);
+    cielo = mezclar(cielo, [236, 150, 92], ocaso * 0.55);
+    cielo = mezclar(cielo, [120, 128, 138], nubes * 0.6 * Math.max(0.3, dia));
+    return {
+      elevacion, azimut,
+      sol: +(1.7 * dia * tapa).toFixed(3),
+      ambiente: +(0.62 + 1.0 * dia * (1 - 0.2 * nubes)).toFixed(3),
+      colorSol: hex(mezclar([255, 255, 250], [255, 170, 96], ocaso)),
+      cielo: hex(cielo),
+      niebla: { despejado: 0, nublado: 0.15, lluvia: 0.45, tormenta: 0.65 }[clima] ?? 0,
+      nubes, lluvia: clima === "lluvia" || clima === "tormenta", noche: dia === 0,
+    };
+  }
+
+  // ---------------------------------------------------------------- rutas
+  /** Recorrido real de una unidad: sus posiciones en todos los cuadros (sin repetir puntos quietos). */
+  function trayectoria(cuadros, id) {
+    const pts = [];
+    for (const c of cuadros || []) {
+      const u = (c.unidades || []).find((x) => x.id === id);
+      if (!u) continue;
+      const ult = pts[pts.length - 1];
+      if (!ult || Math.abs(ult[0] - u.lat) > 1e-4 || Math.abs(ult[1] - u.lon) > 1e-4) pts.push([u.lat, u.lon]);
+    }
+    return pts;
+  }
+
+  /** Misiones que corresponden a una unidad (la que la vuela). */
+  const misionesDe = (misiones, id) => (misiones || []).filter((m) => m.unidad_id === id);
+
+  const api = {
+    limites, proyectar, tamanoKm, unidadesEn, regionDeFoto, zoomPara, teselas, lon2x, lat2y, colorBando, KM_GRADO, NO_UNIDAD,
+    tipoDisparo, vueloDisparo, puntoDisparo, cupulaDe, luzPara, minutosDe, trayectoria, misionesDe, CLASES_AA, CLASES_RADAR,
+  };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.Replay3DLogica = api;
 })(typeof window !== "undefined" ? window : globalThis);

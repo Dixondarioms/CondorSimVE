@@ -675,6 +675,17 @@ def informe_replay(esc: Escenario = Depends(auth.escenario_dep), db: Session = D
     return aar.construir_replay(db, esc)
 
 
+@router.get("/{escenario_id}/aar/comparar/{otro_id}")
+def informe_comparar(otro_id: int, esc: Escenario = Depends(auth.escenario_dep), db: Session = Depends(get_db),
+                     usuario: Usuario = Depends(auth.usuario_actual)):
+    """Dos ejercicios lado a lado (por ejemplo, el mismo escenario jugado dos veces): cifras de cada bando y curva
+    del marcador. Mismos permisos que el informe, en los dos."""
+    otro = auth.escenario_accesible(db, otro_id, usuario)
+    _informe_permitido(esc, usuario)
+    _informe_permitido(otro, usuario)
+    return {"a": aar.comparable(db, esc), "b": aar.comparable(db, otro)}
+
+
 @router.get("/{escenario_id}/aar/rubrica")
 def informe_rubrica(esc: Escenario = Depends(auth.escenario_dep), db: Session = Depends(get_db),
                     usuario: Usuario = Depends(auth.usuario_actual)):

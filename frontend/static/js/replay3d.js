@@ -1,8 +1,11 @@
-/* Repeticion del ejercicio en 3D (Cóndor): relieve del terreno (exagerado) con la foto satelital, unidades que se
- * mueven entre los cuadros del informe (uno cada 5 min simulados), aeronaves en altura con su estela y combates con
- * lineas y destellos. three.js 0.170 (MIT) en /static/vendor/three/. Las cuentas puras: replay3d_logica.js. */
+/* Repeticion del ejercicio en 3D (Cóndor): relieve del terreno (exagerado) con la foto satelital, unidades con su
+ * modelo 3D que se mueven entre los cuadros del informe (uno cada 5 min simulados), aeronaves en altura con su estela,
+ * disparos con su explosion, cupulas de alcance, luz segun la hora y el clima, seguimiento de una unidad con su ficha
+ * y sus rutas, y grabacion en video. three.js 0.170 (MIT) en /static/vendor/three/. Las cuentas puras:
+ * replay3d_logica.js; los efectos: replay3d_efectos.js. */
 import * as THREE from "../vendor/three/three.module.min.js";
 import { OrbitControls } from "../vendor/three/OrbitControls.js";
+import { Disparos, crearCupula, Clima, ponerPuntos } from "./replay3d_efectos.js";
 
 const L = window.Replay3DLogica;
 const $ = (id) => document.getElementById(id);
@@ -93,6 +96,8 @@ async function iniciar() {
   const cuadros = rep.turnos || [];
   if (cuadros.length < 2) return aviso("Todavía no hay suficiente ejercicio para repetirlo (hace falta al menos 10 min simulados).");
   $("titulo").textContent = rep.escenario.nombre;
+  const fichas = rep.fichas || {};
+  const misiones = rep.misiones || [];
   const lim = L.limites(cuadros);
   const tam = L.tamanoKm(lim);
   const lado = Math.max(tam.ancho, tam.alto);
@@ -123,10 +128,12 @@ async function iniciar() {
     controles.update();
   };
   vistaGeneral();
-  escena.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.6));
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x445566, 1.6);
+  escena.add(hemi);
   const sol = new THREE.DirectionalLight(0xffffff, 1.6);
   sol.position.set(-lado, lado * 1.2, lado * 0.6);
   escena.add(sol);
+  const clima = new Clima(escena, tam);
 
   // relieve
   const geo = new THREE.PlaneGeometry(tam.ancho, tam.alto, alt.ancho - 1, alt.alto - 1);
@@ -259,24 +266,108 @@ async function iniciar() {
     return o;
   }
 
-  // ---------------------------------------------------------------- combates
-  const destellos = [];
+  /** Cuanto se achica algo en `pos` al acercar la camara (1 en la vista general). */
+  const factorEn = (pos) => Math.min(1, Math.max(0.12, Math.sqrt(camara.position.distanceTo(pos) / (lado * 1.1))));
+
+  // ---------------------------------------------------------------- combates: disparos y explosiones
+  const disparos = new Disparos(escena, (pos) => 1.1 * escala * factorEn(pos));
   function combate(c, porId) {
     const a = porId.get(c.atacante_id), d = porId.get(c.defensor_id);
-    const pd = d ? posicion(d) : (() => { const p = L.proyectar(c.lat, c.lon, lim); return new THREE.Vector3(p.x, alturaKm(c.lat, c.lon) + 0.5, p.z); })();
-    const objetos3d = [];
-    if (a) {
-      const linea = new THREE.Line(new THREE.BufferGeometry().setFromPoints([posicion(a), pd]),
-        new THREE.LineBasicMaterial({ color: L.colorBando(c.atacante_bando), transparent: true, opacity: 1 }));
-      escena.add(linea);
-      objetos3d.push(linea);
+    const q = L.proyectar(c.lat, c.lon, lim);
+    const lugar = new THREE.Vector3(q.x, alturaKm(c.lat, c.lon) + 0.3, q.z);
+    const blanco = () => {  // el disparo sigue al defensor mientras vuela
+      const o = objetos.get(c.defensor_id);
+      if (o && o.g.visible) return o.g.position.clone().add(new THREE.Vector3(0, 0.2, 0));
+      return d ? posicion(d) : lugar;
+    };
+    const oa = a && objetos.get(a.id);
+    const desde = oa && oa.g.visible ? oa.g.position.clone().add(new THREE.Vector3(0, 0.3, 0)) : a ? posicion(a) : blanco();
+    const dist = desde.distanceTo(blanco());
+    disparos.lanzar({
+      desde, blanco, tipo: a ? L.tipoDisparo(a, dist) : "trazadora", color: L.colorBando(c.atacante_bando),
+      rapidez: Number($("velocidad").value), fuerte: (c.perdida_defensor || 0) >= 25 || (d && d.estado === "destruida"),
+    });
+  }
+
+  // ---------------------------------------------------------------- cupulas de alcance
+  const cupulas = new Map();
+  function cupulaPara(u) {
+    if (cupulas.has(u.id)) return cupulas.get(u.id);
+    const c = L.cupulaDe(u, fichas[u.id]);
+    const cu = c ? crearCupula(c.tipo, c.radioKm, L.colorBando(u.bando)) : null;
+    if (cu) escena.add(cu.g);
+    cupulas.set(u.id, cu);
+    return cu;
+  }
+
+  // ---------------------------------------------------------------- rutas
+  const tonoClaro = (b) => (b === "azul" ? 0x93c5fd : b === "rojo" ? 0xfca5a5 : 0xe5e7eb);
+  /** Linea por puntos [lat, lon]; en tierra sigue el relieve (se subdivide cada ~2 km). */
+  function lineaRuta(puntos, color, discontinua, aire) {
+    const pts = [];
+    const en = (la, lo) => { const q = L.proyectar(la, lo, lim); return new THREE.Vector3(q.x, alturaKm(la, lo) + (aire ? ALTURA_AVION_KM : 0.4), q.z); };
+    for (let k = 0; k < puntos.length; k++) {
+      const [la, lo] = puntos[k];
+      if (k > 0 && !aire) {
+        const [la0, lo0] = puntos[k - 1];
+        const n = Math.min(60, Math.ceil(Math.hypot((la - la0) * L.KM_GRADO, (lo - lo0) * L.KM_GRADO) / 2));
+        for (let j = 1; j < n; j++) pts.push(en(la0 + (la - la0) * j / n, lo0 + (lo - lo0) * j / n));
+      }
+      pts.push(en(la, lo));
     }
-    const bola = new THREE.Mesh(new THREE.SphereGeometry(1.2 * escala, 12, 8),
-      new THREE.MeshBasicMaterial({ color: 0xffb020, transparent: true, opacity: 0.9 }));
-    bola.position.copy(pd);
-    escena.add(bola);
-    objetos3d.push(bola);
-    destellos.push({ objetos3d, inicio: performance.now() });
+    const geo = new THREE.BufferGeometry().setFromPoints(pts);
+    const mat = discontinua
+      ? new THREE.LineDashedMaterial({ color, dashSize: escala * 1.4, gapSize: escala * 0.9, transparent: true, opacity: 0.95 })
+      : new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.95 });
+    const linea = new THREE.Line(geo, mat);
+    if (discontinua) linea.computeLineDistances();
+    return linea;
+  }
+  function vaciar(grupo) {
+    for (const x of [...grupo.children]) {
+      grupo.remove(x);
+      if (x.geometry) x.geometry.dispose();
+      if (x.material) x.material.dispose();
+    }
+  }
+  const rutaSeguido = new THREE.Group();
+  const rutasTodas = new THREE.Group();
+  rutasTodas.visible = false;
+  escena.add(rutaSeguido, rutasTodas);
+  let rutasArmadas = false;
+  function mostrarRutas() {
+    if (!rutasArmadas) {
+      // planificadas (punteadas) y lo que volo cada aeronave (continuo, tenue)
+      for (const m of misiones) if (m.puntos.length > 1) rutasTodas.add(lineaRuta(m.puntos, L.colorBando(m.bando), true, true));
+      const aereas = new Map();
+      for (const c of cuadros) for (const u of c.unidades || []) if (u.tipo === "aerea" && !L.NO_UNIDAD.includes(u.clase)) aereas.set(u.id, u.bando);
+      for (const [uid, bando] of aereas) {
+        const real = L.trayectoria(cuadros, uid);
+        if (real.length < 2) continue;
+        const linea = lineaRuta(real, tonoClaro(bando), false, true);
+        linea.material.opacity = 0.45;
+        rutasTodas.add(linea);
+      }
+      rutasArmadas = true;
+    }
+    rutasTodas.visible = $("rutas").checked;
+  }
+  /** Ruta planificada (punteada, con sus puntos) y recorrido real (continuo) de la unidad seguida. */
+  function dibujarRutaSeguido(u) {
+    vaciar(rutaSeguido);
+    if (!u) return;
+    const aire = u.tipo === "aerea";
+    const real = L.trayectoria(cuadros, u.id);
+    if (real.length > 1) rutaSeguido.add(lineaRuta(real, tonoClaro(u.bando), false, aire));
+    for (const m of L.misionesDe(misiones, u.id)) {
+      if (m.puntos.length > 1) rutaSeguido.add(lineaRuta(m.puntos, L.colorBando(m.bando), true, true));
+      for (const [la, lo] of m.puntos) {
+        const q = L.proyectar(la, lo, lim);
+        const bola = new THREE.Mesh(new THREE.SphereGeometry(0.35 * escala, 10, 8), new THREE.MeshBasicMaterial({ color: L.colorBando(m.bando) }));
+        bola.position.set(q.x, alturaKm(la, lo) + ALTURA_AVION_KM, q.z);
+        rutaSeguido.add(bola);
+      }
+    }
   }
 
   /** Gira la unidad hacia donde se mueve (la proa de la malla mira a -z). */
@@ -314,9 +405,11 @@ async function iniciar() {
     if (caja.querySelector(".ayuda")) caja.textContent = "";
     for (const l of lineas.slice(0, 8)) {
       const p = document.createElement("p");
-      p.textContent = `${c.hora} · ${l}`;
+      p.textContent = c.hora ? `${c.hora} · ${l}` : l;
       caja.prepend(p);
+      ultimasNovedades.unshift(p.textContent);
     }
+    ultimasNovedades.length = Math.min(ultimasNovedades.length, 4);
     while (caja.children.length > 60) caja.lastChild.remove();
   }
 
@@ -347,14 +440,26 @@ async function iniciar() {
         const ultimoP = o.puntos[o.puntos.length - 1];
         if (!ultimoP || ultimoP.distanceTo(p) > 0.3) o.puntos.push(p.clone());
         while (o.puntos.length > LARGO_ESTELA) o.puntos.shift();
-        o.estela.geometry.setFromPoints(o.puntos);
+        ponerPuntos(o.estela.geometry, o.puntos, LARGO_ESTELA);
         o.estela.visible = !destruida && o.puntos.length > 1;
       }
       orientar(o, p);
+      const cu = cupulaPara(u);
+      if (cu) {
+        cu.g.position.set(p.x, u.tipo === "naval" ? 0 : alturaKm(u.lat, u.lon), p.z);
+        cu.g.visible = $("alcances").checked && !destruida;
+      }
     }
     for (const [uid, o] of objetos) {
-      if (!vivos.has(uid)) { o.g.visible = false; if (o.estela) o.estela.visible = false; }
+      if (!vivos.has(uid)) {
+        o.g.visible = false;
+        if (o.estela) o.estela.visible = false;
+        const cu = cupulas.get(uid);
+        if (cu) cu.g.visible = false;
+      }
     }
+    if (seguido != null) llenarFicha(porId.get(seguido));
+    aplicarLuz();
     const i = Math.min(cuadros.length - 1, Math.floor(t));
     if (i !== cuadroPrevio) {
       if (i === cuadroPrevio + 1) {
@@ -370,13 +475,257 @@ async function iniciar() {
     barra.value = String(t);
   }
 
+  // ---------------------------------------------------------------- luz segun la hora y el clima
+  const ICONO_CLIMA = { despejado: "☀", nublado: "☁", lluvia: "🌧", tormenta: "⛈" };
+  const NOMBRE_CLIMA = { despejado: "Despejado", nublado: "Nublado", lluvia: "Lluvia", tormenta: "Tormenta" };
+  let claveLuz = "", luzActual = null, climaForzado = null;  // climaForzado: solo para las pruebas
+  /** Hora del instante t (interpolada entre los dos cuadros) o null si los cuadros no tienen hora. */
+  function horaEn() {
+    const i = Math.min(cuadros.length - 1, Math.floor(t)), k = t - i;
+    const c0 = cuadros[i], c1 = cuadros[Math.min(cuadros.length - 1, i + 1)];
+    if (!c0.hora) return null;
+    const m0 = L.minutosDe(c0.hora);
+    let m1 = c1.hora ? L.minutosDe(c1.hora) : m0;
+    if (m1 < m0) m1 += 1440;
+    const m = Math.round(m0 + (m1 - m0) * k) % 1440;
+    return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  }
+  function aplicarLuz() {
+    const c0 = cuadros[Math.min(cuadros.length - 1, Math.floor(t))];
+    const hora = horaEn(), estado = climaForzado || c0.clima || "despejado";
+    const clave = `${hora}|${estado}`;
+    if (clave === claveLuz) return;
+    claveLuz = clave;
+    const luz = L.luzPara(hora || "12:00", estado);
+    luzActual = luz;
+    hemi.intensity = luz.ambiente;
+    hemi.color.setHex(luz.noche ? 0x9fb3d8 : 0xffffff);
+    hemi.groundColor.setHex(luz.noche ? 0x1a2030 : 0x445566);
+    // de noche alumbra la luna (alta, azulada) para que el terreno se siga viendo
+    sol.intensity = luz.noche ? 0.45 : luz.sol;
+    sol.color.setHex(luz.noche ? 0xb4c6ee : luz.colorSol);
+    const el = ((luz.noche ? 55 : Math.max(luz.elevacion, 3)) * Math.PI) / 180, az = ((luz.noche ? 200 : luz.azimut) * Math.PI) / 180;
+    sol.position.set(Math.sin(az) * Math.cos(el) * lado, Math.sin(el) * lado, -Math.cos(az) * Math.cos(el) * lado);
+    escena.background.setHex(luz.cielo);
+    escena.fog.color.setHex(luz.cielo);
+    escena.fog.near = lado * 1.2 * (1 - 0.8 * luz.niebla);
+    escena.fog.far = lado * 3.5 * (1 - 0.6 * luz.niebla);
+    clima.aplicar(luz);
+    const icono = luz.noche && estado === "despejado" ? "🌙" : ICONO_CLIMA[estado] || "";
+    $("clima").textContent = `${icono} ${NOMBRE_CLIMA[estado] || estado}${luz.noche ? " · noche" : ""}`;
+    if (hora) $("hora").textContent = hora;
+  }
+
+  // ---------------------------------------------------------------- seguir una unidad
+  let seguido = null, vuelo = null;
+  function seguir(id) {
+    const o = objetos.get(id);
+    if (!o) return;
+    seguido = id;
+    const dir = camara.position.clone().sub(controles.target).normalize();
+    const dist = Math.min(camara.position.distanceTo(controles.target), Math.max(35, 22 * escala));
+    vuelo = { inicio: performance.now(), t0: controles.target.clone(), c0: camara.position.clone(), dist, dir };
+    const u = L.unidadesEn(cuadros, t).find((x) => x.id === id) || o.u;
+    dibujarRutaSeguido(u);
+    $("ficha").style.top = `${Math.round($("cabecera").getBoundingClientRect().bottom + 8)}px`;  // bajo la cabecera
+    $("ficha").hidden = false;
+    llenarFicha(u);
+  }
+  function soltar() {
+    seguido = null;
+    vuelo = null;
+    $("ficha").hidden = true;
+    vaciar(rutaSeguido);
+  }
+  const ESTADOS = { activa: "Operativa", destruida: "Destruida", averiada: "Averiada", retirada: "Retirada" };
+  function llenarFicha(u) {
+    if (!u) return;
+    const f = fichas[u.id] || {};
+    $("ficha-nombre").textContent = u.nombre;
+    $("ficha-nombre").style.color = u.bando === "azul" ? "#93c5fd" : u.bando === "rojo" ? "#fca5a5" : "#e6edf3";
+    $("ficha-tipo").textContent = `${f.tipo_nombre || u.clase || u.tipo} · bando ${u.bando}`;
+    const fuerza = Math.max(0, Math.min(100, Math.round(u.fuerza ?? 0)));
+    const filas = [["Fuerza", `${fuerza} %`], ["Estado", ESTADOS[u.estado] || u.estado || "—"]];
+    if (u.tipo === "aerea" && f.aeronaves > 1) filas.push(["Aeronaves", String(f.aeronaves)]);
+    if (f.velocidad_kmh) filas.push(["Velocidad", `${f.velocidad_kmh} km/h`]);
+    if (f.alcance_km) filas.push(["Alcance de armas", `${f.alcance_km} km`]);
+    if (f.deteccion_km) filas.push(["Detección", `${f.deteccion_km} km`]);
+    const ms = L.misionesDe(misiones, u.id);
+    if (ms.length) filas.push(["Misión", ms.map((m) => `${m.rol_nombre}${m.nombre ? ` (${m.nombre})` : ""}`).join("; ")]);
+    filas.push(["Posición", `${u.lat.toFixed(3)}, ${u.lon.toFixed(3)}`]);
+    const dl = $("ficha-datos");
+    dl.textContent = "";
+    for (const [k, v] of filas) {
+      const dt = document.createElement("dt"), dd = document.createElement("dd");
+      dt.textContent = k;
+      dd.textContent = v;
+      if (k === "Fuerza") {
+        const b = document.createElement("div"), sp = document.createElement("span");
+        b.className = "barra-fuerza";
+        sp.style.width = `${fuerza}%`;
+        sp.style.background = fuerza > 60 ? "#3fb950" : fuerza > 30 ? "#d29922" : "#f85149";
+        b.appendChild(sp);
+        dd.appendChild(b);
+      }
+      dl.append(dt, dd);
+    }
+  }
+  /** Unidad mas cercana al punto de la pantalla (a menos de 18 px de su modelo o de su nombre). */
+  function unidadEnPantalla(x, y) {
+    const r = render.domElement.getBoundingClientRect();
+    let mejor = null, dmin = 18;
+    const v = new THREE.Vector3();
+    for (const [id, o] of objetos) {
+      if (!o.g.visible || o.destruida) continue;
+      for (const local of [new THREE.Vector3(), o.rotulo.visible ? o.rotulo.position : null]) {
+        if (!local) continue;
+        v.copy(local).add(o.g.position).project(camara);
+        if (v.z > 1) continue;
+        const d = Math.hypot(((v.x + 1) / 2) * r.width + r.left - x, ((1 - v.y) / 2) * r.height + r.top - y);
+        if (d < dmin) { dmin = d; mejor = id; }
+      }
+    }
+    return mejor;
+  }
+  let abajo = null;
+  render.domElement.addEventListener("pointerdown", (e) => { abajo = [e.clientX, e.clientY]; });
+  render.domElement.addEventListener("pointerup", (e) => {
+    if (!abajo || e.button !== 0 || Math.hypot(e.clientX - abajo[0], e.clientY - abajo[1]) > 5) return;
+    const id = unidadEnPantalla(e.clientX, e.clientY);
+    if (id != null) seguir(id);
+  });
+  $("btn-soltar").addEventListener("click", soltar);
+  window.addEventListener("keydown", (e) => { if (e.key === "Escape") soltar(); });
+
+  function moverCamaraSeguido(ahora) {
+    if (seguido == null) return;
+    const o = objetos.get(seguido);
+    if (!o || !o.g.visible) return;
+    const p = o.g.position;
+    if (vuelo) {
+      const k = Math.min(1, (ahora - vuelo.inicio) / 1200);
+      const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      controles.target.lerpVectors(vuelo.t0, p, e);
+      camara.position.lerpVectors(vuelo.c0, p.clone().add(vuelo.dir.clone().multiplyScalar(vuelo.dist)), e);
+      if (k >= 1) vuelo = null;
+      return;
+    }
+    const delta = p.clone().sub(controles.target);
+    controles.target.add(delta);
+    camara.position.add(delta);
+  }
+
+  // ---------------------------------------------------------------- grabar en video
+  let grabador = null;
+  const ultimasNovedades = [];
+  function tipoVideo() {
+    const tipos = ["video/mp4;codecs=avc1.640028", "video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"];
+    return window.MediaRecorder ? tipos.find((x) => MediaRecorder.isTypeSupported(x)) || null : null;
+  }
+  function grabar() {
+    if (grabador) return grabador.terminar();
+    const tipo = tipoVideo();
+    if (!tipo) {
+      aviso("Este navegador no puede grabar video.");
+      setTimeout(() => aviso(""), 3000);
+      return;
+    }
+    const fuente = render.domElement;
+    const lienzo = document.createElement("canvas");
+    const k = Math.min(1, 1920 / fuente.width);
+    lienzo.width = Math.round(fuente.width * k) & ~1;
+    lienzo.height = Math.round(fuente.height * k) & ~1;
+    const rec = new MediaRecorder(lienzo.captureStream(30), { mimeType: tipo, videoBitsPerSecond: 12e6 });
+    const trozos = [];
+    rec.ondataavailable = (e) => { if (e.data.size) trozos.push(e.data); };
+    rec.onstop = () => {
+      const blob = new Blob(trozos, { type: tipo.split(";")[0] });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      const nombre = (rep.escenario.nombre || "ejercicio").replace(/[^\p{L}\p{N}-]+/gu, "_");
+      a.download = `Repeticion_3D_${nombre}.${tipo.includes("mp4") ? "mp4" : "webm"}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    };
+    grabador = {
+      rec, lienzo, g: lienzo.getContext("2d"), fin: null,
+      terminar() {
+        if (rec.state !== "inactive") rec.stop();
+        grabador = null;
+        $("btn-grabar").classList.remove("grabando");
+        $("btn-grabar").textContent = "⏺ Grabar video";
+      },
+    };
+    $("btn-grabar").classList.add("grabando");
+    $("btn-grabar").textContent = "⏹ Detener grabación";
+    ultimasNovedades.length = 0;
+    irA(0);
+    jugando = true;
+    $("btn-play").textContent = "⏸ Pausa";
+    rec.start(1000);
+  }
+  /** Copia la escena al lienzo del video y le dibuja encima la hora, el marcador, el clima y las ultimas novedades. */
+  function componer(ahora) {
+    const { g, lienzo } = grabador;
+    const W = lienzo.width, H = lienzo.height, s = H / 1080;
+    g.drawImage(render.domElement, 0, 0, W, H);
+    const caja = (x, y, w, h) => {
+      g.fillStyle = "rgba(13,17,23,.82)";
+      g.beginPath();
+      g.roundRect(x, y, w, h, 10 * s);
+      g.fill();
+    };
+    g.textBaseline = "middle";
+    const titulo = rep.escenario.nombre || "";
+    g.font = `600 ${30 * s}px Segoe UI, sans-serif`;
+    const anchoTit = g.measureText(titulo).width;
+    g.font = `500 ${24 * s}px Segoe UI, sans-serif`;
+    const anchoClima = g.measureText($("clima").textContent).width;
+    caja(24 * s, 24 * s, anchoTit + anchoClima + 480 * s, 64 * s);
+    g.fillStyle = "#e6edf3";
+    g.font = `600 ${30 * s}px Segoe UI, sans-serif`;
+    g.fillText(titulo, 44 * s, 56 * s);
+    let x = 44 * s + anchoTit + 28 * s;
+    g.font = `700 ${36 * s}px Segoe UI, sans-serif`;
+    g.fillText($("hora").textContent, x, 56 * s);
+    x += 120 * s;
+    g.font = `600 ${28 * s}px Segoe UI, sans-serif`;
+    g.fillStyle = "#60a5fa";
+    const az = `AZUL ${$("pts-azul").textContent}`;
+    g.fillText(az, x, 56 * s);
+    x += g.measureText(az).width + 22 * s;
+    g.fillStyle = "#f87171";
+    const ro = `ROJO ${$("pts-rojo").textContent}`;
+    g.fillText(ro, x, 56 * s);
+    x += g.measureText(ro).width + 22 * s;
+    g.fillStyle = "#c9d1d9";
+    g.font = `500 ${24 * s}px Segoe UI, sans-serif`;
+    g.fillText($("clima").textContent, x, 56 * s);
+    if (ultimasNovedades.length) {
+      g.font = `500 ${21 * s}px Segoe UI, sans-serif`;
+      const lineas = ultimasNovedades.slice(0, 4);
+      const ancho = Math.min(W * 0.5, Math.max(...lineas.map((l) => g.measureText(l).width)) + 36 * s);
+      const alto = lineas.length * 32 * s + 20 * s;
+      caja(W - ancho - 24 * s, H - alto - 56 * s, ancho, alto);
+      g.fillStyle = "#e6edf3";
+      lineas.forEach((l, k) => g.fillText(l, W - ancho - 6 * s, H - alto - 56 * s + 26 * s + k * 32 * s, ancho - 36 * s));
+    }
+    g.font = `500 ${16 * s}px Segoe UI, sans-serif`;
+    g.fillStyle = "rgba(230,237,243,.85)";
+    g.fillText($("atribucion").textContent, 24 * s, H - 24 * s);
+    if (!jugando && grabador.fin == null) grabador.fin = ahora + 2500;  // al terminar deja ver las ultimas explosiones
+    if (grabador.fin != null && ahora >= grabador.fin) grabador.terminar();
+  }
+
   /** Las unidades y sus nombres se achican al acercar la camara (como los iconos de un mapa): de lejos se ven, de
    * cerca no tapan todo. 1 = tamaño en la vista general. */
   function ajustarTamanos() {
     for (const o of objetos.values()) {
       if (!o.g.visible) continue;
       const d = camara.position.distanceTo(o.g.position);
-      const f = Math.min(1, Math.max(0.12, Math.sqrt(d / (lado * 1.1))));
+      const f = factorEn(o.g.position);
       o.malla.g.scale.setScalar(f);
       const h = d * 0.022;  // el nombre conserva su tamaño en pantalla (unos 11 px de alto)
       o.rotulo.scale.set(o.rotulo.userData.relacion * h, h, 1);
@@ -392,33 +741,39 @@ async function iniciar() {
       if (t >= cuadros.length - 1) { jugando = false; $("btn-play").textContent = "▶ Reproducir"; }
       actualizar();
     }
-    for (let k = destellos.length - 1; k >= 0; k--) {
-      const d = destellos[k];
-      const edad = (ahora - d.inicio) / 1500;
-      for (const o of d.objetos3d) o.material.opacity = Math.max(0, 1 - edad);
-      if (edad >= 1) {
-        for (const o of d.objetos3d) { escena.remove(o); o.geometry.dispose(); o.material.dispose(); }
-        destellos.splice(k, 1);
-      }
-    }
+    disparos.actualizar(ahora);
+    const cerca = Math.min(1, Math.max(0, (camara.position.distanceTo(controles.target) - lado * 0.12) / (lado * 0.6)));
+    for (const cu of cupulas.values()) if (cu && cu.g.visible) cu.actualizar(ahora, cerca);
+    moverCamaraSeguido(ahora);
     controles.update();
     ajustarTamanos();
+    const rayo = clima.actualizar(ahora, controles.target, Math.min(220, Math.max(6, camara.position.distanceTo(controles.target) * 0.9)));
+    if (luzActual) hemi.intensity = luzActual.ambiente + rayo;
     render.render(escena, camara);
+    if (grabador) componer(ahora);
     requestAnimationFrame(cuadroAnimado);
   }
 
+  /** Salta al instante `nuevo` sin repetir los combates del medio. */
+  function irA(nuevo) {
+    t = nuevo;
+    cuadroPrevio = Math.floor(t) - 1;
+    for (const o of objetos.values()) o.puntos = [];
+    disparos.limpiar();
+    $("lista-novedades").textContent = "";
+    ultimasNovedades.length = 0;
+    actualizar();
+  }
   $("btn-play").addEventListener("click", () => {
-    if (t >= cuadros.length - 1) { t = 0; cuadroPrevio = -1; }
+    if (t >= cuadros.length - 1) irA(0);
     jugando = !jugando;
     $("btn-play").textContent = jugando ? "⏸ Pausa" : "▶ Reproducir";
   });
-  barra.addEventListener("input", () => {
-    t = Number(barra.value);
-    cuadroPrevio = Math.floor(t) - 1;  // al soltar en otro lugar no se repiten todos los combates del medio
-    for (const o of objetos.values()) o.puntos = [];
-    actualizar();
-  });
+  barra.addEventListener("input", () => irA(Number(barra.value)));
   $("nombres").addEventListener("change", actualizar);
+  $("alcances").addEventListener("change", actualizar);
+  $("rutas").addEventListener("change", mostrarRutas);
+  $("btn-grabar").addEventListener("click", grabar);
   $("btn-vista").addEventListener("click", vistaGeneral);
   $("btn-novedades").addEventListener("click", () => document.body.classList.toggle("con-novedades"));
   window.addEventListener("resize", () => {
@@ -428,7 +783,10 @@ async function iniciar() {
   });
   actualizar();
   aviso("");
-  window.__replay3d = { cuadros: cuadros.length, unidades: objetos.size, foto: !!foto, celdas,
+  window.__replay3d = { cuadros: cuadros.length, unidades: objetos.size, foto: !!foto, celdas, seguir, soltar, irA,
+    forzarClima(c) { climaForzado = c; claveLuz = ""; aplicarLuz(); },
+    estado: () => ({ seguido, disparos: disparos.vivos.length, cupulas: [...cupulas.values()].filter((c) => c && c.g.visible).length,
+      rutas: rutasTodas.children.length, luz: luzActual, clima: $("clima").textContent, grabando: !!grabador, tipoVideo: tipoVideo() }),
     mirar(lat, lon, km, aire = false) {  // para las pruebas: acerca la camara a un punto (o a la altura de vuelo)
       const q = L.proyectar(lat, lon, lim), y = alturaKm(lat, lon) + (aire ? ALTURA_AVION_KM : 0);
       controles.target.set(q.x, y, q.z);

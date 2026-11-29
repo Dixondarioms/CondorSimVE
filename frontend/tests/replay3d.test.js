@@ -46,3 +46,48 @@ test("elige la foto satelital más detallada que cubre el área y su zoom", () =
   assert.equal(t.lista.length, t.columnas * t.filas);
   assert.equal(R.regionDeFoto(mapas, { s: 50, n: 51, w: 10, e: 11 }).id, "mundo");
 });
+
+test("cada disparo se dibuja según quién tira: misil, obús en arco o trazadora", () => {
+  assert.equal(R.tipoDisparo({ tipo: "aerea", clase: "caza" }, 3), "misil");
+  assert.equal(R.tipoDisparo({ tipo: "terrestre", clase: "antiaerea" }, 3), "misil");
+  assert.equal(R.tipoDisparo({ tipo: "terrestre", clase: "artilleria" }, 20), "obus");
+  assert.equal(R.tipoDisparo({ tipo: "terrestre", clase: "blindado" }, 2), "trazadora");
+  assert.equal(R.tipoDisparo({ tipo: "terrestre", clase: "blindado" }, 30), "misil");
+  assert.equal(R.tipoDisparo(null, 2), "misil");
+  assert.ok(R.vueloDisparo(1) >= 0.6 && R.vueloDisparo(500) <= 2.2);
+  const a = { x: 0, y: 0, z: 0 }, b = { x: 40, y: 0, z: 0 };
+  assert.deepEqual(R.puntoDisparo(a, b, 0, "obus"), a);
+  assert.deepEqual(R.puntoDisparo(a, b, 1, "obus"), b);
+  assert.ok(R.puntoDisparo(a, b, 0.5, "obus").y > R.puntoDisparo(a, b, 0.5, "misil").y);
+  assert.equal(R.puntoDisparo(a, b, 0.5, "trazadora").y, 0);
+});
+
+test("cúpulas de alcance: antiaéreas por su arma, radares de tierra por su detección, el resto nada", () => {
+  const f = { alcance_km: 150, deteccion_km: 300 };
+  assert.deepEqual(R.cupulaDe({ tipo: "terrestre", clase: "antiaerea" }, f), { tipo: "defensa", radioKm: 150 });
+  assert.deepEqual(R.cupulaDe({ tipo: "terrestre", clase: "radar" }, f), { tipo: "radar", radioKm: 300 });
+  assert.equal(R.cupulaDe({ tipo: "aerea", clase: "alerta_temprana" }, f), null);
+  assert.equal(R.cupulaDe({ tipo: "terrestre", clase: "infanteria" }, f), null);
+  assert.equal(R.cupulaDe({ tipo: "terrestre", clase: "antiaerea" }, null), null);
+  assert.equal(R.cupulaDe({ tipo: "terrestre", clase: "antiaerea_portatil" }, { alcance_km: 0.5 }).radioKm, 2);
+});
+
+test("la luz sigue la hora (noche, amanecer, mediodía) y el clima la apaga y agrega nubes", () => {
+  const noche = R.luzPara("00:30", "despejado"), alba = R.luzPara("06:20", "despejado"), dia = R.luzPara("12:00", "despejado");
+  assert.ok(noche.noche && noche.sol === 0 && noche.elevacion < 0);
+  assert.ok(!dia.noche && dia.sol > alba.sol && dia.elevacion > 80);
+  assert.ok(alba.colorSol !== dia.colorSol);  // luz dorada al amanecer
+  assert.ok(dia.azimut > 170 && dia.azimut < 190);
+  const tormenta = R.luzPara("12:00", "tormenta");
+  assert.ok(tormenta.sol < dia.sol && tormenta.nubes === 1 && tormenta.lluvia && tormenta.niebla > 0);
+  assert.equal(R.luzPara("12:00", "nublado").lluvia, false);
+  assert.equal(R.minutosDe("07:45"), 465);
+  assert.equal(R.minutosDe(""), 720);
+});
+
+test("recorrido real de una unidad y sus misiones", () => {
+  const c = [{ unidades: [{ id: 1, lat: 10, lon: -67 }] }, { unidades: [{ id: 1, lat: 10, lon: -67 }] }, { unidades: [{ id: 1, lat: 10.2, lon: -66.9 }] }];
+  assert.deepEqual(R.trayectoria(c, 1), [[10, -67], [10.2, -66.9]]);
+  assert.deepEqual(R.trayectoria(c, 9), []);
+  assert.deepEqual(R.misionesDe([{ unidad_id: 1, id: 5 }, { unidad_id: 2, id: 6 }], 1).map((m) => m.id), [5]);
+});

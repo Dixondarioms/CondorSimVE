@@ -116,6 +116,7 @@
       $("rp-diapositivas").href = `/api/escenarios/${id}/aar/diapositivas.html`;
       $("rp-csv").href = `/api/escenarios/${id}/aar.csv`;
       $("rp-3d").href = `/static/replay3d.html?escenario=${id}`;
+      $("rp-comparar").href = `/static/comparar.html?a=${id}`;
       $("rp-word").href = `/api/escenarios/${id}/aar.docx`;
       mostrarTurno(0);
       ctx.map.fitBounds(turnos[0].unidades.map((u) => [u.lat, u.lon]), { padding: [60, 60], maxZoom: 9 });

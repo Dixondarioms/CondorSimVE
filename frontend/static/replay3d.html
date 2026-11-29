@@ -25,6 +25,16 @@
   .ayuda { color: #8b949e; font-size: 12px; }
   label.chk { display: flex; gap: 4px; align-items: center; font-size: 12px; }
   #btn-novedades { display: none; }
+  #clima { font-size: 13px; color: #c9d1d9; }
+  #ficha { top: 70px; left: 12px; width: 270px; font-size: 13px; line-height: 1.45; }
+  #ficha h2 { font-size: 15px; margin: 0 0 2px; }
+  #ficha .tipo { color: #8b949e; margin-bottom: 6px; }
+  #ficha dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0 0 8px; }
+  #ficha dt { color: #8b949e; } #ficha dd { margin: 0; }
+  #ficha .barra-fuerza { height: 6px; background: #30363d; border-radius: 3px; overflow: hidden; margin-top: 4px; }
+  #ficha .barra-fuerza span { display: block; height: 100%; background: #3fb950; }
+  #ficha .leyenda { color: #8b949e; font-size: 11px; margin: 6px 0 8px; }
+  #btn-grabar.grabando { background: #b62324; border-color: #f85149; }
   @media (max-width: 1100px) {
     #controles { right: 12px; flex-wrap: wrap; }
     #novedades { display: none; width: 240px; bottom: 120px; }
@@ -39,18 +49,29 @@
   <div id="cabecera" class="panel">
     <h1 id="titulo">Repetición en 3D</h1>
     <span id="hora">--:--</span>
+    <span id="clima"></span>
     <span class="marcador"><span class="azul">AZUL <b id="pts-azul">0</b></span> · <span class="rojo">ROJO <b id="pts-rojo">0</b></span></span>
-    <span class="ayuda">Arrastre para girar · rueda para acercar · botón derecho para desplazar · relieve exagerado ×3</span>
+    <span class="ayuda">Arrastre para girar · rueda para acercar · botón derecho para desplazar · clic en una unidad para seguirla · relieve ×3</span>
   </div>
   <div id="controles" class="panel">
     <button id="btn-play" type="button">▶ Reproducir</button>
     <select id="velocidad" aria-label="Velocidad"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option></select>
     <input id="barra" type="range" min="0" max="1" step="0.01" value="0" aria-label="Momento del ejercicio">
     <label class="chk"><input type="checkbox" id="nombres" checked>Nombres</label>
+    <label class="chk" title="Cúpulas de alcance de las defensas antiaéreas y de los radares"><input type="checkbox" id="alcances" checked>Alcances</label>
+    <label class="chk" title="Rutas planificadas de las misiones (punteadas) y lo que voló cada aeronave (continuo)"><input type="checkbox" id="rutas">Rutas</label>
     <button id="btn-vista" type="button" title="Volver a la vista de todo el ejercicio">Vista general</button>
+    <button id="btn-grabar" type="button" title="Graba la repetición completa en un video y lo descarga">⏺ Grabar video</button>
     <button id="btn-novedades" type="button">Novedades</button>
   </div>
   <div id="novedades" class="panel"><h2>Novedades</h2><div id="lista-novedades"><p class="ayuda">Reproduzca para ver los combates y las novedades.</p></div></div>
+  <div id="ficha" class="panel" hidden>
+    <h2 id="ficha-nombre"></h2>
+    <div class="tipo" id="ficha-tipo"></div>
+    <dl id="ficha-datos"></dl>
+    <div class="leyenda">Línea punteada: ruta planificada · línea continua: recorrido real</div>
+    <button id="btn-soltar" type="button">Dejar de seguir (Esc)</button>
+  </div>
   <div id="atribucion"></div>
   <div id="aviso" class="panel" hidden></div>
   <script src="/static/js/modelo3d.js"></script>

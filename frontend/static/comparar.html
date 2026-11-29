@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cóndor · Comparar ejercicios</title>
+<link rel="icon" href="/static/img/condor_icono_64.png">
+<style>
+  html, body { margin: 0; background: #0d1117; color: #e6edf3; font: 14px "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 1280px; margin: 0 auto; padding: 18px 20px 40px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .ayuda { color: #8b949e; font-size: 13px; margin: 0 0 14px; }
+  .elegir { display: flex; gap: 16px; flex-wrap: wrap; align-items: end; margin-bottom: 18px; }
+  .elegir label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #8b949e; }
+  select, button { background: #21262d; color: #e6edf3; border: 1px solid #30363d; border-radius: 6px; padding: 7px 10px; font: inherit; min-width: 320px; }
+  button { min-width: 0; cursor: pointer; } button:hover { background: #30363d; }
+  .etiqueta { display: inline-block; font-weight: 700; border-radius: 4px; padding: 0 6px; margin-right: 6px; background: #30363d; }
+  .bandos { display: grid; grid-template-columns: repeat(auto-fit, minmax(560px, 1fr)); gap: 18px; }
+  .tarjeta { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 14px 16px; }
+  .tarjeta h2 { font-size: 16px; margin: 0 0 4px; }
+  .tarjeta h2.azul { color: #60a5fa; } .tarjeta h2.rojo { color: #f87171; }
+  .balance { font-size: 13px; color: #c9d1d9; margin-bottom: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 5px 8px; border-bottom: 1px solid #21262d; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: #8b949e; font-weight: 600; }
+  td.mejor { color: #3fb950; } td.peor { color: #f85149; } td.igual, td.neutro { color: #8b949e; }
+  svg { width: 100%; height: auto; display: block; margin-top: 12px; }
+  .leyenda { font-size: 12px; color: #8b949e; margin-top: 4px; }
+  .perdidas { font-size: 12px; color: #8b949e; margin-top: 8px; }
+  #aviso { color: #f0b72f; margin: 10px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Comparar dos ejercicios</h1>
+  <p class="ayuda">Elija dos ejercicios (por ejemplo, el mismo escenario jugado dos veces). Para cada bando se ve cada cifra en A y en B y si mejoró (verde) o empeoró (rojo) de A a B, y la curva de puntos a lo largo del ejercicio.</p>
+  <div class="elegir">
+    <label><span><span class="etiqueta">A</span>Ejercicio de referencia</span><select id="sel-a" aria-label="Ejercicio A"></select></label>
+    <label><span><span class="etiqueta">B</span>Ejercicio a comparar</span><select id="sel-b" aria-label="Ejercicio B"></select></label>
+    <button id="btn-cambiar" type="button" title="Intercambiar A y B">⇄ Intercambiar</button>
+  </div>
+  <div id="aviso" hidden></div>
+  <div class="bandos" id="bandos"></div>
+</main>
+<script src="/static/js/comparar_logica.js"></script>
+<script src="/static/js/comparar.js"></script>
+</body>
+</html>
