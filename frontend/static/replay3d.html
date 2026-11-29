@@ -13,8 +13,20 @@
   #cabecera h1 { font-size: 16px; margin: 0; letter-spacing: .03em; }
   #hora { font: 600 22px "Segoe UI", system-ui, sans-serif; letter-spacing: .05em; }
   .marcador b { font-size: 18px; } .azul { color: #60a5fa; } .rojo { color: #f87171; }
-  #controles { bottom: 12px; left: 12px; right: 330px; display: flex; gap: 10px; align-items: center; }
-  #controles input[type=range] { flex: 1; }
+  #controles { bottom: 12px; left: 12px; right: 330px; display: flex; flex-direction: column; gap: 8px; }
+  #controles .fila { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  #linea-tiempo { flex: 1; position: relative; display: flex; min-width: 200px; padding-top: 8px; }
+  #linea-tiempo input { flex: 1; width: 100%; margin: 0; }
+  #marcas { position: absolute; left: 8px; right: 8px; top: 0; height: 9px; }
+  .marca { position: absolute; top: 0; width: 5px; height: 9px; border-radius: 2px; transform: translateX(-2px); cursor: pointer; border: 0; padding: 0; }
+  .marca:hover { transform: translateX(-2px) scaleY(1.5); }
+  .marca.combate { background: #f59e0b; } .marca.baja { background: #e5e7eb; } .marca.baja.azul { background: #60a5fa; }
+  .marca.baja.rojo { background: #f87171; } .marca.objetivo { background: #3fb950; height: 9px; width: 7px; transform: translateX(-3px) rotate(45deg) scale(.8); }
+  #btn-presentacion.activo { background: #1f6feb; border-color: #58a6ff; }
+  #btn-vivo { display: none; } body.puede-vivo #btn-vivo { display: inline-block; }
+  #btn-vivo.activo { background: #b62324; border-color: #f85149; }
+  #insignia-vivo { color: #f85149; font-weight: 700; letter-spacing: .05em; }
+  #ficha .botones { display: flex; gap: 8px; flex-wrap: wrap; }
   button, select { background: #21262d; color: #e6edf3; border: 1px solid #30363d; border-radius: 6px; padding: 6px 12px; font: inherit; cursor: pointer; }
   button:hover { background: #30363d; }
   #novedades { top: 70px; right: 12px; bottom: 12px; width: 296px; overflow: auto; font-size: 12px; line-height: 1.4; }
@@ -24,7 +36,7 @@
   body.sin-novedades #controles { right: 12px; }
   #novedades p { margin: 0 0 6px; }
   #aviso { top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 16px; text-align: center; }
-  #atribucion { position: fixed; left: 14px; bottom: 58px; font-size: 10px; color: #c9d1d9; text-shadow: 0 1px 2px #000; }
+  #atribucion { position: fixed; left: 14px; bottom: 104px; font-size: 10px; color: #c9d1d9; text-shadow: 0 1px 2px #000; }
   .ayuda { color: #8b949e; font-size: 12px; }
   label.chk { display: flex; gap: 4px; align-items: center; font-size: 12px; }
   #clima { font-size: 13px; color: #c9d1d9; }
@@ -38,8 +50,8 @@
   #ficha .leyenda { color: #8b949e; font-size: 11px; margin: 6px 0 8px; }
   #btn-grabar.grabando { background: #b62324; border-color: #f85149; }
   @media (max-width: 1100px) {
-    #controles { right: 12px; flex-wrap: wrap; }
-    #novedades { width: 240px; bottom: 120px; }
+    #controles { right: 12px; }
+    #novedades { width: 240px; bottom: 150px; }
     #cabecera .ayuda { display: none; }
   }
 </style>
@@ -50,19 +62,34 @@
     <h1 id="titulo">Repetición en 3D</h1>
     <span id="hora">--:--</span>
     <span id="clima"></span>
+    <span id="insignia-vivo" hidden>● EN VIVO</span>
     <span class="marcador"><span class="azul">AZUL <b id="pts-azul">0</b></span> · <span class="rojo">ROJO <b id="pts-rojo">0</b></span></span>
     <span class="ayuda">Arrastre para girar · rueda para acercar · botón derecho para desplazar · clic en una unidad para seguirla · relieve ×3</span>
   </div>
   <div id="controles" class="panel">
-    <button id="btn-play" type="button">▶ Reproducir</button>
-    <select id="velocidad" aria-label="Velocidad"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option></select>
-    <input id="barra" type="range" min="0" max="1" step="0.01" value="0" aria-label="Momento del ejercicio">
-    <label class="chk"><input type="checkbox" id="nombres" checked>Nombres</label>
-    <label class="chk" title="Cúpulas de alcance de las defensas antiaéreas y de los radares"><input type="checkbox" id="alcances" checked>Alcances</label>
-    <label class="chk" title="Rutas planificadas de las misiones (punteadas) y lo que voló cada aeronave (continuo)"><input type="checkbox" id="rutas">Rutas</label>
-    <button id="btn-vista" type="button" title="Volver a la vista de todo el ejercicio">Vista general</button>
-    <button id="btn-grabar" type="button" title="Graba la repetición completa en un video y lo descarga">⏺ Grabar video</button>
-    <button id="btn-novedades" type="button" title="Mostrar u ocultar el panel de novedades">Ocultar novedades</button>
+    <div class="fila">
+      <button id="btn-play" type="button">▶ Reproducir</button>
+      <select id="velocidad" aria-label="Velocidad"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option></select>
+      <div id="linea-tiempo" title="Marcas: naranja = combate intenso · azul o rojo = unidad destruida de ese bando · verde = objetivo cumplido. Clic en una marca para ir a ese momento.">
+        <div id="marcas" aria-label="Momentos clave"></div>
+        <input id="barra" type="range" min="0" max="1" step="0.01" value="0" aria-label="Momento del ejercicio">
+      </div>
+      <button id="btn-presentacion" type="button" title="La cámara va sola a donde están los combates (para proyectar o grabar)">🎬 Presentación</button>
+      <button id="btn-vivo" type="button" title="Seguir el ejercicio mientras corre (se actualiza cada pocos segundos)">● En vivo</button>
+    </div>
+    <div class="fila">
+      <label class="chk"><input type="checkbox" id="nombres" checked>Nombres</label>
+      <label class="chk" title="Cúpulas de alcance de las defensas antiaéreas y de los radares"><input type="checkbox" id="alcances" checked>Alcances</label>
+      <label class="chk" title="Rutas planificadas de las misiones (punteadas) y lo que voló cada aeronave (continuo)"><input type="checkbox" id="rutas">Rutas</label>
+      <label class="chk" title="Objetivos de cada bando en el terreno: cambian a verde al cumplirse"><input type="checkbox" id="objetivos" checked>Objetivos</label>
+      <label class="chk" title="Líneas de los radares y aviones de alerta temprana a las aeronaves enemigas que tienen dentro de su alcance de detección"><input type="checkbox" id="detecciones">Detecciones</label>
+      <button id="btn-vista" type="button" title="Volver a la vista de todo el ejercicio">Vista general</button>
+      <button id="btn-grabar" type="button" title="Graba la repetición completa en un video y lo descarga">⏺ Grabar video</button>
+      <button id="btn-novedades" type="button" title="Mostrar u ocultar el panel de novedades">Ocultar novedades</button>
+      <select id="calidad" aria-label="Calidad de la imagen" title="Calidad de la imagen. «Automática» la baja sola si se ve entrecortado (por ejemplo, en una tableta).">
+        <option value="auto">Calidad automática</option><option value="alta">Calidad alta</option><option value="media">Calidad media</option><option value="baja">Calidad baja</option>
+      </select>
+    </div>
   </div>
   <div id="novedades" class="panel"><h2>Novedades <button id="cerrar-novedades" type="button" title="Ocultar las novedades" aria-label="Ocultar las novedades">×</button></h2><div id="lista-novedades"><p class="ayuda">Reproduzca para ver los combates y las novedades.</p></div></div>
   <div id="ficha" class="panel" hidden>
@@ -70,7 +97,10 @@
     <div class="tipo" id="ficha-tipo"></div>
     <dl id="ficha-datos"></dl>
     <div class="leyenda">Línea punteada: ruta planificada · línea continua: recorrido real</div>
-    <button id="btn-soltar" type="button">Dejar de seguir (Esc)</button>
+    <div class="botones">
+      <button id="btn-detras" type="button" title="La cámara se pone detrás de la unidad y mira hacia donde va">🎥 Ver desde atrás</button>
+      <button id="btn-soltar" type="button">Dejar de seguir (Esc)</button>
+    </div>
   </div>
   <div id="atribucion"></div>
   <div id="aviso" class="panel" hidden></div>

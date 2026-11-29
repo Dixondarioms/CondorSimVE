@@ -353,7 +353,33 @@ def _extras_replay(db: Session, escenario: Escenario) -> dict:
         rutas.append({"id": m.id, "unidad_id": m.unidad_id, "bando": m.bando, "rol": m.rol,
                       "rol_nombre": rol.nombre if rol else m.rol, "nombre": m.nombre, "estado": m.estado,
                       "puntos": puntos})
-    return {"fichas": fichas, "misiones": rutas}
+    # objetivos con lugar (un punto o una unidad a batir): se marcan en el terreno y cambian al cumplirse
+    objetivos = [
+        {"id": o.id, "bando": o.bando, "tipo": o.tipo, "nombre": o.nombre, "puntos": o.puntos, "lat": o.lat, "lon": o.lon,
+         "radio_km": o.radio_km, "unidad_id": o.unidad_id, "estado": o.estado, "turno_resuelto": o.turno_resuelto}
+        for o in db.query(Objetivo).filter(Objetivo.escenario_id == escenario.id).order_by(Objetivo.id)
+        if (o.lat is not None and o.lon is not None) or o.unidad_id is not None
+    ]
+    return {"fichas": fichas, "misiones": rutas, "objetivos": objetivos}
+
+
+def replay_ahora(db: Session, escenario: Escenario, desde: float | None = None) -> dict:
+    """Para la repeticion 3D en vivo: donde esta cada unidad en este momento (un cuadro mas, despues del ultimo
+    fotograma), los combates ocurridos despues de `desde` (segundos simulados) y el marcador actual."""
+    unidades = db.query(Unidad).filter(Unidad.escenario_id == escenario.id).order_by(Unidad.id).all()
+    sim = escenario.sim_segundos or 0.0
+    q = db.query(Combate).filter(Combate.escenario_id == escenario.id)
+    if desde is not None:
+        q = q.filter(Combate.sim_segundos > desde)
+    return {
+        "estado": escenario.estado,
+        "cuadro": {
+            "turno": escenario.turno_actual, "sim_segundos": sim, "hora": _hora(escenario, sim), "clima": escenario.clima,
+            "unidades": [{c: (getattr(u, c) or "") if c == "modelo" else getattr(u, c) for c in CAMPOS_REPLAY} for u in unidades],
+            "combates": [_combate_dict(c) for c in q.order_by(Combate.id).limit(200)],
+            "eventos": [], "marcador": objetivos_mod.marcador(db, escenario), "vivo": True,
+        },
+    }
 
 
 def construir_replay(db: Session, escenario: Escenario) -> dict:

@@ -111,3 +111,26 @@ def test_comparar_dos_ejercicios(api):
     # los alumnos no comparan ejercicios sin finalizar (mismos permisos que el informe)
     assert api("alfa").get(f"{base}/aar/comparar/{otro['id']}").status_code in (403, 404)
     assert prof.get(f"{base}/aar/comparar/999999").status_code == 404
+
+
+def test_replay_ahora_para_el_3d_en_vivo(api):
+    prof, base, a, r1, r2 = _jugar_tres_horas(api)
+    d = prof.get(f"{base}/aar/replay/ahora").json()
+    c = d["cuadro"]
+    assert c["vivo"] is True and c["sim_segundos"] == 3 * 3600.0 and c["hora"] == "09:00"
+    assert {u["id"] for u in c["unidades"]} == {a["id"], r1["id"], r2["id"]}
+    assert set(c["unidades"][0]) == {"id", "nombre", "bando", "tipo", "clase", "modelo", "sidc", "lat", "lon", "fuerza", "estado"}
+    assert c["combates"] and "azul" in c["marcador"]
+    # solo los combates despues de `desde`
+    assert prof.get(f"{base}/aar/replay/ahora", params={"desde": 3 * 3600.0}).json()["cuadro"]["combates"] == []
+    # los alumnos no lo ven mientras el ejercicio no termine
+    assert api("alfa").get(f"{base}/aar/replay/ahora").status_code == 403
+
+
+def test_el_replay_trae_los_objetivos_con_lugar(api):
+    prof, base, a, r1, r2 = _jugar_tres_horas(api)
+    r = prof.post(f"{base}/objetivos", json={"bando": "azul", "tipo": "destruir", "nombre": "Batir R1", "unidad_id": r1["id"], "puntos": 20})
+    assert r.status_code == 200, r.text
+    obj = prof.get(f"{base}/aar/replay").json()["objetivos"]
+    assert [(o["nombre"], o["unidad_id"], o["puntos"]) for o in obj] == [("Batir R1", r1["id"], 20)]
+    assert {"estado", "turno_resuelto", "radio_km", "lat", "lon", "bando"} <= set(obj[0])

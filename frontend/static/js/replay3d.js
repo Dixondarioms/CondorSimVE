@@ -1,7 +1,8 @@
 /* Repeticion del ejercicio en 3D (Cóndor): relieve del terreno (exagerado) con la foto satelital, unidades con su
  * modelo 3D que se mueven entre los cuadros del informe (uno cada 5 min simulados), aeronaves en altura con su estela,
  * disparos con su explosion, cupulas de alcance, luz segun la hora y el clima, seguimiento de una unidad con su ficha
- * y sus rutas, y grabacion en video. three.js 0.170 (MIT) en /static/vendor/three/. Las cuentas puras:
+ * y sus rutas, grabacion en video, marcas de los momentos clave en la barra, modo presentacion (camara automatica),
+ * objetivos en el terreno, camara detras de la unidad, detecciones de radar, modo en vivo y calidad automatica. three.js 0.170 (MIT) en /static/vendor/three/. Las cuentas puras:
  * replay3d_logica.js; los efectos: replay3d_efectos.js. */
 import * as THREE from "../vendor/three/three.module.min.js";
 import { OrbitControls } from "../vendor/three/OrbitControls.js";
@@ -94,10 +95,17 @@ async function iniciar() {
   aviso("Cargando la repetición…");
   const rep = await json(`/api/escenarios/${id}/aar/replay`);
   const cuadros = rep.turnos || [];
+  const pideVivo = new URLSearchParams(location.search).get("vivo") === "1";
+  if (pideVivo && cuadros.length < 2 && rep.escenario.estado !== "finalizado") {
+    // en vivo recien empezado: se arranca con donde esta cada unidad ahora
+    const ahora = await json(`/api/escenarios/${id}/aar/replay/ahora`);
+    while (cuadros.length < 2) cuadros.push(ahora.cuadro);
+  }
   if (cuadros.length < 2) return aviso("Todavía no hay suficiente ejercicio para repetirlo (hace falta al menos 10 min simulados).");
   $("titulo").textContent = rep.escenario.nombre;
   const fichas = rep.fichas || {};
   const misiones = rep.misiones || [];
+  const objetivosDatos = rep.objetivos || [];
   const lim = L.limites(cuadros);
   const tam = L.tamanoKm(lim);
   const lado = Math.max(tam.ancho, tam.alto);
@@ -271,7 +279,10 @@ async function iniciar() {
 
   // ---------------------------------------------------------------- combates: disparos y explosiones
   const disparos = new Disparos(escena, (pos) => 1.1 * escala * factorEn(pos));
+  const mostrados = new Set();  // combates ya dibujados (en vivo el mismo llega dos veces)
+  const esNuevo = (c) => c.id == null || !mostrados.has(c.id);
   function combate(c, porId) {
+    if (c.id != null) mostrados.add(c.id);
     const a = porId.get(c.atacante_id), d = porId.get(c.defensor_id);
     const q = L.proyectar(c.lat, c.lon, lim);
     const lugar = new THREE.Vector3(q.x, alturaKm(c.lat, c.lon) + 0.3, q.z);
@@ -379,6 +390,7 @@ async function iniciar() {
     const dx = p.x - previa.x, dz = p.z - previa.z;
     if (Math.hypot(dx, dz) < 0.02) return;  // detenida o casi: conserva el rumbo
     const rumbo = Math.atan2(dx, -dz);
+    o.rumbo = rumbo;
     if (o.malla.modelo3d) o.malla.g.rotation.y = -rumbo;
     else if (o.u.tipo === "aerea") o.malla.g.rotation.y = Math.PI - rumbo;  // el cono simple apunta a +z
   }
@@ -396,9 +408,9 @@ async function iniciar() {
   barra.max = String(cuadros.length - 1);
   const duracion = (rep.escenario.duracion_cuadro_ms || 500) / 1000;
 
-  function mostrarNovedades(i) {
+  function mostrarNovedades(i, combates = cuadros[i].combates || []) {
     const c = cuadros[i];
-    const lineas = [...(c.combates || []).map((x) => `⚔ ${x.atacante} contra ${x.defensor}: pierde ${x.perdida_defensor} pts`),
+    const lineas = [...combates.map((x) => `⚔ ${x.atacante} contra ${x.defensor}: pierde ${x.perdida_defensor} pts`),
       ...(c.eventos || []).map((e) => e.descripcion)];
     if (!lineas.length) return;
     const caja = $("lista-novedades");
@@ -459,12 +471,16 @@ async function iniciar() {
       }
     }
     if (seguido != null) llenarFicha(porId.get(seguido));
+    actualizarObjetivos(porId);
+    actualizarDetecciones(unidades);
     aplicarLuz();
     const i = Math.min(cuadros.length - 1, Math.floor(t));
     if (i !== cuadroPrevio) {
       if (i === cuadroPrevio + 1) {
-        for (const c of cuadros[i].combates || []) combate(c, porId);
-        mostrarNovedades(i);
+        const nuevos = (cuadros[i].combates || []).filter(esNuevo);
+        for (const c of nuevos) combate(c, porId);
+        mostrarNovedades(i, nuevos);
+        if (presentacion) planoPresentacion(nuevos);
       }
       cuadroPrevio = i;
       $("hora").textContent = cuadros[i].hora;
@@ -521,6 +537,7 @@ async function iniciar() {
   function seguir(id) {
     const o = objetos.get(id);
     if (!o) return;
+    terminarPresentacion();
     seguido = id;
     const dir = camara.position.clone().sub(controles.target).normalize();
     const dist = Math.min(camara.position.distanceTo(controles.target), Math.max(35, 22 * escala));
@@ -532,6 +549,7 @@ async function iniciar() {
     llenarFicha(u);
   }
   function soltar() {
+    alternarDetras(false);
     seguido = null;
     vuelo = null;
     $("ficha").hidden = true;
@@ -588,20 +606,30 @@ async function iniciar() {
     return mejor;
   }
   let abajo = null;
-  render.domElement.addEventListener("pointerdown", (e) => { abajo = [e.clientX, e.clientY]; });
+  render.domElement.addEventListener("pointerdown", (e) => {
+    abajo = [e.clientX, e.clientY];
+    terminarPresentacion();  // el usuario toma la camara
+  });
+  render.domElement.addEventListener("wheel", () => terminarPresentacion(), { passive: true });
   render.domElement.addEventListener("pointerup", (e) => {
     if (!abajo || e.button !== 0 || Math.hypot(e.clientX - abajo[0], e.clientY - abajo[1]) > 5) return;
     const id = unidadEnPantalla(e.clientX, e.clientY);
     if (id != null) seguir(id);
   });
   $("btn-soltar").addEventListener("click", soltar);
-  window.addEventListener("keydown", (e) => { if (e.key === "Escape") soltar(); });
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      soltar();
+      terminarPresentacion();
+    }
+  });
 
-  function moverCamaraSeguido(ahora) {
+  function moverCamaraSeguido(ahora, dt) {
     if (seguido == null) return;
     const o = objetos.get(seguido);
     if (!o || !o.g.visible) return;
     const p = o.g.position;
+    if (detras && !vuelo) return camaraDetras(o, dt);
     if (vuelo) {
       const k = Math.min(1, (ahora - vuelo.inicio) / 1200);
       const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
@@ -719,6 +747,328 @@ async function iniciar() {
     if (grabador.fin != null && ahora >= grabador.fin) grabador.terminar();
   }
 
+  // ---------------------------------------------------------------- objetivos en el terreno
+  const GEO_CIRCULO = new THREE.BufferGeometry().setFromPoints(
+    Array.from({ length: 72 }, (_, k) => new THREE.Vector3(Math.cos((k / 72) * Math.PI * 2), 0, Math.sin((k / 72) * Math.PI * 2))));
+  const GEO_POSTE = new THREE.CylinderGeometry(1, 1, 1, 6).translate(0, 0.5, 0);
+  const GEO_ROMBO = new THREE.OctahedronGeometry(1);
+  const COLOR_OBJETIVO = { cumplido: 0x3fb950, fallido: 0x6b7280 };
+  const objetivos3d = objetivosDatos.map((o) => {
+    const g = new THREE.Group();
+    const anillo = new THREE.LineLoop(GEO_CIRCULO, new THREE.LineBasicMaterial({ transparent: true, opacity: 0.85 }));
+    const r = Math.max(1.5, o.radio_km || 3);
+    anillo.scale.set(r, 1, r);
+    anillo.position.y = 0.2;
+    const poste = new THREE.Mesh(GEO_POSTE, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.8 }));
+    const rombo = new THREE.Mesh(GEO_ROMBO, new THREE.MeshBasicMaterial());
+    g.add(anillo, poste, rombo);
+    g.visible = false;
+    escena.add(g);
+    return { o, g, anillo, poste, rombo, rotulo: null, estado: null };
+  });
+  /** Colores y rotulo de un objetivo segun su estado: del bando (pendiente), verde (cumplido) o gris (fallido). */
+  function pintarObjetivo(x, estado) {
+    x.estado = estado;
+    const color = COLOR_OBJETIVO[estado] ?? L.colorBando(x.o.bando);
+    for (const m of [x.anillo.material, x.poste.material, x.rombo.material]) m.color.setHex(color);
+    if (x.rotulo) {
+      x.g.remove(x.rotulo);
+      x.rotulo.material.map.dispose();
+      x.rotulo.material.dispose();
+    }
+    const signo = estado === "cumplido" ? "✓" : estado === "fallido" ? "✗" : "◎";
+    const tono = estado === "cumplido" ? "#7ee787" : estado === "fallido" ? "#9ca3af" : x.o.bando === "azul" ? "#93c5fd" : "#fca5a5";
+    x.rotulo = etiqueta(`${signo} ${x.o.nombre} · ${x.o.puntos} pts`, tono);
+    x.g.add(x.rotulo);
+  }
+  function actualizarObjetivos(porId) {
+    const cuadro = cuadros[Math.min(cuadros.length - 1, Math.floor(t))];
+    const ver = $("objetivos").checked;
+    for (const x of objetivos3d) {
+      const u = x.o.unidad_id != null ? porId.get(x.o.unidad_id) : null;  // objetivo = batir una unidad: la sigue
+      const lat = u ? u.lat : x.o.lat, lon = u ? u.lon : x.o.lon;
+      if (lat == null || lon == null || !ver) { x.g.visible = false; continue; }
+      const q = L.proyectar(lat, lon, lim);
+      x.g.position.set(q.x, u && u.tipo === "naval" ? 0 : alturaKm(lat, lon), q.z);
+      x.g.visible = true;
+      const estado = L.estadoObjetivo(x.o, cuadro);
+      if (estado !== x.estado) pintarObjetivo(x, estado);
+    }
+  }
+  function ajustarObjetivos(ahora) {
+    for (const x of objetivos3d) {
+      if (!x.g.visible || !x.rotulo) continue;
+      const d = camara.position.distanceTo(x.g.position), f = factorEn(x.g.position);
+      const alto = 7 * escala * f;
+      x.poste.scale.set(0.07 * escala * f, alto, 0.07 * escala * f);
+      x.rombo.scale.setScalar(0.55 * escala * f);
+      x.rombo.position.y = alto;
+      x.rombo.rotation.y = ahora / 1000;  // gira despacio para llamar la atencion
+      const h = d * 0.02;
+      x.rotulo.scale.set(x.rotulo.userData.relacion * h, h, 1);
+      x.rotulo.position.y = alto + 0.6 * escala * f + h * 0.7;
+    }
+  }
+
+  // ---------------------------------------------------------------- detecciones de radar
+  const MAX_DETECCIONES = 600;
+  const geoDet = new THREE.BufferGeometry();
+  geoDet.setAttribute("position", new THREE.BufferAttribute(new Float32Array(MAX_DETECCIONES * 6), 3));
+  geoDet.setAttribute("color", new THREE.BufferAttribute(new Float32Array(MAX_DETECCIONES * 6), 3));
+  const lineasDet = new THREE.LineSegments(geoDet, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.55, depthWrite: false }));
+  lineasDet.frustumCulled = false;
+  lineasDet.visible = false;
+  escena.add(lineasDet);
+  let nDetecciones = 0;
+  /** Lineas de cada radar o avion de alerta temprana a las aeronaves enemigas dentro de su alcance de deteccion. */
+  function actualizarDetecciones(unidades) {
+    lineasDet.visible = $("detecciones").checked;
+    nDetecciones = 0;
+    if (!lineasDet.visible) return;
+    const pos = geoDet.attributes.position, col = geoDet.attributes.color;
+    const c = new THREE.Color();
+    let k = 0;
+    for (const p of L.detecciones(unidades, fichas)) {
+      if (k >= MAX_DETECCIONES) break;
+      const a = objetos.get(p.sensor.id), b = objetos.get(p.blanco.id);
+      if (!a || !b || !a.g.visible || !b.g.visible) continue;
+      c.setHex(p.sensor.bando === "azul" ? 0x93c5fd : 0xfca5a5);
+      pos.setXYZ(2 * k, a.g.position.x, a.g.position.y + 0.5, a.g.position.z);
+      pos.setXYZ(2 * k + 1, b.g.position.x, b.g.position.y, b.g.position.z);
+      col.setXYZ(2 * k, c.r, c.g, c.b);
+      col.setXYZ(2 * k + 1, c.r, c.g, c.b);
+      k++;
+    }
+    pos.needsUpdate = true;
+    col.needsUpdate = true;
+    geoDet.setDrawRange(0, 2 * k);
+    nDetecciones = k;
+  }
+
+  // ---------------------------------------------------------------- marcas en la barra de tiempo
+  let marcas = [];
+  function dibujarMarcas() {
+    marcas = L.marcasDeTiempo(cuadros);
+    const caja = $("marcas");
+    caja.textContent = "";
+    const n = Math.max(1, cuadros.length - 1);
+    for (const m of marcas) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = `marca ${m.tipo}${m.bando ? ` ${m.bando}` : ""}`;
+      b.style.left = `${(m.t / n) * 100}%`;
+      b.title = m.texto;
+      b.setAttribute("aria-label", m.texto);
+      b.addEventListener("click", () => {  // un poco antes, para ver como pasa
+        detenerVivo();
+        irA(Math.max(0, m.t - 0.6));
+        if (!jugando) alternarJuego();
+      });
+      caja.appendChild(b);
+    }
+  }
+
+  // ---------------------------------------------------------------- modo presentacion
+  let presentacion = null;
+  /** Centro de un grupo de combates: donde estan ahora sus unidades (o el lugar del combate). */
+  function centroDeGrupo(g) {
+    const pts = g.ids.map((uid) => objetos.get(uid)).filter((o) => o && o.g.visible).map((o) => o.g.position);
+    if (pts.length) return pts.reduce((s, p) => s.add(p), new THREE.Vector3()).multiplyScalar(1 / pts.length);
+    const q = L.proyectar(g.lat, g.lon, lim);
+    return new THREE.Vector3(q.x, alturaKm(g.lat, g.lon) + ALTURA_AVION_KM / 2, q.z);
+  }
+  function vistaAmplia() {
+    const vivas = [...objetos.values()].filter((o) => o.g.visible && !o.destruida);
+    const c = vivas.length ? vivas.reduce((s, o) => s.add(o.g.position), new THREE.Vector3()).multiplyScalar(1 / vivas.length) : new THREE.Vector3();
+    return { centro: c, dist: lado * 0.7, amplia: true };
+  }
+  function iniciarPresentacion() {
+    soltar();
+    const ahora = performance.now();
+    presentacion = {
+      centro: controles.target.clone(), dist: camara.position.distanceTo(controles.target),
+      ang: Math.atan2(camara.position.x - controles.target.x, camara.position.z - controles.target.z),
+      meta: null, cambio: 0, ultimoCombate: ahora,
+    };
+    controles.enabled = false;
+    $("btn-presentacion").classList.add("activo");
+    $("btn-presentacion").textContent = "⏹ Terminar presentación";
+    if (!enVivo && !jugando) {
+      $("velocidad").value = "1";
+      alternarJuego();
+    }
+  }
+  function terminarPresentacion() {
+    if (!presentacion) return;
+    presentacion = null;
+    controles.enabled = !detras;
+    $("btn-presentacion").classList.remove("activo");
+    $("btn-presentacion").textContent = "🎬 Presentación";
+  }
+  /** Con los combates de un cuadro nuevo, elige a donde va la camara: el grupo con mas daño, sin cambiar de plano
+   * antes de unos segundos y buscando otro lugar si el mismo se repite mucho. */
+  function planoPresentacion(combates) {
+    const ahora = performance.now();
+    const grupos = L.agruparCombates(combates);
+    if (!grupos.length) return;
+    presentacion.ultimoCombate = ahora;
+    const m = presentacion.meta;
+    if (m && !m.amplia && ahora - presentacion.cambio < 4500) return;
+    let g = grupos[0];
+    if (m && !m.amplia && grupos.length > 1 && ahora - presentacion.cambio > 9000 && L.distanciaKm(m, g) < 25) g = grupos[1];
+    presentacion.meta = { centro: centroDeGrupo(g), dist: Math.min(140, Math.max(35, g.extensionKm * 2.5 + 30)), lat: g.lat, lon: g.lon, ids: g.ids };
+    presentacion.cambio = ahora;
+  }
+  function moverCamaraPresentacion(dt, ahora) {
+    if (!presentacion) return;
+    if (!presentacion.meta || (!presentacion.meta.amplia && ahora - presentacion.ultimoCombate > 8000)) presentacion.meta = vistaAmplia();
+    const m = presentacion.meta;
+    if (m.ids) m.centro.lerp(centroDeGrupo(m), 0.08);  // acompaña a las unidades que se mueven
+    const k = 1 - Math.exp(-dt * 1.1);
+    presentacion.centro.lerp(m.centro, k);
+    presentacion.dist += (m.dist - presentacion.dist) * k;
+    presentacion.ang += dt * 0.1;  // gira despacio alrededor
+    const polar = 0.95;  // ~54 grados desde la vertical
+    controles.target.copy(presentacion.centro);
+    camara.position.set(
+      presentacion.centro.x + presentacion.dist * Math.sin(polar) * Math.sin(presentacion.ang),
+      presentacion.centro.y + presentacion.dist * Math.cos(polar),
+      presentacion.centro.z + presentacion.dist * Math.sin(polar) * Math.cos(presentacion.ang));
+  }
+
+  // ---------------------------------------------------------------- camara detras de la unidad seguida
+  let detras = false;
+  function alternarDetras(valor = !detras) {
+    detras = !!valor && seguido != null;
+    controles.enabled = !detras && !presentacion;
+    $("btn-detras").textContent = detras ? "🎥 Vista libre" : "🎥 Ver desde atrás";
+  }
+  /** Coloca la camara detras de la unidad, un poco por encima, mirando hacia donde va. */
+  function camaraDetras(o, dt) {
+    const r = o.rumbo || 0;
+    const dir = new THREE.Vector3(Math.sin(r), 0, -Math.cos(r));
+    const tamano = Math.max(0.4, o.malla.alto * o.malla.g.scale.x);
+    const deseada = o.g.position.clone().addScaledVector(dir, -tamano * 5).add(new THREE.Vector3(0, tamano * 1.6, 0));
+    const mira = o.g.position.clone().addScaledVector(dir, tamano * 8);
+    const k = 1 - Math.exp(-dt * 3);
+    camara.position.lerp(deseada, k);
+    controles.target.lerp(mira, k);
+  }
+
+  // ---------------------------------------------------------------- en vivo (director y observadores)
+  const SONDEO_MS = 4000;
+  let enVivo = false, sondeo = null;
+  let nReales = cuadros.filter((c) => !c.vivo).length;
+  if (rep.escenario.estado !== "finalizado") document.body.classList.add("puede-vivo");
+  const simDe = (c) => (c && c.sim_segundos != null ? c.sim_segundos : null);
+  /** Segundos simulados del instante x (indice de cuadro con decimales) y al reves. */
+  function simEn(x) {
+    const i = Math.min(cuadros.length - 1, Math.floor(x)), k = x - i;
+    const a = simDe(cuadros[i]) ?? i, b = simDe(cuadros[Math.min(cuadros.length - 1, i + 1)]) ?? a;
+    return a + (b - a) * k;
+  }
+  function tDeSim(s) {
+    for (let i = 0; i < cuadros.length - 1; i++) {
+      const a = simDe(cuadros[i]), b = simDe(cuadros[i + 1]);
+      if (a != null && b != null && s >= a && s <= b) return i + (b > a ? (s - a) / (b - a) : 0);
+    }
+    return cuadros.length - 1;
+  }
+  /** Trae donde esta cada unidad ahora (un cuadro provisorio mas) y, cuando el servidor guardo fotogramas nuevos,
+   * cambia los provisorios por los guardados. */
+  async function refrescarVivo() {
+    if (!enVivo) return;
+    try {
+      const desde = simDe(cuadros[cuadros.length - 1]);
+      const r = await json(`/api/escenarios/${id}/aar/replay/ahora${desde != null ? `?desde=${desde}` : ""}`);
+      if (!enVivo) return;
+      const ultimoReal = nReales > 0 ? simDe(cuadros[nReales - 1]) : null;  // sin fotogramas guardados todavia: null
+      if (simDe(r.cuadro) != null && simDe(r.cuadro) >= (ultimoReal ?? 0) + 300) {
+        const nuevo = await json(`/api/escenarios/${id}/aar/replay`);
+        const turnos = nuevo.turnos || [];
+        if (turnos.length > nReales) {
+          const sim = simEn(t);
+          cuadros.splice(0, cuadros.length, ...turnos);
+          nReales = turnos.length;
+          Object.assign(fichas, nuevo.fichas || {});
+          misiones.splice(0, misiones.length, ...(nuevo.misiones || []));
+          for (const o of nuevo.objetivos || []) {
+            const x = objetivos3d.find((y) => y.o.id === o.id);
+            if (x) Object.assign(x.o, o);
+          }
+          t = tDeSim(sim);
+          cuadroPrevio = Math.floor(t);
+        }
+      }
+      if (simDe(r.cuadro) > (simDe(cuadros[cuadros.length - 1]) ?? -1)) cuadros.push(r.cuadro);
+      barra.max = String(cuadros.length - 1);
+      dibujarMarcas();
+      if (r.estado === "finalizado") {
+        detenerVivo();
+        document.body.classList.remove("puede-vivo");
+        aviso("El ejercicio terminó. Ya se puede repetir completo.");
+        setTimeout(() => aviso(""), 4000);
+      }
+    } catch (_) {
+      /* sin conexion un momento: se reintenta en el proximo sondeo */
+    }
+  }
+  function iniciarVivo() {
+    if (enVivo) return;
+    enVivo = true;
+    jugando = false;
+    $("btn-play").textContent = "▶ Reproducir";
+    $("btn-vivo").classList.add("activo");
+    $("btn-vivo").textContent = "● En vivo (activo)";
+    $("insignia-vivo").hidden = false;
+    t = cuadros.length - 1;
+    cuadroPrevio = Math.floor(t);
+    actualizar();
+    refrescarVivo();
+    sondeo = setInterval(refrescarVivo, SONDEO_MS);
+  }
+  function detenerVivo() {
+    if (!enVivo) return;
+    enVivo = false;
+    clearInterval(sondeo);
+    $("btn-vivo").classList.remove("activo");
+    $("btn-vivo").textContent = "● En vivo";
+    $("insignia-vivo").hidden = true;
+  }
+
+  // ---------------------------------------------------------------- calidad de la imagen
+  let modoCalidad = "auto";
+  try { modoCalidad = localStorage.getItem("replay3d.calidad") || "auto"; } catch (_) { /* sin almacenamiento */ }
+  let nivelCalidad = modoCalidad === "auto" ? L.calidadInicial(navigator.userAgent, navigator.hardwareConcurrency) : modoCalidad;
+  function aplicarCalidad() {
+    render.setPixelRatio(L.resolucionPara(nivelCalidad, window.devicePixelRatio));
+    render.setSize(cont.clientWidth, cont.clientHeight);
+    $("calidad").value = modoCalidad;
+    $("calidad").options[0].textContent = `Calidad automática (${nivelCalidad})`;
+  }
+  aplicarCalidad();
+  const medida = { n: 0, desde: performance.now(), fps: null };
+  /** Cuenta los cuadros por segundo y, en automatico, baja la calidad si se ve entrecortado. */
+  function medirFluidez(ahora) {
+    if (!document.hasFocus()) {  // ventana en segundo plano: el navegador la frena y la medida no sirve
+      medida.n = 0;
+      medida.desde = ahora;
+      return;
+    }
+    medida.n++;
+    if (ahora - medida.desde < 3000) return;
+    medida.fps = (medida.n * 1000) / (ahora - medida.desde);
+    medida.n = 0;
+    medida.desde = ahora;
+    if (modoCalidad !== "auto" || grabador) return;
+    const nuevo = L.calidadSegun(medida.fps, nivelCalidad);
+    if (nuevo === nivelCalidad) return;
+    nivelCalidad = nuevo;
+    aplicarCalidad();
+    aviso(`Se bajó la calidad de la imagen a «${nivelCalidad}» para que se vea fluido.`);
+    setTimeout(() => aviso(""), 3000);
+  }
+
   /** Las unidades y sus nombres se achican al acercar la camara (como los iconos de un mapa): de lejos se ven, de
    * cerca no tapan todo. 1 = tamaño en la vista general. */
   function ajustarTamanos() {
@@ -734,9 +1084,16 @@ async function iniciar() {
   }
 
   function cuadroAnimado(ahora) {
-    const dt = (ahora - ultimo) / 1000;
+    const dt = Math.min(0.5, (ahora - ultimo) / 1000);
     ultimo = ahora;
-    if (jugando) {
+    medirFluidez(ahora);
+    if (enVivo) {  // en vivo: avanza hasta el ultimo cuadro (un sondeo por cuadro; mas rapido si quedo atras)
+      const fin = cuadros.length - 1;
+      if (t < fin) {
+        t = Math.min(fin, t + (dt / (SONDEO_MS / 1000)) * Math.max(1, fin - t));
+        actualizar();
+      }
+    } else if (jugando) {
       t = Math.min(cuadros.length - 1, t + dt * Number($("velocidad").value) / duracion);
       if (t >= cuadros.length - 1) { jugando = false; $("btn-play").textContent = "▶ Reproducir"; }
       actualizar();
@@ -744,9 +1101,11 @@ async function iniciar() {
     disparos.actualizar(ahora);
     const cerca = Math.min(1, Math.max(0, (camara.position.distanceTo(controles.target) - lado * 0.12) / (lado * 0.6)));
     for (const cu of cupulas.values()) if (cu && cu.g.visible) cu.actualizar(ahora, cerca);
-    moverCamaraSeguido(ahora);
-    controles.update();
+    moverCamaraSeguido(ahora, dt);
+    moverCamaraPresentacion(dt, ahora);
+    if (controles.enabled) controles.update();
     ajustarTamanos();
+    ajustarObjetivos(ahora);
     const rayo = clima.actualizar(ahora, controles.target, Math.min(220, Math.max(6, camara.position.distanceTo(controles.target) * 0.9)));
     if (luzActual) hemi.intensity = luzActual.ambiente + rayo;
     render.render(escena, camara);
@@ -760,16 +1119,33 @@ async function iniciar() {
     cuadroPrevio = Math.floor(t) - 1;
     for (const o of objetos.values()) o.puntos = [];
     disparos.limpiar();
+    mostrados.clear();
     $("lista-novedades").textContent = "";
     ultimasNovedades.length = 0;
     actualizar();
   }
-  $("btn-play").addEventListener("click", () => {
+  function alternarJuego() {
+    detenerVivo();
     if (t >= cuadros.length - 1) irA(0);
     jugando = !jugando;
     $("btn-play").textContent = jugando ? "⏸ Pausa" : "▶ Reproducir";
+  }
+  $("btn-play").addEventListener("click", alternarJuego);
+  barra.addEventListener("input", () => {
+    detenerVivo();
+    irA(Number(barra.value));
   });
-  barra.addEventListener("input", () => irA(Number(barra.value)));
+  $("objetivos").addEventListener("change", actualizar);
+  $("detecciones").addEventListener("change", actualizar);
+  $("btn-presentacion").addEventListener("click", () => (presentacion ? terminarPresentacion() : iniciarPresentacion()));
+  $("btn-detras").addEventListener("click", () => alternarDetras());
+  $("btn-vivo").addEventListener("click", () => (enVivo ? detenerVivo() : iniciarVivo()));
+  $("calidad").addEventListener("change", () => {
+    modoCalidad = $("calidad").value;
+    try { localStorage.setItem("replay3d.calidad", modoCalidad); } catch (_) { /* sin almacenamiento */ }
+    nivelCalidad = modoCalidad === "auto" ? L.calidadInicial(navigator.userAgent, navigator.hardwareConcurrency) : modoCalidad;
+    aplicarCalidad();
+  });
   $("nombres").addEventListener("change", actualizar);
   $("alcances").addEventListener("change", actualizar);
   $("rutas").addEventListener("change", mostrarRutas);
@@ -798,10 +1174,16 @@ async function iniciar() {
     camara.aspect = cont.clientWidth / cont.clientHeight;
     camara.updateProjectionMatrix();
     render.setSize(cont.clientWidth, cont.clientHeight);
+    dibujarMarcas();
   });
+  dibujarMarcas();
   actualizar();
   aviso("");
+  if (pideVivo && rep.escenario.estado !== "finalizado") iniciarVivo();
   window.__replay3d = { cuadros: cuadros.length, unidades: objetos.size, foto: !!foto, celdas, seguir, soltar, irA,
+    iniciarPresentacion, terminarPresentacion, alternarDetras, iniciarVivo, detenerVivo,
+    extra: () => ({ marcas: marcas.length, objetivos: objetivos3d.filter((x) => x.g.visible).length, detecciones: nDetecciones,
+      presentacion: !!presentacion, detras, enVivo, cuadros: cuadros.length, calidad: nivelCalidad, fps: medida.fps }),
     forzarClima(c) { climaForzado = c; claveLuz = ""; aplicarLuz(); },
     estado: () => ({ seguido, disparos: disparos.vivos.length, cupulas: [...cupulas.values()].filter((c) => c && c.g.visible).length,
       rutas: rutasTodas.children.length, luz: luzActual, clima: $("clima").textContent, grabando: !!grabador, tipoVideo: tipoVideo() }),

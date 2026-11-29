@@ -138,8 +138,8 @@
     const ocaso = Math.max(0, 1 - Math.abs(elevacion - 4) / 14) * (elevacion > -6 ? 1 : 0);  // luz dorada al salir y ponerse
     const nubes = { despejado: 0, nublado: 0.6, lluvia: 0.85, tormenta: 1 }[clima] ?? 0;
     const tapa = 1 - 0.45 * nubes;
-    let cielo = mezclar([16, 24, 44], [156, 195, 230], dia);
-    cielo = mezclar(cielo, [236, 150, 92], ocaso * 0.55);
+    let cielo = mezclar([22, 32, 58], [156, 195, 230], dia);
+    cielo = mezclar(cielo, [232, 160, 130], ocaso * 0.35);  // rosado al salir y ponerse el sol
     cielo = mezclar(cielo, [120, 128, 138], nubes * 0.6 * Math.max(0.3, dia));
     return {
       elevacion, azimut,
@@ -168,9 +168,112 @@
   /** Misiones que corresponden a una unidad (la que la vuela). */
   const misionesDe = (misiones, id) => (misiones || []).filter((m) => m.unidad_id === id);
 
+
+  // ---------------------------------------------------------------- marcas en la barra de tiempo
+  /** Momentos clave para marcar en la barra: los cuadros con mas combate (por daño causado), las unidades destruidas
+   * y los objetivos cumplidos. Devuelve [{t, tipo: "combate"|"baja"|"objetivo", bando, texto}] (una marca por tipo
+   * y cuadro). */
+  function marcasDeTiempo(cuadros) {
+    const marcas = [];
+    if (!cuadros || cuadros.length < 2) return marcas;
+    const dano = cuadros.map((c) => (c.combates || []).reduce((s, x) => s + (x.perdida_defensor || 0), 0));
+    const ordenado = dano.filter((d) => d > 0).sort((a, b) => a - b);
+    const umbral = Math.max(40, ordenado.length ? ordenado[Math.floor(ordenado.length * 0.75)] : Infinity);
+    for (let i = 1; i < cuadros.length; i++) {
+      const c = cuadros[i], antes = cuadros[i - 1], cuando = c.hora || `turno ${c.turno}`;
+      if (dano[i] >= umbral) {
+        marcas.push({ t: i, tipo: "combate", bando: null, texto: `${cuando}: combate intenso (${(c.combates || []).length} enfrentamientos)` });
+      }
+      const estabaViva = new Set((antes.unidades || []).filter((u) => u.estado !== "destruida").map((u) => u.id));
+      const caidas = (c.unidades || []).filter((u) => u.estado === "destruida" && estabaViva.has(u.id) && !NO_UNIDAD.includes(u.clase));
+      if (caidas.length) {
+        const nombres = caidas.slice(0, 3).map((u) => u.nombre).join(", ") + (caidas.length > 3 ? ` y ${caidas.length - 3} más` : "");
+        const bandos = [...new Set(caidas.map((u) => u.bando))];
+        marcas.push({ t: i, tipo: "baja", bando: bandos.length === 1 ? bandos[0] : null, texto: `${cuando}: destruida(s) ${nombres}` });
+      }
+      for (const b of ["azul", "rojo"]) {
+        const ahora = ((c.marcador || {})[b] || {}).cumplidos || 0, previo = ((antes.marcador || {})[b] || {}).cumplidos || 0;
+        if (ahora > previo) marcas.push({ t: i, tipo: "objetivo", bando: b, texto: `${cuando}: el bando ${b} cumple ${ahora - previo} objetivo(s)` });
+      }
+    }
+    return marcas;
+  }
+
+  // ---------------------------------------------------------------- modo presentacion
+  const distanciaKm = (a, b) => {
+    const x = (b.lon - a.lon) * KM_GRADO * Math.cos(((a.lat + b.lat) / 2) * Math.PI / 180), y = (b.lat - a.lat) * KM_GRADO;
+    return Math.hypot(x, y);
+  };
+
+  /** Grupos de combates cercanos (a menos de `radioKm` del primero del grupo), del mas al menos importante (por el
+   * daño causado). Devuelve [{lat, lon, n, peso, extensionKm, ids: [unidades]}]. */
+  function agruparCombates(combates, radioKm = 40) {
+    const grupos = [];
+    for (const c of combates || []) {
+      if (c.lat == null || c.lon == null) continue;
+      let g = grupos.find((x) => distanciaKm(x.semilla, c) <= radioKm);
+      if (!g) grupos.push((g = { semilla: { lat: c.lat, lon: c.lon }, lista: [] }));
+      g.lista.push(c);
+    }
+    return grupos.map((g) => {
+      const n = g.lista.length;
+      const lat = g.lista.reduce((s, c) => s + c.lat, 0) / n, lon = g.lista.reduce((s, c) => s + c.lon, 0) / n;
+      const extensionKm = Math.max(0, ...g.lista.map((c) => distanciaKm({ lat, lon }, c)));
+      const ids = [...new Set(g.lista.flatMap((c) => [c.atacante_id, c.defensor_id]))];
+      return { lat, lon, n, peso: g.lista.reduce((s, c) => s + (c.perdida_defensor || 0) + 1, 0), extensionKm, ids };
+    }).sort((a, b) => b.peso - a.peso);
+  }
+
+  // ---------------------------------------------------------------- detecciones
+  /** Quien tiene en su alcance de deteccion a quien: radares y aviones de alerta temprana contra aeronaves enemigas.
+   * Es lo que el sensor podria ver por distancia (sin contar relieve ni interferencias). Hasta `maxPorBlanco`
+   * sensores por blanco, los mas cercanos. Devuelve [{sensor, blanco, km}]. */
+  function detecciones(unidades, fichas, maxPorBlanco = 2) {
+    const vivas = (unidades || []).filter((u) => u.estado !== "destruida" && !NO_UNIDAD.includes(u.clase));
+    const sensores = vivas.filter((u) => CLASES_RADAR.includes(u.clase) && fichas && fichas[u.id] && fichas[u.id].deteccion_km > 0);
+    const pares = [];
+    for (const b of vivas) {
+      if (b.tipo !== "aerea" || (b.bando !== "azul" && b.bando !== "rojo")) continue;
+      const cerca = sensores
+        .filter((s) => s.bando !== b.bando && (s.bando === "azul" || s.bando === "rojo"))
+        .map((s) => ({ sensor: s, blanco: b, km: distanciaKm(s, b) }))
+        .filter((p) => p.km <= fichas[p.sensor.id].deteccion_km)
+        .sort((x, y) => x.km - y.km)
+        .slice(0, maxPorBlanco);
+      pares.push(...cerca);
+    }
+    return pares;
+  }
+
+  // ---------------------------------------------------------------- objetivos
+  /** Estado de un objetivo en un cuadro: "cumplido" o "fallido" desde el turno en que se resolvio (como el
+   * marcador), "pendiente" antes. */
+  function estadoObjetivo(o, cuadro) {
+    if (!o || (o.estado !== "cumplido" && o.estado !== "fallido")) return "pendiente";
+    if (o.turno_resuelto == null || !cuadro || cuadro.turno == null) return o.estado;
+    return cuadro.turno >= o.turno_resuelto ? o.estado : "pendiente";
+  }
+
+  // ---------------------------------------------------------------- calidad
+  const CALIDADES = ["alta", "media", "baja"];
+  /** Calidad con la que arrancar: media en tabletas, telefonos y equipos de pocos nucleos; alta en el resto. */
+  function calidadInicial(agente, nucleos) {
+    if (/Android|iPhone|iPad|Mobile|Tablet/i.test(agente || "") || (nucleos && nucleos <= 4)) return "media";
+    return "alta";
+  }
+  /** Calidad siguiente segun los cuadros por segundo medidos: baja un escalon si se ve entrecortado (menos de 24),
+   * salvo que sean muy pocos (menos de 6: la pagina esta oculta o en segundo plano y no cuenta). Nunca sube sola. */
+  function calidadSegun(fps, actual) {
+    if (!(fps >= 6) || fps >= 24) return actual;
+    return CALIDADES[Math.min(CALIDADES.length - 1, CALIDADES.indexOf(actual) + 1)] || actual;
+  }
+  /** Pixeles por pixel de pantalla para cada calidad. */
+  const resolucionPara = (calidad, dpr) => (calidad === "alta" ? Math.min(2, dpr || 1) : calidad === "media" ? 1 : 0.7);
+
   const api = {
     limites, proyectar, tamanoKm, unidadesEn, regionDeFoto, zoomPara, teselas, lon2x, lat2y, colorBando, KM_GRADO, NO_UNIDAD,
     tipoDisparo, vueloDisparo, puntoDisparo, cupulaDe, luzPara, minutosDe, trayectoria, misionesDe, CLASES_AA, CLASES_RADAR,
+    marcasDeTiempo, agruparCombates, distanciaKm, detecciones, estadoObjetivo, calidadInicial, calidadSegun, resolucionPara, CALIDADES,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.Replay3DLogica = api;

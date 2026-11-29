@@ -91,3 +91,64 @@ test("recorrido real de una unidad y sus misiones", () => {
   assert.deepEqual(R.trayectoria(c, 9), []);
   assert.deepEqual(R.misionesDe([{ unidad_id: 1, id: 5 }, { unidad_id: 2, id: 6 }], 1).map((m) => m.id), [5]);
 });
+
+test("marcas de la barra: combate intenso, unidades destruidas y objetivos cumplidos", () => {
+  const u = (id, estado, bando = "rojo") => ({ id, nombre: `U${id}`, bando, clase: "caza", estado });
+  const m = (c) => ({ azul: { cumplidos: c }, rojo: { cumplidos: 0 } });
+  const cuadros = [
+    { hora: "06:00", unidades: [u(1, "activa"), u(2, "activa")], combates: [], marcador: m(0) },
+    { hora: "06:05", unidades: [u(1, "activa"), u(2, "activa")], combates: [{ perdida_defensor: 5 }], marcador: m(0) },
+    { hora: "06:10", unidades: [u(1, "destruida"), u(2, "activa")], combates: [{ perdida_defensor: 60 }, { perdida_defensor: 30 }], marcador: m(1) },
+    { hora: "06:15", unidades: [u(1, "destruida"), u(2, "activa")], combates: [], marcador: m(1) },
+  ];
+  const marcas = R.marcasDeTiempo(cuadros);
+  assert.deepEqual(marcas.map((x) => [x.t, x.tipo]), [[2, "combate"], [2, "baja"], [2, "objetivo"]]);
+  assert.equal(marcas[1].bando, "rojo");
+  assert.match(marcas[1].texto, /U1/);
+  assert.equal(marcas[2].bando, "azul");
+  assert.deepEqual(R.marcasDeTiempo([cuadros[0]]), []);
+});
+
+test("los combates cercanos se agrupan y el más dañino va primero (para el modo presentación)", () => {
+  const g = R.agruparCombates([
+    { lat: 7, lon: -63, perdida_defensor: 5, atacante_id: 1, defensor_id: 2 },
+    { lat: 7.1, lon: -63.1, perdida_defensor: 5, atacante_id: 3, defensor_id: 2 },
+    { lat: 9, lon: -66, perdida_defensor: 50, atacante_id: 4, defensor_id: 5 },
+  ]);
+  assert.equal(g.length, 2);
+  assert.equal(g[0].n, 1);  // el lejano, con mas daño
+  assert.equal(g[1].n, 2);
+  assert.deepEqual(g[1].ids.sort(), [1, 2, 3]);
+  assert.ok(g[1].extensionKm > 0 && g[1].extensionKm < 15);
+  assert.deepEqual(R.agruparCombates([]), []);
+});
+
+test("detecciones: radares enemigos con la aeronave dentro de su alcance, los más cercanos", () => {
+  const unidades = [
+    { id: 1, bando: "rojo", tipo: "terrestre", clase: "radar", lat: 7, lon: -63, estado: "activa" },
+    { id: 2, bando: "rojo", tipo: "terrestre", clase: "radar", lat: 9, lon: -63, estado: "activa" },
+    { id: 3, bando: "azul", tipo: "aerea", clase: "caza", lat: 7.5, lon: -63, estado: "activa" },
+    { id: 4, bando: "rojo", tipo: "aerea", clase: "caza", lat: 7.2, lon: -63, estado: "activa" },  // propio: no
+    { id: 5, bando: "azul", tipo: "aerea", clase: "caza", lat: 7.1, lon: -63, estado: "destruida" },
+  ];
+  const fichas = { 1: { deteccion_km: 100 }, 2: { deteccion_km: 100 } };
+  const d = R.detecciones(unidades, fichas);
+  assert.deepEqual(d.map((p) => [p.sensor.id, p.blanco.id]), [[1, 3]]);  // el radar 2 esta a ~167 km
+  assert.ok(Math.abs(d[0].km - 55.7) < 1);
+});
+
+test("estado de un objetivo en cada cuadro, calidad inicial y bajada automática de calidad", () => {
+  const o = { estado: "cumplido", turno_resuelto: 2 };
+  assert.equal(R.estadoObjetivo(o, { turno: 1 }), "pendiente");
+  assert.equal(R.estadoObjetivo(o, { turno: 2 }), "cumplido");
+  assert.equal(R.estadoObjetivo({ estado: "pendiente" }, { turno: 9 }), "pendiente");
+  assert.equal(R.estadoObjetivo({ estado: "fallido", turno_resuelto: null }, { turno: 1 }), "fallido");
+  assert.equal(R.calidadInicial("Mozilla/5.0 (Linux; Android 14; Redmi Pad 2)", 8), "media");
+  assert.equal(R.calidadInicial("Mozilla/5.0 (Windows NT 10.0; Win64; x64)", 12), "alta");
+  assert.equal(R.calidadSegun(15, "alta"), "media");
+  assert.equal(R.calidadSegun(15, "baja"), "baja");
+  assert.equal(R.calidadSegun(3, "alta"), "alta");  // pagina oculta: no cuenta
+  assert.equal(R.calidadSegun(60, "media"), "media");  // nunca sube sola
+  assert.equal(R.resolucionPara("alta", 3), 2);
+  assert.equal(R.resolucionPara("baja", 2), 0.7);
+});

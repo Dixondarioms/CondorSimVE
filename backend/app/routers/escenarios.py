@@ -675,6 +675,15 @@ def informe_replay(esc: Escenario = Depends(auth.escenario_dep), db: Session = D
     return aar.construir_replay(db, esc)
 
 
+@router.get("/{escenario_id}/aar/replay/ahora")
+def informe_replay_ahora(desde: float | None = None, esc: Escenario = Depends(auth.escenario_dep),
+                         db: Session = Depends(get_db), usuario: Usuario = Depends(auth.usuario_actual)):
+    """Repeticion 3D en vivo: posiciones de este momento y combates desde `desde` (mismos permisos que el informe:
+    el director y los observadores durante el ejercicio, los alumnos al finalizar)."""
+    _informe_permitido(esc, usuario)
+    return aar.replay_ahora(db, esc, desde)
+
+
 @router.get("/{escenario_id}/aar/comparar/{otro_id}")
 def informe_comparar(otro_id: int, esc: Escenario = Depends(auth.escenario_dep), db: Session = Depends(get_db),
                      usuario: Usuario = Depends(auth.usuario_actual)):
