@@ -22,6 +22,10 @@ Conducta (didactica y legible, no optima):
   - Lanzadores balisticos: tiran contra lo que su bando ve a su alcance, primero las instalaciones fijas (el misil cae
     donde estaba el blanco al lanzar: contra algo que se mueve suele errar); la recarga los limita.
   - Bases y portaaviones: lanzan un grupo de caza si el enemigo tiene aviacion a la vista y la propia no alcanza.
+  - Supresion de la defensa aerea enemiga (SEAD): la antiaerea enemiga a la vista que cubre sus objetivos o las bases
+    enemigas se ataca primero con las aeronaves que pueden llevar misiles antirradiacion (si estan en tierra salen con
+    esa carga; si la bateria alcanza mas lejos que esos misiles, entran rasantes, escondidas por el relieve) y con su
+    guerra electronica interfiriendola. Suprimida esa defensa, sus objetivos quedan libres para el resto.
 """
 
 import logging
@@ -34,8 +38,9 @@ from sqlalchemy.orm import Session
 from app import schemas, state
 from app.engine import aeronaves as aeronaves_mod
 from app.engine import armas as armas_mod
+from app.engine import sistemas as sistemas_mod
 from app.engine import balisticos as balisticos_mod
-from app.engine import catalogo, defensa_aerea, geo
+from app.engine import catalogo, defensa_aerea, geo, relieve
 from app.engine import guerra_electronica as ge_mod
 from app.engine import misiles as misiles_mod
 from app.engine import rutas as rutas_mod
@@ -57,6 +62,8 @@ REABASTECER = 20  # % de combustible o municion por debajo del cual una unidad d
 RELACION_MINIMA = 0.6  # ataque propio / defensa del blanco (de su clase) para atacar en tierra
 APROXIMACION = 0.8  # se acerca hasta este factor de su alcance
 GRUPO_CAZA = 2  # aeronaves por grupo que lanza una base
+SEAD_POR_BATERIA = 2  # grupos con antirradiacion por bateria enemiga a suprimir
+SEAD_BATERIAS = 2  # baterias que se atacan a la vez (las que mas bloquean)
 # ultimo despegue ordenado por la IA desde cada base: (escenario, base) -> segundos simulados (si el servidor se
 # reinicia, se vuelve a esperar desde cero: no hace falta guardarlo)
 _ULTIMO_DESPEGUE: dict[tuple[int, int], float] = {}
@@ -133,6 +140,7 @@ class _Turno:
         # defensa aerea enemiga que se dejo de ver: se recuerda donde estaba (contacto clasificado), con su alcance
         por_id = {u.id: u for u in todas}
         self.antiaerea_recordada = []
+        self.antiaerea_recordada_ids = []  # (unidad_id, lat, lon, alcance): para ir a buscarlas (SEAD)
         for c in self.contactos:
             x = por_id.get(c.unidad_id)
             if x is None or x.estado != "activa" or x.tipo == "aerea" or c.etapa == "desconocido":
@@ -140,7 +148,10 @@ class _Turno:
             cx = catalogo.obtener(x.clase, x.tipo)
             if cx.defensa_aerea:
                 s = defensa_aerea.sistema(x)
-                self.antiaerea_recordada.append((c.lat, c.lon, max(a.alcance_max_km for a in s.armas) if s else cx.alcance_km))
+                radio = max(a.alcance_max_km for a in s.armas) if s else cx.alcance_km
+                self.antiaerea_recordada.append((c.lat, c.lon, radio))
+                if s is not None:
+                    self.antiaerea_recordada_ids.append((x.id, c.lat, c.lon, radio))
         self.objetivos = db.query(Objetivo).filter(Objetivo.escenario_id == esc.id, Objetivo.bando == bando,
                                                    Objetivo.estado == "pendiente").all()
         self.decisiones: list[str] = []
@@ -208,11 +219,11 @@ class _Turno:
 
     def cobertura_antiaerea(self):
         """[(lat, lon, alcance_km)] de la defensa aerea enemiga de superficie conocida (sin los cazas): la que se ve y la
-        que se vio (ultimo contacto clasificado)."""
+        que se vio (ultimo contacto clasificado), sin las baterias con el radar fuera de servicio."""
         lista = list(self.antiaerea_recordada)
         for e in self.enemigos:
             c = catalogo.obtener(e.clase, e.tipo)
-            if c.defensa_aerea and e.tipo != "aerea":
+            if c.defensa_aerea and e.tipo != "aerea" and not self.radar_suprimido(e):
                 s = defensa_aerea.sistema(e)
                 lista.append((e.lat, e.lon, max(a.alcance_max_km for a in s.armas) if s else c.alcance_km))
         return lista
@@ -314,6 +325,8 @@ class _Turno:
         sin_armas = not any(catalogo.perfil(u).ataque_vs.values())
         if sin_armas and not u.en_tierra and self.en_peligro(u.lat, u.lon):
             return self.replegar(u)  # aviones sin armas: fuera del alcance de la defensa enemiga
+        if u.id in getattr(self, "sead", {}) and self.suprimir(u):
+            return
         if clase.id == "cisterna":
             return self.cisterna(u)
         if clase.id in ("alerta_temprana", "dron_reconocimiento"):
@@ -433,7 +446,12 @@ class _Turno:
         self.ordenar(u, tipo="patrullar", waypoints=[punto])
 
     def interferir(self, u) -> bool:
-        """Interfiere donde se concentra el enemigo visible (sus radares y antiaerea primero)."""
+        """Interfiere la bateria que se esta suprimiendo (apoyo a la SEAD) o, si no, donde se concentra el enemigo
+        visible (sus radares y antiaerea primero)."""
+        for bat in {b.id: b for b in getattr(self, "sead", {}).values() if b.id is not None}.values():
+            if ge_mod.error_de_interferencia(u, (bat.lat, bat.lon)) is None \
+                    and self.ordenar(u, tipo="interferir", waypoints=[(bat.lat, bat.lon)]):
+                return True
         clave = [e for e in self.enemigos if (e.clase or "") in ("radar", "antiaerea", "guerra_electronica", "destructor")]
         for grupo in (clave, self.enemigos):
             centro = _centro([(e.lat, e.lon) for e in grupo])
@@ -592,7 +610,109 @@ class _Turno:
                 self.mover(u, lat, lon)
 
     # ---------------------------------------------------------------- turno
+    # ---------------------------------------------------------------- supresion de defensas (SEAD)
+    def baterias_que_bloquean(self) -> list:
+        """La antiaerea enemiga (a la vista o recordada por su ultimo contacto) cuya cobertura protege objetivos propios
+        o bases enemigas, de la que mas protege a la que menos (a igualdad, la mas cercana a lo propio). Cada una es
+        SimpleNamespace(id, lat, lon, radio, visible)."""
+        puntos = [self.posicion_conocida(o.unidad_id) for o in self.objetivos
+                  if o.tipo in ("destruir", "neutralizar") and o.unidad_id]
+        puntos = [p for p in puntos if p] + [(b.lat, b.lon) for b in self.bases_enemigas]
+        propio = _centro([(u.lat, u.lon) for u in self.propias if u.tipo == "base"]) or self.frente()
+        baterias = []
+        for e in self.enemigos:
+            sis = defensa_aerea.sistema(e)
+            if e.tipo != "aerea" and sis is not None and not self.radar_suprimido(e):
+                baterias.append(SimpleNamespace(id=e.id, lat=e.lat, lon=e.lon, radio=max(a.alcance_max_km for a in sis.armas),
+                                                visible=True))
+        baterias += [SimpleNamespace(id=i, lat=la, lon=lo, radio=r, visible=False) for i, la, lo, r in self.antiaerea_recordada_ids]
+        lista = []
+        for b in baterias:
+            cubre = sum(1 for p in puntos if geo.distancia_km(b.lat, b.lon, p[0], p[1]) <= b.radio)
+            if cubre:
+                cerca = geo.distancia_km(b.lat, b.lon, *propio) if propio else 0.0
+                lista.append((cubre, -cerca, b))
+        lista.sort(key=lambda x: (x[0], x[1]), reverse=True)
+        return [b for _, _, b in lista]
+
+    @staticmethod
+    def radar_suprimido(e) -> bool:
+        """Bateria enemiga a la vista con el radar fuera de servicio (evaluacion de daños de la SEAD): ya no guia
+        misiles por radar, no hace falta volver a atacarla."""
+        return sistemas_mod.dano(e, "sensores") >= sistemas_mod.FUERA_DE_SERVICIO
+
+    def puede_sead(self, u) -> bool:
+        """Aeronave propia que puede salir (o seguir) a suprimir defensas: su modelo lleva carga antirradiacion,
+        conserva mas de la mitad del grupo y esta lista (en tierra: sin espera, mantenimiento ni falta de combustible;
+        en vuelo: con misiles antirradiacion y sin volver a la base)."""
+        if u.tipo != "aerea" or u.fuerza <= 50 or "sead" not in armas_mod.cargas_de(u.modelo):
+            return False
+        actual = self.activas.get(u.id)
+        if actual is not None and actual.tipo == "aterrizar":
+            return False
+        if u.en_tierra:
+            ahora = self.esc.sim_segundos or 0.0
+            return (u.espera_restante or 0) <= 0 and u.combustible >= SALIDA_COMBUSTIBLE \
+                and not (u.mant_hasta and u.mant_hasta > ahora)
+        datos = armas_mod.datos(u) or {}
+        return any(n > 0 and armas_mod.tipo(a) == "ar" for a, n in (datos.get("quedan") or {}).items())
+
+    def zona_de_caza(self):
+        """Sin antiaerea conocida que bloquee: el objetivo propio (o la base enemiga) mas cercano a lo propio, donde
+        ir a buscar los radares enemigos (caza de radares, «Wild Weasel»). None si no hay a donde ir."""
+        puntos = [self.posicion_conocida(o.unidad_id) for o in self.objetivos
+                  if o.tipo in ("destruir", "neutralizar") and o.unidad_id]
+        puntos = [p for p in puntos if p] + [(b.lat, b.lon) for b in self.bases_enemigas]
+        propio = _centro([(u.lat, u.lon) for u in self.propias if u.tipo == "base"])
+        if not puntos or propio is None:
+            return None
+        lat, lon = min(puntos, key=lambda p: geo.distancia_km(p[0], p[1], *propio))
+        return SimpleNamespace(id=None, lat=lat, lon=lon, radio=0.0, visible=False, caza=True)
+
+    def planificar_sead(self) -> dict:
+        """{aeronave_id: bateria}: hasta SEAD_POR_BATERIA grupos para cada una de las SEAD_BATERIAS baterias
+        que mas bloquean, los mas cercanos a ella. Si no se conoce ninguna, SEAD_POR_BATERIA grupos salen a cazar
+        radares hacia la zona de los objetivos (los radares que emiten se delatan y se atacan con antirradiacion)."""
+        asignadas: dict = {}
+        libres = [u for u in self.propias if self.puede_sead(u)]
+        baterias = self.baterias_que_bloquean()[:SEAD_BATERIAS]
+        if not baterias:
+            zona = self.zona_de_caza()
+            baterias = [zona] if zona is not None else []
+        for bat in baterias:
+            libres.sort(key=lambda u: geo.distancia_km(u.lat, u.lon, bat.lat, bat.lon))
+            for u in libres[:SEAD_POR_BATERIA]:
+                asignadas[u.id] = bat
+            libres = libres[SEAD_POR_BATERIA:]
+        return asignadas
+
+    def suprimir(self, u) -> bool:
+        """La aeronave asignada sale (con la carga antirradiacion si esta en tierra) a atacar su bateria; si la bateria
+        no esta a la vista (se la recuerda por su ultimo contacto), va hasta la distancia de tiro de sus misiles y la
+        ataca cuando la detecta. Si la bateria alcanza mas lejos que sus misiles, vuela rasante para que el relieve la
+        esconda del radar."""
+        bat = self.sead[u.id]
+        alcance_ar = max((armas_mod.alcance_arma(a) for a in armas_mod.cargas_de(u.modelo).get("sead", {})
+                          if armas_mod.tipo(a) == "ar"), default=0.0)
+        if bat.radio > alcance_ar and "rasante" in relieve.perfiles_permitidos(u) and u.perfil_vuelo != "rasante":
+            u.perfil_vuelo = "rasante"
+        if getattr(bat, "caza", False):
+            # caza de radares: si ya hay una bateria a la vista a su alcance, la ataca; si no, va hacia la zona
+            blanco = self.mejor_blanco(u, alcance_ar) if not u.en_tierra else None
+            if blanco is not None and defensa_aerea.sistema(blanco) is not None:
+                return self.ordenar(u, tipo="atacar", objetivo_unidad_id=blanco.id)
+            campos = {"tipo": "mover", "waypoints": [_punto_a_distancia(u, bat.lat, bat.lon, alcance_ar * 0.85)]}
+        elif bat.visible:
+            campos = {"tipo": "atacar", "objetivo_unidad_id": bat.id}
+        else:
+            punto = _punto_a_distancia(u, bat.lat, bat.lon, alcance_ar * 0.85)
+            campos = {"tipo": "mover", "waypoints": [punto]}
+        if u.en_tierra:
+            campos["carga"] = "sead"
+        return self.ordenar(u, **campos)
+
     def jugar(self) -> list[str]:
+        self.sead = self.planificar_sead()
         # una aeronave que vuelve a aterrizar (combustible critico o decision previa) no se distrae
         con_orden = {uid for uid, o in self.activas.items() if o.tipo == "aterrizar"}
         # primero las bases (despegues), luego aeronaves, mar y tierra

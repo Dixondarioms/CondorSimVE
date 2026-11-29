@@ -1316,6 +1316,8 @@ def _pasada(ctx: _Ctx, a: Unidad, d: Unidad, orden: Orden | None, recarga_s: flo
         gastos_mod.arma_aerea(ctx.db, ctx.esc, a, arma, tiradas, ctx.t)
         _cambiar(ctx, a, "municion", armas_mod.municion_pct(a), "combate")
         con = f" con {tiradas} {ota_mod.ARMAMENTO[arma][0]}"
+        if armas_mod.tipo(arma) == "ar":
+            con += _golpe_al_radar(ctx, a, d, arma, tiradas)
     else:
         _cambiar(ctx, a, "municion", a.municion - gasto, "combate")
     a.recarga_hasta = ctx.t + recarga_s
@@ -1415,6 +1417,31 @@ def _pasada_aire_aire(ctx: _Ctx, a: Unidad, d: Unidad, orden: Orden | None, arma
         ctx.evento("combate", d.bando, recibido, d.lat, d.lon)
         ctx.alerta("ataque", d.bando, recibido, d.lat, d.lon, "critica")
     return texto
+
+
+DANO_RADAR_ANTIRRADIACION = 80.0  # % de daño al radar de cada misil antirradiacion que le pega
+
+
+def _golpe_al_radar(ctx: _Ctx, a: Unidad, d: Unidad, arma: str, tiradas: int) -> str:
+    """Los misiles antirradiacion van al radar que emite: cada uno que pega (probabilidad de combate del arma) le hace
+    DANO_RADAR_ANTIRRADIACION % a los sensores del blanco. Sin radar, una bateria no guia sus misiles por radar.
+    Devuelve el texto para el registro del combate."""
+    p = armas_mod.pk(arma) * da_mod.FACTOR_COMBATE
+    if ctx.esc.azar:
+        clave = f"{ctx.esc.semilla}:ar:{a.id}:{d.id}:{ctx.t:.0f}"
+        rng = random.Random(int.from_bytes(hashlib.sha256(clave.encode()).digest()[:8], "big"))
+        dano = DANO_RADAR_ANTIRRADIACION * sum(1 for _ in range(tiradas) if rng.random() < p)
+    else:
+        dano = DANO_RADAR_ANTIRRADIACION * (1.0 - (1.0 - p) ** tiradas)
+    if dano <= 0.5:
+        return "; los antirradiación no pegaron en el radar"
+    if sistemas_mod.golpear(d, "sensores", dano):
+        texto = f"{d.nombre}: radar fuera de servicio (misiles antirradiación de {a.nombre})."
+        ctx.evento("combate", d.bando, texto, d.lat, d.lon)
+        ctx.alerta("ataque", d.bando, texto, d.lat, d.lon, "critica")
+        ctx.evento("combate", a.bando, f"{d.nombre} enemigo: radar fuera de servicio.", d.lat, d.lon)
+        return "; radar fuera de servicio"
+    return f"; radar dañado (+{dano:.0f} %)"
 
 
 def _lanzar_antibuque(ctx: _Ctx, a: Unidad, d: Unidad, arma: str, recarga_s: float) -> str:
@@ -2388,9 +2415,10 @@ def _defensa_aerea(ctx: _Ctx) -> None:
         listos, reserva = da_mod.cargas(bat, s), da_mod.reservas(bat, s)
         cambio = False
         clase = catalogo.obtener(bat.clase, bat.tipo)
-        radar_ok = not clase.emisor or ge_mod.emite_radar(bat)
+        sensores = sistemas_mod.factor(bat, "sensores")  # radar dañado (antirradiacion, impactos): alcanza menos
+        radar_ok = (not clase.emisor or ge_mod.emite_radar(bat)) and sensores > 1.0 - sistemas_mod.FUERA_DE_SERVICIO / 100.0
         interferida = ctx.ge.interferido(bat)
-        radio_radar = s.radar_tiro_km * (da_mod.FACTOR_INTERFERENCIA_ALCANCE if interferida else 1.0)
+        radio_radar = s.radar_tiro_km * (da_mod.FACTOR_INTERFERENCIA_ALCANCE if interferida else 1.0) * sensores
         noche = getattr(ctx.clima, "periodo", "dia") == "noche"
         # 1) los enfrentamientos en curso avanzan
         for e in list(enf):

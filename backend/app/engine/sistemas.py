@@ -96,6 +96,17 @@ def recibir(u, perdida: float, semilla: int, t: float) -> list[str]:
     return caidos
 
 
+def golpear(u, sistema: str, dano: float) -> bool:
+    """Daño dirigido a un sistema (un misil antirradiacion contra el radar). True si con esto quedo fuera de servicio."""
+    if not aplica(u) or dano <= 0:
+        return False
+    d = datos(u)
+    antes = d[sistema]
+    d[sistema] = min(100.0, antes + dano)
+    _guardar(u, d)
+    return antes < FUERA_DE_SERVICIO <= d[sistema]
+
+
 def reparar(u, horas: float, unidades) -> list[str]:
     """Control de averias durante `horas`. Devuelve los sistemas que volvieron a servicio."""
     if not aplica(u):

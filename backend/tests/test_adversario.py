@@ -217,3 +217,63 @@ def test_una_base_no_lanza_un_grupo_de_caza_nuevo_en_cada_decision(db_session):
     esc.sim_segundos = 31 * 60.0
     _jugar(db_session, esc)
     assert despegues() == 2
+
+
+# ---------- supresion de la defensa aerea enemiga (SEAD) ----------
+def _escena_sead(db):
+    esc = _escenario(db)
+    esc.ia_azul = True
+    db.commit()
+    base = _unidad(db, esc, nombre="Base azul", bando="azul", tipo="base", clase="base_aerea", lat=0.0, lon=0.0,
+                   velocidad_kmh=0, alcance_km=25, deteccion_km=10)
+    f16 = _unidad(db, esc, nombre="F-16 SEAD", bando="azul", tipo="aerea", clase="caza", modelo="f16_b70", aeronaves=2,
+                  lat=0.0, lon=0.0, velocidad_kmh=900, alcance_km=100, deteccion_km=110, autonomia_km=3000,
+                  en_tierra=True, base_id=base.id)
+    roja = _unidad(db, esc, nombre="Base roja", bando="rojo", tipo="base", clase="base_aerea", lat=1.6, lon=0.0,
+                   velocidad_kmh=0, alcance_km=25)
+    buk = _unidad(db, esc, nombre="Buk rojo", bando="rojo", tipo="terrestre", clase="antiaerea", modelo="buk_m3",
+                  lat=1.3, lon=0.0, velocidad_kmh=0, alcance_km=70)
+    db.add(Objetivo(escenario_id=esc.id, bando="azul", tipo="neutralizar", nombre="Base roja", puntos=10, unidad_id=roja.id))
+    db.commit()
+    return esc, f16, buk
+
+
+def test_la_ia_suprime_la_antiaerea_que_cubre_su_objetivo_con_antirradiacion(db_session):
+    esc, f16, buk = _escena_sead(db_session)
+    esc.niebla = False  # la bateria esta a la vista
+    db_session.commit()
+    t = adversario._Turno(db_session, esc, "azul", TerrenoFalso())
+    assert buk.id in {e.id for e in t.enemigos}
+    bloquean = t.baterias_que_bloquean()
+    assert [b.id for b in bloquean] == [buk.id] and bloquean[0].visible and bloquean[0].radio == 70
+    plan = t.planificar_sead()
+    assert plan[f16.id].id == buk.id
+    t.sead = plan
+    assert t.suprimir(f16)
+    o = _ordenes(db_session, esc)[f16.id]
+    assert o.tipo == "atacar" and o.objetivo_unidad_id == buk.id
+    db_session.refresh(f16)
+    assert '"sead"' in (f16.armamento_json or "") or "HRM" in (f16.armamento_json or "")  # salio con antirradiacion
+
+
+def test_sin_antiaerea_conocida_sale_a_cazar_radares_hacia_sus_objetivos(db_session):
+    esc, f16, buk = _escena_sead(db_session)
+    t = adversario._Turno(db_session, esc, "azul", TerrenoFalso())
+    t.enemigos = []  # no se ve ninguna bateria
+    plan = t.planificar_sead()
+    assert getattr(plan[f16.id], "caza", False)  # caza de radares hacia la base roja
+    t.sead = plan
+    assert t.suprimir(f16)
+    o = _ordenes(db_session, esc)[f16.id]
+    assert o.tipo == "mover" and 0.3 < o.waypoints[-1][0] < 1.6  # a distancia de tiro de sus antirradiacion
+
+
+def test_el_antirradiacion_deja_ciega_a_la_bateria_y_ya_no_se_la_vuelve_a_atacar():
+    from app.engine import sistemas
+
+    buk = Unidad(nombre="Buk", bando="rojo", tipo="terrestre", clase="antiaerea", modelo="buk_m3", lat=0, lon=0)
+    assert not sistemas.golpear(buk, "sensores", 40.0)  # dañado, todavia funciona
+    assert not adversario._Turno.radar_suprimido(buk)
+    assert sistemas.golpear(buk, "sensores", 40.0)  # 80 %: fuera de servicio
+    assert adversario._Turno.radar_suprimido(buk)
+    assert abs(sistemas.factor(buk, "sensores") - 0.2) < 1e-9

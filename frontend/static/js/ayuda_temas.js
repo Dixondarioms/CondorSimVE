@@ -298,7 +298,10 @@
         bengalas y el chaff, la firma radar reducida y contra un blanco a muy baja altura. Cada aeronave derribada resta su
         parte de la fuerza del grupo; quien tira no pierde fuerza por tirar.</li>
         <li>Un grupo aéreo que en combate queda con la mitad de sus aeronaves o menos (una pareja que pierde una) se
-        <b>retira</b> a su base.</li></ul>
+        <b>retira</b> a su base.</li>
+        <li>Los <b>misiles antirradiación</b> van al radar que emite: cada uno que pega le hace 80 % de daño a los sensores.
+        Con el radar fuera de servicio (75 % o más) la batería ya no guía misiles por radar (le quedan los cañones y los
+        infrarrojos) hasta que lo reparen; dañado, alcanza menos.</li></ul>
         <p>En el panel de abajo se ven la carga (con alcance y probabilidad de impacto de cada arma) y, en las bases y los
         portaaviones, las <b>existencias de armas</b>: despegar y rearmar las toma de ahí. Son abundantes; el director las
         puede cambiar y guardar.</p>`,
@@ -765,7 +768,11 @@
         <li>CONSOLA → <b>Eventos e informes inyectados</b>: mensajes para un bando (con lugar en el mapa si quiere) y el ajuste
         manual de una unidad (queda en el informe).</li>
         <li>CONSOLA → <b>Dirección del ejercicio</b>: interruptores del motor (niebla de guerra, fuego automático, clima, azar…) y
-        el <b>adversario automático</b> para el bando que no tenga alumnos.</li>
+        el <b>adversario automático</b> para el bando que no tenga alumnos. En los niveles prudente y normal no manda sus
+        aviones bajo la antiaérea enemiga conocida: primero la <b>suprime</b>. Las aeronaves que pueden llevar misiles
+        antirradiación salen con esa carga contra las baterías que cubren sus objetivos (rasantes si la batería alcanza más
+        lejos que sus misiles), con su guerra electrónica interfiriéndolas; si no conoce ninguna, sale a <b>cazar radares</b>
+        hacia sus objetivos. Una batería con el radar fuera de servicio deja de cubrir y sus objetivos quedan libres.</li>
         <li><b>Conducir Azul / Rojo</b> (arriba) para dar órdenes como el comandante de un bando sin alumnos.</li>
         <li>CONSOLA → <b>Reloj y configuración</b>: qué causas detienen el reloj solas (pausa automática).</li></ul>`,
     },
