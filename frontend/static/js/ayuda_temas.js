@@ -217,6 +217,9 @@
       texto: `<p>Solo se puede atacar a un enemigo <b>detectado</b> por su bando. La unidad se acerca hasta tenerlo a su alcance y
         combate mientras dure la orden: el daño se reparte poco a poco y depende de las armas, la defensa, el terreno, el clima
         y el azar. Cada ataque gasta munición; una unidad con poca fuerza queda casi sin capacidad de combate.</p>
+        <p>Entre unidades de tierra el desgaste es el de la experiencia real: a fuerzas parejas, cada una pierde cerca de
+        4,5 % por hora de combate continuo (un día entero, cerca de un tercio). Con superioridad clara el defensor pierde
+        mucho más rápido. La aviación, los buques y los misiles contra la tierra pegan más fuerte.</p>
         <p>Además, según la <b>doctrina</b>, las unidades pueden tirar solas contra lo que tengan a su alcance (ver «Doctrina y
         reglas de enfrentamiento»).</p>`,
     },

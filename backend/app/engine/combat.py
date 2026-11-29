@@ -26,6 +26,12 @@ FACTOR_TIPO_ARMA = {
     ("naval", "aerea"): 0.4,
 }
 
+# Combate de tierra contra tierra: la tabla da las perdidas de una hora de combate de la escuela clasica de juegos de
+# guerra (15 % por hora a igualdad), muy por encima de la experiencia historica (un batallon en combate intenso pierde
+# del 10 al 30 % por DIA). Entre unidades de tierra se aplica este factor: a igualdad, 4,5 % por hora (un dia entero de
+# combate continuo, cerca de un tercio). El resto (aire, mar, contra instalaciones) sigue con la tabla.
+LETALIDAD_TERRESTRE = 0.3
+
 # Defensa terrestre atacada desde el aire sin cobertura aerea propia.
 PENALIZACION_SIN_COBERTURA_AEREA = 0.7
 # Atacante terrestre con cobertura aerea propia frente a un defensor sin ella.
@@ -134,6 +140,9 @@ def resolver_combate(
         ratio *= azar
         efectos.append(f"azar x{azar:.2f}")
     perdida_defensor_pct, perdida_atacante_pct = perdidas_por_ratio(ratio)
+    if tipo_atacante == "terrestre" and tipo_defensor == "terrestre":
+        perdida_defensor_pct *= LETALIDAD_TERRESTRE
+        perdida_atacante_pct *= LETALIDAD_TERRESTRE
 
     fuerza_defensor_resultante = max(0.0, min(100.0, fuerza_defensor - perdida_defensor_pct))
     fuerza_atacante_resultante = max(0.0, min(100.0, fuerza_atacante - perdida_atacante_pct))

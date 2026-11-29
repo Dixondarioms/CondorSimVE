@@ -69,7 +69,7 @@ def test_la_rubrica_cuenta_ordenes_rechazos_turnos_pasivos_y_perdidas(api):
 
     o = az["ordenes"]
     assert (o["emitidas"], o["canceladas"], o["rechazadas"]) == (3, 1, 0)
-    assert o["resueltas"] + o["pendientes"] == 2  # los dos ataques: cumplidos (R1 destruida) o todavia en curso
+    assert o["resueltas"] + o["pendientes"] == 2  # los dos ataques: cumplidos o todavia en curso
     assert o["motivos_rechazo"] == [] and o["tasa_rechazo"] == 0.0
     assert az["turnos_pasivos"] == {"cantidad": 0, "turnos": []}
     assert ro["ordenes"]["emitidas"] == 1 and ro["ordenes"]["resueltas"] + ro["ordenes"]["pendientes"] == 1
@@ -97,7 +97,9 @@ def test_la_rubrica_cuenta_ordenes_rechazos_turnos_pasivos_y_perdidas(api):
     assert "2 hora(s) del ejercicio sin emitir ninguna orden (hora(s) 1, 3)" in " ".join(bravo["observaciones"])
     assert rub["sin_autor"] == {"azul": {"ordenes": 0, "misiones": 0}, "rojo": {"ordenes": 0, "misiones": 0}}
 
-    assert "favorable" in " ".join(az["observaciones"])  # C y A le hicieron mas bajas a R1 que las que sufrieron
+    # la observacion de intercambio favorable sale si las bajas infligidas son al menos 1,5 veces las sufridas
+    pd = az["perdidas"]
+    assert ("favorable" in " ".join(az["observaciones"])) == (pd["infligidas"] >= 1.5 * pd["sufridas"] > 0)
     obs_rojo = " ".join(ro["observaciones"])
     assert "2 hora(s) del ejercicio sin emitir ninguna orden (hora(s) 1, 3)" in obs_rojo
 

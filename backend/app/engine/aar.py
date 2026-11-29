@@ -100,17 +100,20 @@ def _agrupar_fuego_continuo(combates: list) -> list[dict]:
         minutos = _minutos(c.efectos)
         if previo is None:
             d["_minutos"] = minutos
+            d["_pa"], d["_pd"] = c.perdida_atacante, c.perdida_defensor  # se suma sin redondear (tramos chicos)
             abiertos[clave] = d
             salida.append(d)
             continue
-        previo["perdida_atacante"] = round(previo["perdida_atacante"] + d["perdida_atacante"], 1)
-        previo["perdida_defensor"] = round(previo["perdida_defensor"] + d["perdida_defensor"], 1)
+        previo["_pa"] += c.perdida_atacante
+        previo["_pd"] += c.perdida_defensor
+        previo["perdida_atacante"], previo["perdida_defensor"] = round(previo["_pa"], 1), round(previo["_pd"], 1)
         previo["ratio"], previo["lat"], previo["lon"] = d["ratio"], d["lat"], d["lon"]
         previo["_minutos"] += minutos
         resto = d["efectos"].split(";", 1)[1].strip() if ";" in d["efectos"] else ""
         previo["efectos"] = f"fuego continuo durante {previo['_minutos']} min" + (f"; {resto}" if resto else "")
     for d in salida:
-        d.pop("_minutos", None)
+        for k in ("_minutos", "_pa", "_pd"):
+            d.pop(k, None)
     return salida
 
 
