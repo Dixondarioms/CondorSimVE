@@ -317,6 +317,7 @@ async function iniciar() {
   });
   $("nombres").addEventListener("change", actualizar);
   $("btn-vista").addEventListener("click", vistaGeneral);
+  $("btn-novedades").addEventListener("click", () => document.body.classList.toggle("con-novedades"));
   window.addEventListener("resize", () => {
     camara.aspect = cont.clientWidth / cont.clientHeight;
     camara.updateProjectionMatrix();

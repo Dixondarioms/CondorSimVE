@@ -24,6 +24,14 @@
   #atribucion { position: fixed; left: 14px; bottom: 58px; font-size: 10px; color: #c9d1d9; text-shadow: 0 1px 2px #000; }
   .ayuda { color: #8b949e; font-size: 12px; }
   label.chk { display: flex; gap: 4px; align-items: center; font-size: 12px; }
+  #btn-novedades { display: none; }
+  @media (max-width: 1100px) {
+    #controles { right: 12px; flex-wrap: wrap; }
+    #novedades { display: none; width: 240px; bottom: 120px; }
+    body.con-novedades #novedades { display: block; }
+    #btn-novedades { display: inline-block; }
+    #cabecera .ayuda { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -40,6 +48,7 @@
     <input id="barra" type="range" min="0" max="1" step="0.01" value="0" aria-label="Momento del ejercicio">
     <label class="chk"><input type="checkbox" id="nombres" checked>Nombres</label>
     <button id="btn-vista" type="button" title="Volver a la vista de todo el ejercicio">Vista general</button>
+    <button id="btn-novedades" type="button">Novedades</button>
   </div>
   <div id="novedades" class="panel"><h2>Novedades</h2><div id="lista-novedades"><p class="ayuda">Reproduzca para ver los combates y las novedades.</p></div></div>
   <div id="atribucion"></div>
