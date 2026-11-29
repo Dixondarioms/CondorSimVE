@@ -294,7 +294,11 @@
         se calcula con lo que queda.</li>
         <li>Se tira con el arma que sirve contra ese blanco y desde su alcance: los misiles aire-aire contra aviones, los
         antibuque contra buques, los antirradiación contra radares que emiten. Las bombas se sueltan casi encima del blanco.</li>
-        <li>Contra superficie, el daño de cada pasada sale de la tabla de combate de siempre; el arma guiada o antirradiación suma.</li>
+        <li>Contra una <b>unidad de tierra</b>, arma por arma: cada bomba, misil o cohete tiene su probabilidad de impacto
+        (en combate, la mitad de la de polígono), que baja con la cobertura del terreno (bosque, ciudad, montaña) y, para
+        las armas no guiadas, con el mal tiempo. Cada impacto destruye más o menos un elemento de la unidad (un batallón
+        tiene unos 40; una compañía, 12; una batería, sus vehículos). La aeronave no pierde fuerza por atacar: lo que la
+        amenaza es la antiaérea. Contra bases e instalaciones sigue la tabla de combate.</li>
         <li><b>Aire-aire</b>, misil por misil: tiran las aeronaves que le quedan al grupo, a lo sumo dos misiles por cada
         aeronave enemiga. Cada misil tiene su probabilidad de impacto, que baja en combate real (la mitad de la de polígono),
         lejos del tiro seguro (más allá de la mitad del alcance el blanco puede escapar), con la maniobra evasiva, las

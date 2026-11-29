@@ -145,3 +145,19 @@ def test_aeronaves_vivas_y_tope_de_misiles_por_pasada():
     assert armas.gastar(u, "M120", maximo=2) == 2  # dos misiles por blanco contra una sola aeronave
     assert json.loads(u.armamento_json)["quedan"]["M120"] == 6
     assert armas.gastar(u, "M120") == 4
+
+
+# ---------- ataque a unidades de tierra arma por arma ----------
+def test_elementos_de_una_unidad_de_tierra_por_escalon_clase_o_bateria():
+    def u(**kw):
+        return Unidad(nombre="X", bando="rojo", tipo="terrestre", lat=0, lon=0, **kw)
+
+    assert tiempo_real.elementos(u(clase="infanteria", echelon="batallon")) == 40
+    assert tiempo_real.elementos(u(clase="infanteria", echelon="compania")) == 12
+    assert tiempo_real.elementos(u(clase="radar")) == 3
+    bat = u(clase="antiaerea", modelo="buk_m3")
+    from app.engine import defensa_aerea
+
+    assert tiempo_real.elementos(bat) == defensa_aerea.sistema(bat).total_vehiculos > 0
+    assert tiempo_real.blanco_por_elementos(u(clase="infanteria"))
+    assert not tiempo_real.blanco_por_elementos(Unidad(nombre="B", bando="rojo", tipo="base", clase="base_aerea", lat=0, lon=0))

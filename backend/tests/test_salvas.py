@@ -25,8 +25,11 @@ def _misiles(db, blanco):
     return db.query(Unidad).filter(Unidad.blanco_id == blanco.id, Unidad.clase == "misil_crucero").all()
 
 
-def test_cada_misil_hace_su_parte_de_la_tabla(db_session):
-    """Sin defensa: 4 misiles hacen, en total, el daño de la salva completa por su probabilidad de impacto."""
+def test_cada_misil_destruye_su_parte_de_la_unidad_de_tierra(db_session):
+    """Sin defensa: contra una unidad de tierra, cada misil que pega destruye ELEMENTOS_POR_MISIL de sus elementos (4
+    misiles con probabilidad 0,85 contra una compañia de 12)."""
+    from app.engine import tiempo_real
+
     esc = _escenario(db_session)
     lanzador = _unidad(db_session, esc, nombre="Lanzador", **LANZADOR)
     r = _unidad(db_session, esc, nombre="Deposito", bando="rojo", lat=0.5, deteccion_km=5, velocidad_kmh=0)
@@ -36,17 +39,8 @@ def test_cada_misil_hace_su_parte_de_la_tabla(db_session):
     assert len(ms) == 4 and all(m.aeronaves == 1 and misiles.salva_de(m) == {"salva": 4, "pk": 0.85} for m in ms)
     _correr(db_session, esc, 600, TerrenoFalso())
     assert all(m.estado == "destruida" for m in ms)
-    perdida = 100 - r.fuerza
-    # la misma salva en un bloque (como antes) da el daño de la tabla completo
-    esc2 = _escenario(db_session)
-    lanzador2 = _unidad(db_session, esc2, nombre="Lanzador", **LANZADOR)
-    r2 = _unidad(db_session, esc2, nombre="Deposito", bando="rojo", lat=0.5, deteccion_km=5, velocidad_kmh=0)
-    _unidad(db_session, esc2, nombre="Reco", lat=0.45, deteccion_km=20)
-    bloque = misiles.crear_salva(lanzador2, r2, 4)
-    db_session.add(bloque)
-    db_session.commit()
-    _correr(db_session, esc2, 600, TerrenoFalso())
-    assert perdida == pytest.approx((100 - r2.fuerza) * 0.85, rel=0.05)
+    esperado = 4 * 0.85 * tiempo_real.ELEMENTOS_POR_MISIL * 100 / tiempo_real.elementos(r)
+    assert 100 - r.fuerza == pytest.approx(esperado, rel=0.02)
 
 
 def _salva_contra_fragata(db, n):

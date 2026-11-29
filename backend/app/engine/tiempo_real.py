@@ -77,7 +77,7 @@ from app.models.interferencia import Interferencia
 from app.models.obra import Obra
 from app.models.orden import Orden
 from app.models.unidad import Unidad
-from app.terreno import Terreno, get_terreno
+from app.terreno import FACTOR_DEFENSA, Terreno, get_terreno
 
 log = logging.getLogger("uvicorn.error")
 
@@ -1301,6 +1301,8 @@ def _pasada(ctx: _Ctx, a: Unidad, d: Unidad, orden: Orden | None, recarga_s: flo
             return _lanzar_antibuque(ctx, a, d, arma, recarga_s)
         if armas_mod.tipo(arma) == "aa" and aeronaves_mod.en_vuelo(d):
             return _pasada_aire_aire(ctx, a, d, orden, arma, recarga_s)
+        if armas_mod.tipo(arma) != "aa" and blanco_por_elementos(d):
+            return _pasada_superficie(ctx, a, d, orden, arma, recarga_s)
     clave = orden.id if orden is not None else int(ctx.t)
     parte = orden.detalle if orden is not None and orden.tipo == "atacar" else None
     perd_a, perd_d, gasto, res = _resolver(ctx, a, d, 1.0, clave, parte)
@@ -1329,6 +1331,87 @@ def _pasada(ctx: _Ctx, a: Unidad, d: Unidad, orden: Orden | None, recarga_s: flo
     ctx.evento("combate", a.bando, texto, d.lat, d.lon)
     if d.bando != a.bando:
         recibido = (f"{d.nombre} fue atacado" + (f" por {a.nombre}" if ctx.visible_para(a, d.bando) else "")
+                    + f": perdió {perd_d:.0f} puntos de fuerza.")
+        ctx.evento("combate", d.bando, recibido, d.lat, d.lon)
+        ctx.alerta("ataque", d.bando, recibido, d.lat, d.lon, "critica")
+    return texto
+
+
+# ------------------------------------------------------------------------------------ ataque a unidades de tierra
+# Una unidad de tierra son sus elementos (vehiculos, piezas, lanzadores, grupos de combate): cada impacto de una bomba,
+# un misil o un cohete destruye mas o menos uno. Asi el daño de un ataque aereo o de un misil depende de cuantas armas
+# pegan, no de una hora entera de la tabla de combate (que hacia perder 15 a 20 % por pasada).
+ELEMENTOS_POR_ESCALON = {"equipo": 2, "escuadra": 3, "seccion": 4, "peloton": 4, "compania": 12, "batallon": 40,
+                         "regimiento": 80, "brigada": 120, "division": 300}
+ELEMENTOS_POR_CLASE = {"radar": 3, "guerra_electronica": 6, "lanzador_misiles": 6, "lanzador_balistico": 4,
+                       "antiaerea_portatil": 2}
+ELEMENTOS_POR_MISIL = 1.5  # un misil de crucero o balistico (cabeza grande) destruye un poco mas que una bomba
+
+
+def blanco_por_elementos(d) -> bool:
+    """Unidad de tierra (no una base ni una instalacion: esas tienen sus partes y la tabla)."""
+    return d.tipo == "terrestre" and not catalogo.obtener(d.clase, d.tipo).infraestructura
+
+
+def elementos(d) -> int:
+    """Cuantos elementos tiene la unidad: los vehiculos de su sistema de defensa aerea, o segun su escalon."""
+    s = da_mod.sistema(d)
+    if s is not None and s.total_vehiculos:  # propiedad: los vehiculos de la bateria
+        return int(s.total_vehiculos)
+    if (d.clase or "") in ELEMENTOS_POR_CLASE:
+        return ELEMENTOS_POR_CLASE[d.clase]
+    escalon = d.echelon or catalogo.obtener(d.clase, d.tipo).escalon
+    return ELEMENTOS_POR_ESCALON.get(escalon, 6)
+
+
+def _pasada_superficie(ctx: _Ctx, a: Unidad, d: Unidad, orden: Orden | None, arma: str, recarga_s: float) -> str:
+    """Pasada de ataque contra una unidad de tierra, arma por arma: cada bomba, misil o cohete tiene su probabilidad
+    de impacto (armas.PK, en combate la mitad: defensa_aerea.FACTOR_COMBATE), que baja con la cobertura del terreno
+    (bosque, ciudad, montaña) y, para las armas no guiadas, con el mal tiempo; cada impacto destruye un elemento de la
+    unidad (1/elementos de su fuerza). La aeronave no pierde fuerza por atacar: la defensa del blanco es su antiaerea."""
+    tiradas = armas_mod.gastar(a, arma)
+    if tiradas <= 0:
+        return ""
+    terreno = ctx.terreno.clase(d.lat, d.lon)
+    guiada = bool((ota_mod.ARMAMENTO.get(arma) or (None, None, False))[2]) or armas_mod.tipo(arma) in ("as", "ar")
+    pk = armas_mod.pk(arma) * da_mod.FACTOR_COMBATE / FACTOR_DEFENSA.get(terreno, 1.0)
+    efectos = []
+    if FACTOR_DEFENSA.get(terreno, 1.0) > 1.0:
+        efectos.append(f"terreno {terreno} cubre x{1 / FACTOR_DEFENSA[terreno]:.2f}")
+    if not guiada:
+        clima = clima_mod.factor_ataque_aereo(ctx.clima, d.lat, d.lon)
+        if clima < 1.0:
+            pk *= clima
+            efectos.append(f"mal tiempo x{clima:.2f}")
+    pk *= sistemas_mod.factor(a, "armas") * apresto_mod.factor_adiestramiento(ctx.esc, a.bando)
+    pk = max(0.0, min(0.95, pk))
+    if ctx.esc.azar:
+        clave = f"{ctx.esc.semilla}:sup:{a.id}:{d.id}:{ctx.t:.0f}"
+        rng = random.Random(int.from_bytes(hashlib.sha256(clave.encode()).digest()[:8], "big"))
+        golpes = float(sum(1 for _ in range(tiradas) if rng.random() < pk))
+    else:
+        golpes = tiradas * pk
+    n = elementos(d)
+    if armas_mod.tipo(arma) == "ar":  # el antirradiacion va al radar: a lo sumo un elemento (el resto, radar ciego)
+        golpes = min(golpes, 1.0)
+    perd_d = min(d.fuerza, golpes * 100.0 / n)
+    _perder(ctx, d, perd_d)
+    if catalogo.opera_aeronaves(d) and perd_d > 0:
+        bases_mod.aplicar_dano(d, perd_d, None)
+    gastos_mod.arma_aerea(ctx.db, ctx.esc, a, arma, tiradas, ctx.t)
+    _cambiar(ctx, a, "municion", armas_mod.municion_pct(a), "combate")
+    nombre_arma = ota_mod.ARMAMENTO[arma][0]
+    con = f" con {tiradas} {nombre_arma}"
+    radar = _golpe_al_radar(ctx, a, d, arma, tiradas) if armas_mod.tipo(arma) == "ar" else ""
+    a.recarga_hasta = ctx.t + recarga_s
+    _registrar_combate(ctx, a, d, orden.id if orden is not None else None, 0.0, perd_d, pk,
+                       f"{tiradas} {nombre_arma}, probabilidad por arma {pk:.0%}, {golpes:.1f} impacto(s) sobre "
+                       f"{n} elementos" + (f"; {'; '.join(efectos)}" if efectos else "") + radar)
+    texto = f"{a.nombre} atacó a {d.nombre}{con}: " + (f"−{perd_d:.0f} puntos de fuerza." if perd_d >= 0.5 else "sin daño apreciable.")
+    _colateral(ctx, a, d, perd_d)
+    ctx.evento("combate", a.bando, texto, d.lat, d.lon)
+    if d.bando != a.bando:
+        recibido = (f"{d.nombre} fue atacado desde el aire" + (f" por {a.nombre}" if ctx.visible_para(a, d.bando) else "")
                     + f": perdió {perd_d:.0f} puntos de fuerza.")
         ctx.evento("combate", d.bando, recibido, d.lat, d.lon)
         ctx.alerta("ataque", d.bando, recibido, d.lat, d.lon, "critica")
@@ -1441,7 +1524,7 @@ def _golpe_al_radar(ctx: _Ctx, a: Unidad, d: Unidad, arma: str, tiradas: int) ->
         ctx.alerta("ataque", d.bando, texto, d.lat, d.lon, "critica")
         ctx.evento("combate", a.bando, f"{d.nombre} enemigo: radar fuera de servicio.", d.lat, d.lon)
         return "; radar fuera de servicio"
-    return f"; radar dañado (+{dano:.0f} %)"
+    return f"; radar dañado (+{min(dano, 100.0):.0f} %)"
 
 
 def _lanzar_antibuque(ctx: _Ctx, a: Unidad, d: Unidad, arma: str, recarga_s: float) -> str:
@@ -2211,12 +2294,18 @@ def _impacto_misil(ctx: _Ctx, m: Unidad, blanco: Unidad) -> None:
     if escala <= 0:
         ctx.evento("combate", m.bando, f"{m.nombre} falló contra {blanco.nombre}.", blanco.lat, blanco.lon)
         return
-    m.aeronaves = n  # la tabla de combate, para la salva completa
-    _, perd_d, _, res = _resolver(ctx, m, blanco, 1.0, m.id)
-    m.aeronaves = 1
-    perd_d = min(blanco.fuerza, perd_d * escala / n)
-    _perder(ctx, blanco, perd_d)
-    _registrar_combate(ctx, m, blanco, None, 0.0, perd_d, res.ratio, f"impacto de 1 de {n} misiles; " + "; ".join(res.efectos))
+    if blanco_por_elementos(blanco):
+        # contra una unidad de tierra, cada misil que pega destruye ELEMENTOS_POR_MISIL de sus elementos
+        perd_d = min(blanco.fuerza, ELEMENTOS_POR_MISIL * 100.0 / elementos(blanco) * (1.0 if ctx.esc.azar else escala))
+        _perder(ctx, blanco, perd_d)
+        _registrar_combate(ctx, m, blanco, None, 0.0, perd_d, pk, f"impacto de 1 de {n} misiles sobre {elementos(blanco)} elementos")
+    else:
+        m.aeronaves = n  # la tabla de combate, para la salva completa
+        _, perd_d, _, res = _resolver(ctx, m, blanco, 1.0, m.id)
+        m.aeronaves = 1
+        perd_d = min(blanco.fuerza, perd_d * escala / n)
+        _perder(ctx, blanco, perd_d)
+        _registrar_combate(ctx, m, blanco, None, 0.0, perd_d, res.ratio, f"impacto de 1 de {n} misiles; " + "; ".join(res.efectos))
     ctx.evento("combate", m.bando, f"{m.nombre} impactó en {blanco.nombre} (−{perd_d:.0f} puntos de fuerza).", blanco.lat, blanco.lon)
     texto = f"{blanco.nombre} recibió el impacto de un misil enemigo (−{perd_d:.0f} puntos de fuerza)."
     ctx.evento("combate", blanco.bando, texto, blanco.lat, blanco.lon)
