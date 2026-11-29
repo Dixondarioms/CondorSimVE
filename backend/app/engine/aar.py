@@ -337,7 +337,13 @@ def _marcador_hasta(objetivos: list[Objetivo], combates: list[Combate], turno: i
     }
 
 
-DURACION_CUADRO_MS = 500  # tiempo real: cada fotograma (5 min simulados) dura medio segundo a 1x (1 h en 6 s)
+MS_POR_MINUTO = 100  # tiempo real: a 1x, cada minuto simulado de la repeticion dura una decima de segundo (1 h en 6 s)
+
+
+def _segundos_por_cuadro(fotogramas: list) -> float:
+    """Cada cuanto se guardaron los fotogramas de este ejercicio (los anteriores, cada 5 min; los nuevos, cada 2)."""
+    saltos = sorted(b.sim_segundos - a.sim_segundos for a, b in zip(fotogramas, fotogramas[1:]) if b.sim_segundos > a.sim_segundos)
+    return saltos[len(saltos) // 2] if saltos else 300.0
 
 
 def _hora(escenario: Escenario, sim_segundos: float) -> str:
@@ -382,7 +388,8 @@ def _replay_en_vivo(db: Session, escenario: Escenario, fotogramas: list) -> dict
         "escenario": {
             "id": escenario.id, "nombre": escenario.nombre, "estado": escenario.estado,
             "turno_actual": escenario.turno_actual, "hora_inicio_min": escenario.hora_inicio_min,
-            "tiempo_real": True, "duracion_cuadro_ms": DURACION_CUADRO_MS,
+            "tiempo_real": True, "segundos_por_cuadro": _segundos_por_cuadro(fotogramas),
+            "duracion_cuadro_ms": round(MS_POR_MINUTO * _segundos_por_cuadro(fotogramas) / 60.0),
         },
         "turnos": cuadros,
         **_extras_replay(db, escenario),

@@ -372,8 +372,8 @@ def test_el_informe_a_mitad_de_hora_agrupa_el_fuego_continuo(db_session):
     a = _unidad(db_session, esc, nombre="A", alcance_km=10, deteccion_km=30)
     r = _unidad(db_session, esc, nombre="R", bando="rojo", lat=0.05, deteccion_km=30, velocidad_kmh=0)
     _orden(db_session, esc, a, "atacar", objetivo=r)
-    _correr(db_session, esc, 1800)  # media hora de fuego: seis registros de 5 minutos, la hora sigue abierta
-    assert db_session.query(Combate).count() == 6
+    _correr(db_session, esc, 1800)  # media hora de fuego: un registro por fotograma (2 min), la hora sigue abierta
+    assert db_session.query(Combate).count() == round(1800 / tiempo_real.FOTOGRAMA_CADA_S)
     inf = aar.construir_informe(db_session, esc)
     hora = next(t for t in inf["turnos"] if t["turno"] == 1)
     (c,) = hora["combates"]

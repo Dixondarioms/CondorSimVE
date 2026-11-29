@@ -178,7 +178,9 @@
     if (!cuadros || cuadros.length < 2) return marcas;
     const dano = cuadros.map((c) => (c.combates || []).reduce((s, x) => s + (x.perdida_defensor || 0), 0));
     const ordenado = dano.filter((d) => d > 0).sort((a, b) => a - b);
-    const umbral = Math.max(40, ordenado.length ? ordenado[Math.floor(ordenado.length * 0.75)] : Infinity);
+    // minimo de daño para "intenso": 40 puntos por cada 5 min de cuadro (los cuadros nuevos son de 2 min)
+    const cada = cuadros[1].sim_segundos != null && cuadros[0].sim_segundos != null ? Math.max(60, cuadros[1].sim_segundos - cuadros[0].sim_segundos) : 300;
+    const umbral = Math.max(40 * cada / 300, ordenado.length ? ordenado[Math.floor(ordenado.length * 0.75)] : Infinity);
     for (let i = 1; i < cuadros.length; i++) {
       const c = cuadros[i], antes = cuadros[i - 1], cuando = c.hora || `turno ${c.turno}`;
       if (dano[i] >= umbral) {
@@ -269,6 +271,21 @@
     return cuadro.turno >= o.turno_resuelto ? o.estado : "pendiente";
   }
 
+  // ---------------------------------------------------------------- nombres que se enciman
+  /** Ids de los rotulos que hay que esconder para que no se encimen: cada uno es una caja {id, x, y, w, h,
+   * prioridad} en pixeles de pantalla (centro y tamaño); se dejan primero los de mas prioridad. */
+  function rotulosTapados(cajas, margen = 2) {
+    const orden = [...cajas].sort((a, b) => (b.prioridad || 0) - (a.prioridad || 0));
+    const visibles = [];
+    const tapados = new Set();
+    for (const p of orden) {
+      const choca = visibles.some((q) => Math.abs(q.x - p.x) < (q.w + p.w) / 2 + margen && Math.abs(q.y - p.y) < (q.h + p.h) / 2 + margen);
+      if (choca) tapados.add(p.id);
+      else visibles.push(p);
+    }
+    return tapados;
+  }
+
   // ---------------------------------------------------------------- calidad
   const CALIDADES = ["alta", "media", "baja"];
   /** Calidad con la que arrancar: media en tabletas, telefonos y equipos de pocos nucleos; alta en el resto. */
@@ -288,7 +305,7 @@
   const api = {
     limites, proyectar, tamanoKm, unidadesEn, regionDeFoto, zoomPara, teselas, lon2x, lat2y, colorBando, KM_GRADO, NO_UNIDAD,
     tipoDisparo, vueloDisparo, puntoDisparo, cupulaDe, luzPara, minutosDe, trayectoria, misionesDe, CLASES_AA, CLASES_RADAR,
-    marcasDeTiempo, agruparCombates, distanciaKm, detecciones, deteccionesDelCuadro, estadoObjetivo, calidadInicial, calidadSegun, resolucionPara, CALIDADES,
+    marcasDeTiempo, rotulosTapados, agruparCombates, distanciaKm, detecciones, deteccionesDelCuadro, estadoObjetivo, calidadInicial, calidadSegun, resolucionPara, CALIDADES,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.Replay3DLogica = api;

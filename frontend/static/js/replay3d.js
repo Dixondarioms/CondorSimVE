@@ -443,7 +443,8 @@ async function iniciar() {
           if (!o.malla.modelo3d) mat.emissiveIntensity = destruida ? 0 : 0.25;
         }
       }
-      o.rotulo.visible = $("nombres").checked && !destruida;
+      o.rotuloQuiere = $("nombres").checked && !destruida;
+      o.rotulo.visible = o.rotuloQuiere && !o.rotuloTapado;
       if (o.poste) {
         o.poste.geometry.setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, alturaKm(u.lat, u.lon) - p.y, 0)]);
         o.poste.visible = !destruida;
@@ -988,7 +989,8 @@ async function iniciar() {
       const r = await json(`/api/escenarios/${id}/aar/replay/ahora${desde != null ? `?desde=${desde}` : ""}`);
       if (!enVivo) return;
       const ultimoReal = nReales > 0 ? simDe(cuadros[nReales - 1]) : null;  // sin fotogramas guardados todavia: null
-      if (simDe(r.cuadro) != null && simDe(r.cuadro) >= (ultimoReal ?? 0) + 300) {
+      const cada = rep.escenario.segundos_por_cuadro || 300;  // cada cuanto guarda fotogramas el servidor
+      if (simDe(r.cuadro) != null && simDe(r.cuadro) >= (ultimoReal ?? 0) + cada) {
         const nuevo = await json(`/api/escenarios/${id}/aar/replay`);
         const turnos = nuevo.turnos || [];
         if (turnos.length > nReales) {
@@ -1088,6 +1090,33 @@ async function iniciar() {
     }
   }
 
+  /** Esconde los nombres que se enciman en pantalla (unidades y objetivos): quedan los de la unidad seguida, los
+   * objetivos y las aeronaves primero. Se recalcula cada pocos cuadros (no hace falta en cada uno). */
+  let cuentaDespeje = 0;
+  function despejarRotulos3d() {
+    if (++cuentaDespeje % 6) return;
+    const r = render.domElement.getBoundingClientRect();
+    const alto = 0.022 / (2 * Math.tan((camara.fov * Math.PI) / 360)) * r.height;  // alto en pixeles de un nombre
+    const v = new THREE.Vector3();
+    const cajas = [];
+    const poner = (id, rotulo, base, prioridad) => {
+      v.copy(rotulo.position).add(base).project(camara);
+      if (v.z > 1 || Math.abs(v.x) > 1.2 || Math.abs(v.y) > 1.2) return;
+      cajas.push({ id, x: ((v.x + 1) / 2) * r.width, y: ((1 - v.y) / 2) * r.height, w: rotulo.userData.relacion * alto, h: alto, prioridad, rotulo });
+    };
+    for (const [id, o] of objetos) {
+      if (!o.g.visible || !o.rotuloQuiere) continue;
+      poner(`u${id}`, o.rotulo, o.g.position, id === seguido ? 4 : o.u.tipo === "aerea" ? 1 : 0);
+    }
+    for (const x of objetivos3d) if (x.g.visible && x.rotulo) poner(`o${x.o.id}`, x.rotulo, x.g.position, 2);
+    const tapados = L.rotulosTapados(cajas);
+    for (const c of cajas) {
+      const tapado = tapados.has(c.id);
+      c.rotulo.visible = !tapado;
+      if (c.id[0] === "u") objetos.get(Number(c.id.slice(1))).rotuloTapado = tapado;
+    }
+  }
+
   function cuadroAnimado(ahora) {
     const dt = Math.min(0.5, (ahora - ultimo) / 1000);
     ultimo = ahora;
@@ -1111,6 +1140,7 @@ async function iniciar() {
     if (controles.enabled) controles.update();
     ajustarTamanos();
     ajustarObjetivos(ahora);
+    despejarRotulos3d();
     const rayo = clima.actualizar(ahora, controles.target, Math.min(220, Math.max(6, camara.position.distanceTo(controles.target) * 0.9)));
     if (luzActual) hemi.intensity = luzActual.ambiente + rayo;
     render.render(escena, camara);

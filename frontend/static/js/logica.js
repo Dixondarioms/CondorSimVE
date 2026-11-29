@@ -696,14 +696,25 @@
   }
 
   function rotulosTapados(puntos, px = 26) {
+    // cada rotulo es una caja centrada en (x, y) de w x h pixeles (por defecto, el de una unidad: 2,5 px por px de alto)
+    const caja = (p) => ({ w: p.w || px * 2.5, h: p.h || px });
     const orden = [...puntos].sort((a, b) => (b.prioridad || 0) - (a.prioridad || 0));
     const visibles = [];
     const tapados = new Set();
     for (const p of orden) {
-      if (visibles.some((q) => Math.abs(q.x - p.x) < px * 2.5 && Math.abs(q.y - p.y) < px)) tapados.add(p.id);
-      else visibles.push(p);
+      const cp = caja(p);
+      if (visibles.some((q) => { const cq = caja(q); return Math.abs(q.x - p.x) < (cp.w + cq.w) / 2 && Math.abs(q.y - p.y) < (cp.h + cq.h) / 2; })) {
+        tapados.add(p.id);
+      } else visibles.push(p);
     }
     return tapados;
+  }
+
+  /** Caja del nombre de una ciudad en el mapa: sale a la derecha de su punto (centro y tamaño en pixeles, aproximado
+   * por la cantidad de letras) y pesa menos que una unidad (las ciudades grandes, mas que las chicas). */
+  function cajaLugar(nombre, x, y, nivel) {
+    const w = 6.2 * String(nombre || "").length + 6;
+    return { x: x + 4 + w / 2, y, w, h: 15, prioridad: -(nivel || 4) };
   }
 
   /** Cuanto tarda y con cuanto combustible llega a cada punto de una ruta (en linea recta, aproximado: el servidor
@@ -1609,7 +1620,7 @@
     misilesDisponibles, textoMisil, MAX_MISILES_SALVA, MUNICION_POR_MISIL, PISTA_INOPERATIVA, PARTES_BASE, textoPartesBase,
     esTransporte, embarcada, aBordo, transportesCercanos, CAPACIDAD_TRANSPORTE, esAvionTransporte, capacidadTransporte,
     paracaidistasABordo, puedeLanzarParacaidistas, puedeDesembarcar,
-    distanciaKm, destinoPorRumbo, rumboObjetivo, textoRumbo, siembraMinas, barreMinas, textoDefensaPunto, esAvionAsw, esHeloAsw, alcanceTorpedo, PROFUNDIDADES, APRESTOS, textoApresto, senalesUnidad, estimarRuta, textoPuntoRuta, rotulosTapados, agruparCercanos, textoMantenimiento, estadoCiber, anillosArmas, VELOCIDADES, AYUDA_VELOCIDAD, textoTramo, textoReglaAuto, textoAccionAuto, opcionesDeCarga, cargaParaRol, textoCarga, detalleArmas, fichaDeCodigo, fichasDeCarga, fichasDeUnidad, filasFichaArma, interceptable, ACCIONES_INTERCEPCION, FASES_INTERCEPCION, textoIntercepcion, textoEstimacionIntercepcion, etiquetaCanal, canalesDe, resumenEntrega, TIPOS_GRAFICO, latLngsDe, puedeBorrarGrafico,
+    distanciaKm, destinoPorRumbo, rumboObjetivo, textoRumbo, siembraMinas, barreMinas, textoDefensaPunto, esAvionAsw, esHeloAsw, alcanceTorpedo, PROFUNDIDADES, APRESTOS, textoApresto, senalesUnidad, estimarRuta, textoPuntoRuta, rotulosTapados, cajaLugar, agruparCercanos, textoMantenimiento, estadoCiber, anillosArmas, VELOCIDADES, AYUDA_VELOCIDAD, textoTramo, textoReglaAuto, textoAccionAuto, opcionesDeCarga, cargaParaRol, textoCarga, detalleArmas, fichaDeCodigo, fichasDeCarga, fichasDeUnidad, filasFichaArma, interceptable, ACCIONES_INTERCEPCION, FASES_INTERCEPCION, textoIntercepcion, textoEstimacionIntercepcion, etiquetaCanal, canalesDe, resumenEntrega, TIPOS_GRAFICO, latLngsDe, puedeBorrarGrafico,
     BANDOS, esBando, pct, fechaUtc, segundosRestantes, formatoTiempo, objetivosDisponibles,
     unidadesConOrdenes, etiquetaClima, textoListos, trayectorias, movimientosDelTurno, puntoEnRuta, lineasCombate, describirCombate,
     turnosReproducibles, RAMAS, ramaDe, agruparPorRama, horaSimulada, textoHora, efectosClima, visibilidadPct,

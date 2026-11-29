@@ -178,7 +178,7 @@ escenario (`SELECT … FOR UPDATE`), de modo que dos procesos nunca lo resuelven
 ## Pruebas
 
 ```
-cd backend && venv\Scripts\python -m pytest          # motor, API, migraciones, respaldo, TLS, símbolos
+cd backend && venv\Scripts\python -m pytest -n auto  # motor, API, migraciones, respaldo, TLS, símbolos (en paralelo: ~2,5 min)
 cd backend && set TEST_DB=postgres && venv\Scripts\python -m pytest   # la misma suite sobre PostgreSQL real
 node --test "frontend/tests/*.test.js"               # lógica pura del cliente
 ```

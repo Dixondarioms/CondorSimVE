@@ -2,6 +2,7 @@
 minutos simulados con las posiciones de todas las unidades, los combates de ese lapso con su lugar, las novedades
 publicas y el marcador acumulado."""
 
+from app.engine import tiempo_real
 from tests.test_api import _preparar
 from tests.test_tiempo_real import mundo_limpio  # noqa: F401 - fixture automatica (los ids se repiten entre pruebas)
 
@@ -28,8 +29,10 @@ def test_el_replay_tiene_un_cuadro_cada_cinco_minutos(api):
     assert rp["escenario"]["id"] == int(base.rsplit("/", 1)[1]) and rp["escenario"]["hora_inicio_min"] == 360
     assert rp["escenario"]["tiempo_real"] is True and rp["escenario"]["duracion_cuadro_ms"] > 0
     cuadros = rp["turnos"]
-    assert [c["sim_segundos"] for c in cuadros] == [300.0 * i for i in range(37)]  # 3 h: inicio + 36 cuadros
-    assert cuadros[0]["hora"] == "06:00" and cuadros[12]["hora"] == "07:00" and cuadros[-1]["hora"] == "09:00"
+    f, n = tiempo_real.FOTOGRAMA_CADA_S, int(3600 / tiempo_real.FOTOGRAMA_CADA_S)  # cuadros por hora
+    assert [c["sim_segundos"] for c in cuadros] == [f * i for i in range(3 * n + 1)]  # 3 h: inicio + 3n cuadros
+    assert rp["escenario"]["segundos_por_cuadro"] == f
+    assert cuadros[0]["hora"] == "06:00" and cuadros[n]["hora"] == "07:00" and cuadros[-1]["hora"] == "09:00"
     assert cuadros[0]["turno"] == 1 and cuadros[-1]["turno"] == 4
     for c in cuadros:
         assert len(c["unidades"]) == 3
@@ -37,20 +40,21 @@ def test_el_replay_tiene_un_cuadro_cada_cinco_minutos(api):
             assert set(u) == {"id", "nombre", "bando", "tipo", "clase", "modelo", "sidc", "lat", "lon", "fuerza", "estado"}
     lat_a = [next(u for u in c["unidades"] if u["id"] == a["id"])["lat"] for c in cuadros]
     assert lat_a[0] == 0.0 and 0 < lat_a[1] < lat_a[2] < lat_a[4]  # avanza de a poco, cuadro a cuadro
-    assert abs(lat_a[12] - 0.1) < 0.005 and abs(lat_a[24] - 0.02) < 0.005  # al final de las horas 1 y 2
+    assert abs(lat_a[n] - 0.1) < 0.005 and abs(lat_a[2 * n] - 0.02) < 0.005  # al final de las horas 1 y 2
     assert {next(u for u in c["unidades"] if u["id"] == r2["id"])["lat"] for c in cuadros} == {1.8}
 
 
 def test_el_replay_ubica_los_combates_en_su_cuadro(api):
     prof, base, a, r1, r2 = _jugar_tres_horas(api)
     cuadros = prof.get(f"{base}/aar/replay").json()["turnos"]
-    assert all(c["combates"] == [] for c in cuadros[:25])  # nada hasta la hora 3
+    n = int(3600 / tiempo_real.FOTOGRAMA_CADA_S)
+    assert all(c["combates"] == [] for c in cuadros[:2 * n + 1])  # nada hasta la hora 3
     con = [c for c in cuadros if c["combates"]]
     assert con, "el combate continuo de la hora 3 tiene que figurar"
     c = con[0]["combates"][0]
     assert c["atacante_id"] == a["id"] and c["defensor_id"] == r1["id"] and c["perdida_defensor"] > 0
     fuerza = lambda cuadro, uid: next(u for u in cuadro["unidades"] if u["id"] == uid)["fuerza"]  # noqa: E731
-    assert fuerza(cuadros[24], r1["id"]) == 100 and fuerza(cuadros[-1], r1["id"]) < 100
+    assert fuerza(cuadros[2 * n], r1["id"]) == 100 and fuerza(cuadros[-1], r1["id"]) < 100
     assert cuadros[-1]["marcador"] == prof.get(f"{base}/aar").json()["marcador"]
 
 
@@ -61,7 +65,7 @@ def test_el_replay_solo_muestra_novedades_publicas(api):
     prof.patch(f"{base}/config", json={"clima": "lluvia"})
     prof.post(f"{base}/avanzar_turno")  # los eventos ocurrieron a las 09:00: van en el cuadro siguiente
     cuadros = prof.get(f"{base}/aar/replay").json()["turnos"]
-    c = next(x for x in cuadros if x["sim_segundos"] == 3 * 3600 + 300)
+    c = next(x for x in cuadros if x["sim_segundos"] == 3 * 3600 + tiempo_real.FOTOGRAMA_CADA_S)
     assert c["clima"] == "lluvia"
     descripciones = [e["descripcion"] for e in c["eventos"]]
     assert "Para todos" in descripciones and "El clima cambia a lluvia." in descripciones
@@ -107,7 +111,7 @@ def test_comparar_dos_ejercicios(api):
     azul = d["a"]["bandos"]["azul"]
     assert {"puntos", "destruidas", "dano_infligido", "fuerza_perdida", "misiles", "perdidas"} <= set(azul)
     assert d["a"]["bandos"]["rojo"]["fuerza_perdida"] > 0  # A ataco a R1
-    assert len(d["a"]["curva"]) == 37 and d["a"]["curva"][-1]["x"] == 180.0
+    assert len(d["a"]["curva"]) == 3 * int(3600 / tiempo_real.FOTOGRAMA_CADA_S) + 1 and d["a"]["curva"][-1]["x"] == 180.0
     assert d["b"]["curva"] == []
     # los alumnos no comparan ejercicios sin finalizar (mismos permisos que el informe)
     assert api("alfa").get(f"{base}/aar/comparar/{otro['id']}").status_code in (403, 404)

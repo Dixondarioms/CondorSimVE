@@ -31,7 +31,7 @@ jobs:
           python -m pip install scipy
       - name: Pruebas del servidor
         working-directory: backend
-        run: python -m pytest -q
+        run: python -m pytest -q -n auto
 
   navegador:
     name: Navegador (node --test)

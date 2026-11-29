@@ -127,3 +127,17 @@ test("la C-E solo ataca con célula, en postura normal y cumplida la espera", ()
   assert.match(Lg.estadoCiber(base).lineas[0], /en servicio/);
   assert.deepEqual(Lg.estadoCiber(null).lineas, []);
 });
+
+test("los nombres de las ciudades entran al despeje con su caja y pesan menos que las unidades", () => {
+  const L = require("../static/js/logica.js");
+  const ciudad = L.cajaLugar("Ciudad Bolívar", 100, 100, 2);
+  assert.ok(ciudad.x > 100 && ciudad.w > 80 && ciudad.prioridad === -2);
+  // una unidad encima del nombre de la ciudad: se ve la unidad, se esconde la ciudad
+  const tapados = L.rotulosTapados([{ id: "c", ...ciudad }, { id: "u", x: ciudad.x, y: 100 }]);
+  assert.deepEqual([...tapados], ["c"]);
+  // dos ciudades que se enciman: queda la mas grande (nivel 1)
+  const t2 = L.rotulosTapados([{ id: "chica", ...L.cajaLugar("Pueblo", 100, 100, 4) }, { id: "grande", ...L.cajaLugar("Caracas", 102, 104, 1) }]);
+  assert.deepEqual([...t2], ["chica"]);
+  // lejos, las dos se ven
+  assert.equal(L.rotulosTapados([{ id: "a", ...L.cajaLugar("A", 0, 0, 3) }, { id: "b", ...L.cajaLugar("B", 0, 200, 3) }]).size, 0);
+});

@@ -762,6 +762,15 @@
         <li>CONSOLA → <b>Escenario</b> → <b>Usuarios con acceso</b>: marque las cuentas que entran a este ejercicio.</li></ul>`,
     },
     {
+      id: "primeros-pasos", seccion: "Primeros pasos", titulo: "La lista de primeros pasos (alumnos)",
+      claves: "primeros pasos empezar alumno nuevo lista tareas tutorial como empiezo",
+      texto: `<p>La primera vez que entra un alumno aparece abajo a la derecha la lista de <b>Primeros pasos</b>: elegir su
+        ejercicio, seleccionar una de sus unidades, darle una orden, despegar aeronaves, mirar el cuadro radar y abrir la
+        ayuda. Cada tarea se marca sola al cumplirla y debajo dice cómo hacerla. Con <b>–</b> se achica a una pastilla
+        («Primeros pasos 2/6»); <b>No mostrar más</b> la cierra. Se vuelve a abrir desde el menú de su perfil (arriba a la
+        derecha) → <b>Primeros pasos</b>. Desde la lista también se abre el recorrido guiado de la pantalla.</p>`,
+    },
+    {
       id: "banco", seccion: "Dirección del ejercicio", titulo: "Banco de pruebas de realismo", director: true,
       claves: "banco pruebas realismo calibrar escenario perdidas corridas azar promedio rango ia creible",
       texto: `<p><b>Banco de pruebas…</b> (arriba, junto a «Desde plantilla…») corre un escenario varias veces con el

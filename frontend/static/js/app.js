@@ -65,7 +65,10 @@
       if (!silencioso) toast(detalle);
       throw new Error(detalle);
     }
-    return resp.json();
+    const datos = await resp.json();
+    // aviso para quien siga lo que hace el usuario (primeros pasos del alumno: js/primeros_pasos.js)
+    document.dispatchEvent(new CustomEvent("condor:api", { detail: { metodo, ruta, cuerpo } }));
+    return datos;
   }
   const enSilencio = (p) => p.catch(() => {});
 
@@ -308,6 +311,15 @@
     const niebla = document.querySelector('[data-capa="niebla"]');
     niebla.checked = esBando(rol);
     if (app.map) alternarCapa("niebla", niebla.checked);
+    // primeros pasos: solo para las cuentas de alumno (no para el director que conduce un bando)
+    const real = app.usuarioReal || app.usuario;
+    $("btn-primeros-pasos").hidden = !esBando(real.rol);
+    if (esBando(real.rol) && !soloLectura() && !app.primerosPasos && window.PrimerosPasos) {
+      app.primerosPasos = PrimerosPasos.crear({
+        usuario: real.username, recorrido: () => { plegar("izq", false); plegar("der", false); app.recorrido.iniciar(); },
+      });
+    }
+    if (app.primerosPasos && app.escenarioId) app.primerosPasos.cumplir("escenario");  // ya estaba elegido
   }
 
   function activarPestana(nombre) {
@@ -319,6 +331,7 @@
     if (nombre === "situacion" && app.data) renderSituacion(app.data);
     if (nombre === "pmo" && app.pmo) app.pmo.cargar();
     if (nombre === "pmo" && app.tiem) app.tiem.cargar();
+    document.dispatchEvent(new CustomEvent("condor:pestana", { detail: { nombre } }));
   }
   document.querySelectorAll(".pestanas button").forEach((b) => b.addEventListener("click", () => activarPestana(b.dataset.pestana)));
 
@@ -708,7 +721,7 @@
     });
     map.on("click", alClickMapa);
     map.on("contextmenu", menuDelMapa);
-    map.on("moveend", () => { despejarRotulos(); actualizarLugares(); });
+    map.on("moveend", () => { actualizarLugares(); despejarRotulos(); });
     map.on("movestart zoomstart", () => Interfaz.cerrarMenu());
     map.on("zoomend", () => {
       app.flechas.forEach((f) => f.actualizar());
@@ -1365,6 +1378,19 @@
       const p = app.map.latLngToContainerPoint(m.getLatLng());
       puntos.push({ id, x: p.x, y: p.y, prioridad: id === app.seleccion ? 2 : app.lote.has(id) ? 1 : 0, el });
     }
+    // los nombres de las ciudades a la vista tambien entran (pesan menos que las unidades): no se encima nada
+    const contenedor = app.map.getContainer();
+    if (app.capas.lugares && app.map.hasLayer(app.capas.lugares)) {
+      for (const m of app.capas.lugares.getLayers()) {
+        const t = m.getTooltip && m.getTooltip();
+        const el = t && t.getElement();
+        if (!el) continue;
+        const nivel = Number((/lp(\d)/.exec(el.className) || [])[1]) || 4;
+        if (contenedor.classList.contains(`sin-nombre-lp${nivel}`)) continue;  // a este zoom no se muestra
+        const p = app.map.latLngToContainerPoint(m.getLatLng());
+        puntos.push({ id: `lugar-${L.stamp(m)}`, ...Logica.cajaLugar(t.getContent(), p.x, p.y, nivel), el });
+      }
+    }
     const tapados = Logica.rotulosTapados(puntos);
     for (const p of puntos) p.el.classList.toggle("rotulo-tapado", tapados.has(p.id));
   }
@@ -1787,6 +1813,7 @@
       $("adj-unidad").value = String(id);
     }
     app.seleccion = id;
+    document.dispatchEvent(new CustomEvent("condor:seleccion", { detail: { id, propia: !!(u && u.bando === rol) } }));
     if (app.data) { renderOOBSeleccion(); renderDetalle(); actualizarNuevaOrden(app.data); dibujarSeleccion(); marcarSeleccionEnMapa(); }
     if (app.doctrina) app.doctrina.refrescar();
   }
@@ -3919,6 +3946,7 @@
     if (pantalla) dejarDeConducir(false);
     const v = $("escenario").value;
     app.escenarioId = v ? parseInt(v, 10) : null;
+    if (app.escenarioId) document.dispatchEvent(new CustomEvent("condor:escenario", { detail: { id: app.escenarioId } }));
     app.encuadrado = false;
     app.seleccion = null;
     app.rumbos.clear();
@@ -4464,6 +4492,10 @@
   $("pan-emitir").addEventListener("change", actualizarAvisoPantallas);
   $("pan-cancelar").addEventListener("click", () => $("dlg-pantallas").close());
   $("btn-pantallas").addEventListener("click", mostrarDlgPantallas);
+  $("btn-primeros-pasos").addEventListener("click", () => {
+    $("menu-perfil").hidden = true;
+    if (app.primerosPasos) app.primerosPasos.mostrar();
+  });
   $("btn-banco").addEventListener("click", () => {
     window.open(`/static/banco.html${app.escenarioId ? `?escenario=${app.escenarioId}` : ""}`, "_blank", "noopener");
   });

@@ -161,3 +161,9 @@ test("detecciones reales del cuadro: pares sensor-blanco enemigos y vivos; null 
   assert.equal(R.deteccionesDelCuadro({}, porId), null);
   assert.deepEqual(R.deteccionesDelCuadro({ detecciones: [] }, porId), []);
 });
+
+test("rótulos 3D: se esconden los que se enciman, primero los de menos prioridad", () => {
+  const c = (id, x, y, prioridad = 0) => ({ id, x, y, w: 80, h: 12, prioridad });
+  const t = R.rotulosTapados([c("a", 100, 100), c("b", 120, 105, 1), c("c", 400, 100), c("d", 100, 140)]);
+  assert.deepEqual([...t], ["a"]);  // b (aeronave, mas prioridad) tapa a; c y d no chocan con nadie
+});
