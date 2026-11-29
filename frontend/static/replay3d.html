@@ -18,13 +18,15 @@
   button, select { background: #21262d; color: #e6edf3; border: 1px solid #30363d; border-radius: 6px; padding: 6px 12px; font: inherit; cursor: pointer; }
   button:hover { background: #30363d; }
   #novedades { top: 70px; right: 12px; bottom: 12px; width: 296px; overflow: auto; font-size: 12px; line-height: 1.4; }
-  #novedades h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #8b949e; margin: 0 0 6px; }
+  #novedades h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #8b949e; margin: 0 0 6px; display: flex; justify-content: space-between; align-items: center; }
+  #cerrar-novedades { padding: 0 8px; font-size: 16px; line-height: 22px; }
+  body.sin-novedades #novedades { display: none; }
+  body.sin-novedades #controles { right: 12px; }
   #novedades p { margin: 0 0 6px; }
   #aviso { top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 16px; text-align: center; }
   #atribucion { position: fixed; left: 14px; bottom: 58px; font-size: 10px; color: #c9d1d9; text-shadow: 0 1px 2px #000; }
   .ayuda { color: #8b949e; font-size: 12px; }
   label.chk { display: flex; gap: 4px; align-items: center; font-size: 12px; }
-  #btn-novedades { display: none; }
   #clima { font-size: 13px; color: #c9d1d9; }
   #ficha { top: 70px; left: 12px; width: 270px; font-size: 13px; line-height: 1.45; }
   #ficha h2 { font-size: 15px; margin: 0 0 2px; }
@@ -37,9 +39,7 @@
   #btn-grabar.grabando { background: #b62324; border-color: #f85149; }
   @media (max-width: 1100px) {
     #controles { right: 12px; flex-wrap: wrap; }
-    #novedades { display: none; width: 240px; bottom: 120px; }
-    body.con-novedades #novedades { display: block; }
-    #btn-novedades { display: inline-block; }
+    #novedades { width: 240px; bottom: 120px; }
     #cabecera .ayuda { display: none; }
   }
 </style>
@@ -62,9 +62,9 @@
     <label class="chk" title="Rutas planificadas de las misiones (punteadas) y lo que voló cada aeronave (continuo)"><input type="checkbox" id="rutas">Rutas</label>
     <button id="btn-vista" type="button" title="Volver a la vista de todo el ejercicio">Vista general</button>
     <button id="btn-grabar" type="button" title="Graba la repetición completa en un video y lo descarga">⏺ Grabar video</button>
-    <button id="btn-novedades" type="button">Novedades</button>
+    <button id="btn-novedades" type="button" title="Mostrar u ocultar el panel de novedades">Ocultar novedades</button>
   </div>
-  <div id="novedades" class="panel"><h2>Novedades</h2><div id="lista-novedades"><p class="ayuda">Reproduzca para ver los combates y las novedades.</p></div></div>
+  <div id="novedades" class="panel"><h2>Novedades <button id="cerrar-novedades" type="button" title="Ocultar las novedades" aria-label="Ocultar las novedades">×</button></h2><div id="lista-novedades"><p class="ayuda">Reproduzca para ver los combates y las novedades.</p></div></div>
   <div id="ficha" class="panel" hidden>
     <h2 id="ficha-nombre"></h2>
     <div class="tipo" id="ficha-tipo"></div>

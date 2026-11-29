@@ -527,7 +527,7 @@ async function iniciar() {
     vuelo = { inicio: performance.now(), t0: controles.target.clone(), c0: camara.position.clone(), dist, dir };
     const u = L.unidadesEn(cuadros, t).find((x) => x.id === id) || o.u;
     dibujarRutaSeguido(u);
-    $("ficha").style.top = `${Math.round($("cabecera").getBoundingClientRect().bottom + 8)}px`;  // bajo la cabecera
+    ajustarPaneles();
     $("ficha").hidden = false;
     llenarFicha(u);
   }
@@ -775,7 +775,25 @@ async function iniciar() {
   $("rutas").addEventListener("change", mostrarRutas);
   $("btn-grabar").addEventListener("click", grabar);
   $("btn-vista").addEventListener("click", vistaGeneral);
-  $("btn-novedades").addEventListener("click", () => document.body.classList.toggle("con-novedades"));
+  // panel de novedades: se oculta y se muestra con el boton (o la × del panel); se recuerda la eleccion
+  function verNovedades(ver) {
+    document.body.classList.toggle("sin-novedades", !ver);
+    $("btn-novedades").textContent = ver ? "Ocultar novedades" : "Novedades";
+    try { localStorage.setItem("replay3d.novedades", ver ? "1" : "0"); } catch (_) { /* sin almacenamiento */ }
+  }
+  let elegido = null;
+  try { elegido = localStorage.getItem("replay3d.novedades"); } catch (_) { /* sin almacenamiento */ }
+  verNovedades(elegido ? elegido === "1" : window.innerWidth >= 1100);
+  $("btn-novedades").addEventListener("click", () => verNovedades(document.body.classList.contains("sin-novedades")));
+  $("cerrar-novedades").addEventListener("click", () => verNovedades(false));
+  /** Los paneles de la izquierda y la derecha empiezan debajo de la cabecera (que puede ocupar dos lineas). */
+  function ajustarPaneles() {
+    const y = `${Math.round($("cabecera").getBoundingClientRect().bottom + 8)}px`;
+    $("novedades").style.top = y;
+    $("ficha").style.top = y;
+  }
+  ajustarPaneles();
+  window.addEventListener("resize", ajustarPaneles);
   window.addEventListener("resize", () => {
     camara.aspect = cont.clientWidth / cont.clientHeight;
     camara.updateProjectionMatrix();
