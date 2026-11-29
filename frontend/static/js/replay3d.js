@@ -2,92 +2,18 @@
  * modelo 3D que se mueven entre los cuadros del informe (uno cada 5 min simulados), aeronaves en altura con su estela,
  * disparos con su explosion, cupulas de alcance, luz segun la hora y el clima, seguimiento de una unidad con su ficha
  * y sus rutas, grabacion en video, marcas de los momentos clave en la barra, modo presentacion (camara automatica),
- * objetivos en el terreno, camara detras de la unidad, detecciones de radar, modo en vivo y calidad automatica. three.js 0.170 (MIT) en /static/vendor/three/. Las cuentas puras:
- * replay3d_logica.js; los efectos: replay3d_efectos.js. */
+ * objetivos en el terreno, camara detras de la unidad, detecciones de radar, modo en vivo y calidad automatica.
+ * three.js 0.170 (MIT) en /static/vendor/three/. Partes: replay3d_base.js (constantes, pedidos, foto satelital,
+ * rotulos), replay3d_mallas.js (el modelo de cada unidad), replay3d_ficha.js (ficha de la unidad seguida),
+ * replay3d_video.js (grabar), replay3d_efectos.js (disparos, cupulas, clima) y replay3d_logica.js (las cuentas). */
 import * as THREE from "../vendor/three/three.module.min.js";
 import { OrbitControls } from "../vendor/three/OrbitControls.js";
 import { Disparos, crearCupula, Clima, ponerPuntos } from "./replay3d_efectos.js";
+import { L, $, EXAGERA, ALTURA_AVION_KM, LARGO_ESTELA, aviso, json, textura, etiqueta } from "./replay3d_base.js";
+import { crearMallas } from "./replay3d_mallas.js";
+import { pintarFicha } from "./replay3d_ficha.js";
+import { crearGrabador } from "./replay3d_video.js";
 
-const L = window.Replay3DLogica;
-const $ = (id) => document.getElementById(id);
-const EXAGERA = 3;          // el relieve se dibuja 3 veces mas alto (si no, casi no se nota)
-const ALTURA_AVION_KM = 4;  // altura a la que se dibujan las aeronaves sobre el terreno
-const LARGO_ESTELA = 14;    // puntos de la estela de cada aeronave
-const ANCHO_FOTO = 2048;
-
-function aviso(texto) {
-  $("aviso").hidden = !texto;
-  $("aviso").textContent = texto || "";
-}
-
-async function json(url) {
-  const r = await fetch(url, { credentials: "same-origin" });
-  if (!r.ok) {
-    let d = "";
-    try { d = (await r.json()).detail; } catch (_) { /* sin detalle */ }
-    throw new Error(d || `Error ${r.status}`);
-  }
-  return r.json();
-}
-
-function cargarImagen(url) {
-  return new Promise((ok) => {
-    const im = new Image();
-    im.onload = () => ok(im);
-    im.onerror = () => ok(null);  // tesela que no existe: queda en negro
-    im.src = url;
-  });
-}
-
-/** Foto satelital (o el relieve) del rectangulo, en una imagen con las filas en latitud lineal (como el terreno). */
-async function textura(lim, mapas, tam) {
-  const region = L.regionDeFoto(mapas, lim);
-  if (!region) return null;
-  const z = L.zoomPara(lim, ANCHO_FOTO, region.z_min, region.z_max);
-  const t = L.teselas(lim, z);
-  if (t.lista.length > 400) return null;
-  const mosaico = document.createElement("canvas");
-  mosaico.width = t.columnas * 256;
-  mosaico.height = t.filas * 256;
-  const cm = mosaico.getContext("2d");
-  const imagenes = await Promise.all(t.lista.map((p) => cargarImagen(`/static/${region.carpeta}/${region.id}/${z}/${p.x}/${p.y}.jpg`)));
-  t.lista.forEach((p, i) => { if (imagenes[i]) cm.drawImage(imagenes[i], (p.x - t.x0) * 256, (p.y - t.y0) * 256); });
-  const ancho = Math.min(ANCHO_FOTO, mosaico.width);
-  const alto = Math.max(2, Math.round(ancho * tam.alto / tam.ancho));
-  const salida = document.createElement("canvas");
-  salida.width = ancho;
-  salida.height = alto;
-  const cs = salida.getContext("2d");
-  const sx = (L.lon2x(lim.w, z) - t.x0) * 256;
-  const sw = (L.lon2x(lim.e, z) - L.lon2x(lim.w, z)) * 256;
-  for (let j = 0; j < alto; j++) {  // fila a fila: de Mercator a latitud lineal
-    const lat = lim.n - (lim.n - lim.s) * (j + 0.5) / alto;
-    const sy = (L.lat2y(lat, z) - t.y0) * 256;
-    cs.drawImage(mosaico, sx, sy, sw, 1, 0, j, ancho, 1);
-  }
-  const tex = new THREE.CanvasTexture(salida);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
-  return { tex, fuente: region.carpeta === "tiles_sat" ? "Satélite: Sentinel-2 cloudless (EOX, CC BY 4.0)" : "Relieve del mapa del Cóndor" };
-}
-
-function etiqueta(texto, color) {
-  const c = document.createElement("canvas");
-  const g = c.getContext("2d");
-  g.font = "600 28px Segoe UI, sans-serif";
-  c.width = Math.ceil(g.measureText(texto).width) + 20;
-  c.height = 40;
-  g.font = "600 28px Segoe UI, sans-serif";
-  g.fillStyle = "rgba(13,17,23,.75)";
-  g.fillRect(0, 0, c.width, c.height);
-  g.fillStyle = color;
-  g.fillText(texto, 10, 29);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
-  s.userData.relacion = c.width / c.height;
-  return s;
-}
 
 async function iniciar() {
   const id = new URLSearchParams(location.search).get("escenario");
@@ -167,83 +93,7 @@ async function iniciar() {
 
   // ---------------------------------------------------------------- unidades
   const escala = Math.max(0.6, lado / 140);
-  const formas = {
-    aerea: new THREE.ConeGeometry(0.9 * escala, 2.6 * escala, 4).rotateX(Math.PI / 2),
-    naval: new THREE.BoxGeometry(2.6 * escala, 0.8 * escala, 0.9 * escala),
-    base: new THREE.CylinderGeometry(1.6 * escala, 1.6 * escala, 0.4 * escala, 6),
-    terrestre: new THREE.BoxGeometry(1.4 * escala, 0.9 * escala, 1.4 * escala),
-  };
-  // Las miniaturas de cada unidad (js/modelo3d.js + js/miniaturas.js, las mismas del mapa) pasadas a three.js.
-  // Ejes de la malla: x estribor, y proa, z arriba -> three: x, -z, y (la proa queda hacia -z, el norte).
-  const M3 = window.Modelo3d;
-  const TAM_MALLA = 1.5 * escala;  // radio en planta de un caza (tam 1), en km de escena
-  const geometrias = new Map();
-  function geometriaDe(id, bando) {
-    const clave = `${id}|${bando}`;
-    if (geometrias.has(clave)) return geometrias.get(clave);
-    const m = M3 && M3.piezas3d(id);
-    let res = null;
-    if (m && m.piezas.length) {
-      const capas = { opaca: { pos: [], col: [] }, clara: { pos: [], col: [], alfa: 0.3 } };
-      let radio = 0, zMin = Infinity;
-      for (const p of m.piezas) for (const f of p.caras) for (const [x, y, z] of f) {
-        radio = Math.max(radio, Math.hypot(x, y));
-        zMin = Math.min(zMin, z);
-      }
-      const k = TAM_MALLA * (m.tam || 1) / (radio || 1);
-      const z0 = m.suelo ? zMin : 0;  // lo que va en tierra o en el agua se apoya sobre su base
-      for (const p of m.piezas) {
-        const base = p.tono === "deriva" || p.tono === "bando" ? M3.COLOR[bando] || M3.COLOR.neutro : M3.COLOR[p.tono] || M3.COLOR.cuerpo;
-        const capa = base.length > 3 ? capas.clara : capas.opaca;
-        if (base.length > 3) capa.alfa = base[3];
-        const c = [base[0] / 255, base[1] / 255, base[2] / 255];
-        for (const f of p.caras) {
-          const v = f.map(([x, y, z]) => [x * k, (z - z0) * k, -y * k]);
-          for (let i = 1; i < v.length - 1; i++) {  // abanico de triangulos (las caras son convexas)
-            for (const q of [v[0], v[i], v[i + 1]]) { capa.pos.push(...q); capa.col.push(...c); }
-          }
-        }
-      }
-      const hacer = (capa) => {
-        if (!capa.pos.length) return null;
-        const g = new THREE.BufferGeometry();
-        g.setAttribute("position", new THREE.Float32BufferAttribute(capa.pos, 3));
-        g.setAttribute("color", new THREE.Float32BufferAttribute(capa.col, 3));
-        g.computeVertexNormals();
-        return g;
-      };
-      res = { opaca: hacer(capas.opaca), clara: hacer(capas.clara), alfa: capas.clara.alfa,
-        alto: TAM_MALLA * (m.tam || 1), rumbo: m.rumbo, suelo: !!m.suelo };
-    }
-    geometrias.set(clave, res);
-    return res;
-  }
-
-  /** Malla 3D de la unidad (su modelo o su clase) o, si no tiene, una figura simple. */
-  function cuerpoDe(u) {
-    const id = M3 ? M3.mallaPara(u) : null;
-    const geo = id ? geometriaDe(id, u.bando) : null;
-    const g = new THREE.Group();
-    const materiales = [];
-    if (geo) {
-      if (geo.opaca) {
-        const mat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.75, metalness: 0.1 });
-        materiales.push(mat);
-        g.add(new THREE.Mesh(geo.opaca, mat));
-      }
-      if (geo.clara) {
-        const mat = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: geo.alfa, depthWrite: false, side: THREE.DoubleSide });
-        materiales.push(mat);
-        g.add(new THREE.Mesh(geo.clara, mat));
-      }
-      if (geo.rumbo != null) g.rotation.y = -geo.rumbo * Math.PI / 180;
-      return { g, materiales, alto: geo.alto, giraFijo: geo.rumbo != null, modelo3d: true };
-    }
-    const color = L.colorBando(u.bando);
-    const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.25 });
-    g.add(new THREE.Mesh(formas[u.tipo] || formas.terrestre, mat));
-    return { g, materiales: [mat], alto: 1.2 * escala, giraFijo: false, modelo3d: false, colorBase: color };
-  }
+  const { cuerpoDe } = crearMallas(escala);  // el modelo 3D de cada unidad (replay3d_mallas.js)
 
   const objetos = new Map();
   const grupoUnidades = new THREE.Group();
@@ -419,9 +269,8 @@ async function iniciar() {
       const p = document.createElement("p");
       p.textContent = c.hora ? `${c.hora} · ${l}` : l;
       caja.prepend(p);
-      ultimasNovedades.unshift(p.textContent);
+      video.novedad(p.textContent);
     }
-    ultimasNovedades.length = Math.min(ultimasNovedades.length, 4);
     while (caja.children.length > 60) caja.lastChild.remove();
   }
 
@@ -556,39 +405,7 @@ async function iniciar() {
     $("ficha").hidden = true;
     vaciar(rutaSeguido);
   }
-  const ESTADOS = { activa: "Operativa", destruida: "Destruida", averiada: "Averiada", retirada: "Retirada" };
-  function llenarFicha(u) {
-    if (!u) return;
-    const f = fichas[u.id] || {};
-    $("ficha-nombre").textContent = u.nombre;
-    $("ficha-nombre").style.color = u.bando === "azul" ? "#93c5fd" : u.bando === "rojo" ? "#fca5a5" : "#e6edf3";
-    $("ficha-tipo").textContent = `${f.tipo_nombre || u.clase || u.tipo} · bando ${u.bando}`;
-    const fuerza = Math.max(0, Math.min(100, Math.round(u.fuerza ?? 0)));
-    const filas = [["Fuerza", `${fuerza} %`], ["Estado", ESTADOS[u.estado] || u.estado || "—"]];
-    if (u.tipo === "aerea" && f.aeronaves > 1) filas.push(["Aeronaves", String(f.aeronaves)]);
-    if (f.velocidad_kmh) filas.push(["Velocidad", `${f.velocidad_kmh} km/h`]);
-    if (f.alcance_km) filas.push(["Alcance de armas", `${f.alcance_km} km`]);
-    if (f.deteccion_km) filas.push(["Detección", `${f.deteccion_km} km`]);
-    const ms = L.misionesDe(misiones, u.id);
-    if (ms.length) filas.push(["Misión", ms.map((m) => `${m.rol_nombre}${m.nombre ? ` (${m.nombre})` : ""}`).join("; ")]);
-    filas.push(["Posición", `${u.lat.toFixed(3)}, ${u.lon.toFixed(3)}`]);
-    const dl = $("ficha-datos");
-    dl.textContent = "";
-    for (const [k, v] of filas) {
-      const dt = document.createElement("dt"), dd = document.createElement("dd");
-      dt.textContent = k;
-      dd.textContent = v;
-      if (k === "Fuerza") {
-        const b = document.createElement("div"), sp = document.createElement("span");
-        b.className = "barra-fuerza";
-        sp.style.width = `${fuerza}%`;
-        sp.style.background = fuerza > 60 ? "#3fb950" : fuerza > 30 ? "#d29922" : "#f85149";
-        b.appendChild(sp);
-        dd.appendChild(b);
-      }
-      dl.append(dt, dd);
-    }
-  }
+  const llenarFicha = (u) => pintarFicha(u, fichas, misiones);  // replay3d_ficha.js
   /** Unidad mas cercana al punto de la pantalla (a menos de 18 px de su modelo o de su nombre). */
   function unidadEnPantalla(x, y) {
     const r = render.domElement.getBoundingClientRect();
@@ -644,109 +461,15 @@ async function iniciar() {
     camara.position.add(delta);
   }
 
-  // ---------------------------------------------------------------- grabar en video
-  let grabador = null;
-  const ultimasNovedades = [];
-  function tipoVideo() {
-    const tipos = ["video/mp4;codecs=avc1.640028", "video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"];
-    return window.MediaRecorder ? tipos.find((x) => MediaRecorder.isTypeSupported(x)) || null : null;
-  }
-  function grabar() {
-    if (grabador) return grabador.terminar();
-    const tipo = tipoVideo();
-    if (!tipo) {
-      aviso("Este navegador no puede grabar video.");
-      setTimeout(() => aviso(""), 3000);
-      return;
-    }
-    const fuente = render.domElement;
-    const lienzo = document.createElement("canvas");
-    const k = Math.min(1, 1920 / fuente.width);
-    lienzo.width = Math.round(fuente.width * k) & ~1;
-    lienzo.height = Math.round(fuente.height * k) & ~1;
-    const rec = new MediaRecorder(lienzo.captureStream(30), { mimeType: tipo, videoBitsPerSecond: 12e6 });
-    const trozos = [];
-    rec.ondataavailable = (e) => { if (e.data.size) trozos.push(e.data); };
-    rec.onstop = () => {
-      const blob = new Blob(trozos, { type: tipo.split(";")[0] });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      const nombre = (rep.escenario.nombre || "ejercicio").replace(/[^\p{L}\p{N}-]+/gu, "_");
-      a.download = `Repeticion_3D_${nombre}.${tipo.includes("mp4") ? "mp4" : "webm"}`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-    };
-    grabador = {
-      rec, lienzo, g: lienzo.getContext("2d"), fin: null,
-      terminar() {
-        if (rec.state !== "inactive") rec.stop();
-        grabador = null;
-        $("btn-grabar").classList.remove("grabando");
-        $("btn-grabar").textContent = "⏺ Grabar video";
-      },
-    };
-    $("btn-grabar").classList.add("grabando");
-    $("btn-grabar").textContent = "⏹ Detener grabación";
-    ultimasNovedades.length = 0;
-    irA(0);
-    jugando = true;
-    $("btn-play").textContent = "⏸ Pausa";
-    rec.start(1000);
-  }
-  /** Copia la escena al lienzo del video y le dibuja encima la hora, el marcador, el clima y las ultimas novedades. */
-  function componer(ahora) {
-    const { g, lienzo } = grabador;
-    const W = lienzo.width, H = lienzo.height, s = H / 1080;
-    g.drawImage(render.domElement, 0, 0, W, H);
-    const caja = (x, y, w, h) => {
-      g.fillStyle = "rgba(13,17,23,.82)";
-      g.beginPath();
-      g.roundRect(x, y, w, h, 10 * s);
-      g.fill();
-    };
-    g.textBaseline = "middle";
-    const titulo = rep.escenario.nombre || "";
-    g.font = `600 ${30 * s}px Segoe UI, sans-serif`;
-    const anchoTit = g.measureText(titulo).width;
-    g.font = `500 ${24 * s}px Segoe UI, sans-serif`;
-    const anchoClima = g.measureText($("clima").textContent).width;
-    caja(24 * s, 24 * s, anchoTit + anchoClima + 480 * s, 64 * s);
-    g.fillStyle = "#e6edf3";
-    g.font = `600 ${30 * s}px Segoe UI, sans-serif`;
-    g.fillText(titulo, 44 * s, 56 * s);
-    let x = 44 * s + anchoTit + 28 * s;
-    g.font = `700 ${36 * s}px Segoe UI, sans-serif`;
-    g.fillText($("hora").textContent, x, 56 * s);
-    x += 120 * s;
-    g.font = `600 ${28 * s}px Segoe UI, sans-serif`;
-    g.fillStyle = "#60a5fa";
-    const az = `AZUL ${$("pts-azul").textContent}`;
-    g.fillText(az, x, 56 * s);
-    x += g.measureText(az).width + 22 * s;
-    g.fillStyle = "#f87171";
-    const ro = `ROJO ${$("pts-rojo").textContent}`;
-    g.fillText(ro, x, 56 * s);
-    x += g.measureText(ro).width + 22 * s;
-    g.fillStyle = "#c9d1d9";
-    g.font = `500 ${24 * s}px Segoe UI, sans-serif`;
-    g.fillText($("clima").textContent, x, 56 * s);
-    if (ultimasNovedades.length) {
-      g.font = `500 ${21 * s}px Segoe UI, sans-serif`;
-      const lineas = ultimasNovedades.slice(0, 4);
-      const ancho = Math.min(W * 0.5, Math.max(...lineas.map((l) => g.measureText(l).width)) + 36 * s);
-      const alto = lineas.length * 32 * s + 20 * s;
-      caja(W - ancho - 24 * s, H - alto - 56 * s, ancho, alto);
-      g.fillStyle = "#e6edf3";
-      lineas.forEach((l, k) => g.fillText(l, W - ancho - 6 * s, H - alto - 56 * s + 26 * s + k * 32 * s, ancho - 36 * s));
-    }
-    g.font = `500 ${16 * s}px Segoe UI, sans-serif`;
-    g.fillStyle = "rgba(230,237,243,.85)";
-    g.fillText($("atribucion").textContent, 24 * s, H - 24 * s);
-    if (!jugando && grabador.fin == null) grabador.fin = ahora + 2500;  // al terminar deja ver las ultimas explosiones
-    if (grabador.fin != null && ahora >= grabador.fin) grabador.terminar();
-  }
+  // grabar en video (replay3d_video.js)
+  const video = crearGrabador({
+    fuente: () => render.domElement, nombre: () => rep.escenario.nombre, jugando: () => jugando,
+    empezar() {
+      irA(0);
+      jugando = true;
+      $("btn-play").textContent = "⏸ Pausa";
+    },
+  });
 
   // ---------------------------------------------------------------- objetivos en el terreno
   const GEO_CIRCULO = new THREE.BufferGeometry().setFromPoints(
@@ -1067,7 +790,7 @@ async function iniciar() {
     medida.fps = (medida.n * 1000) / (ahora - medida.desde);
     medida.n = 0;
     medida.desde = ahora;
-    if (modoCalidad !== "auto" || grabador) return;
+    if (modoCalidad !== "auto" || video.activo()) return;
     const nuevo = L.calidadSegun(medida.fps, nivelCalidad);
     if (nuevo === nivelCalidad) return;
     nivelCalidad = nuevo;
@@ -1144,7 +867,7 @@ async function iniciar() {
     const rayo = clima.actualizar(ahora, controles.target, Math.min(220, Math.max(6, camara.position.distanceTo(controles.target) * 0.9)));
     if (luzActual) hemi.intensity = luzActual.ambiente + rayo;
     render.render(escena, camara);
-    if (grabador) componer(ahora);
+    if (video.activo()) video.componer(ahora);
     requestAnimationFrame(cuadroAnimado);
   }
 
@@ -1156,7 +879,7 @@ async function iniciar() {
     disparos.limpiar();
     mostrados.clear();
     $("lista-novedades").textContent = "";
-    ultimasNovedades.length = 0;
+    video.limpiarNovedades();
     actualizar();
   }
   function alternarJuego() {
@@ -1184,7 +907,7 @@ async function iniciar() {
   $("nombres").addEventListener("change", actualizar);
   $("alcances").addEventListener("change", actualizar);
   $("rutas").addEventListener("change", mostrarRutas);
-  $("btn-grabar").addEventListener("click", grabar);
+  $("btn-grabar").addEventListener("click", () => video.alternar());
   $("btn-vista").addEventListener("click", vistaGeneral);
   // panel de novedades: se oculta y se muestra con el boton (o la × del panel); se recuerda la eleccion
   function verNovedades(ver) {
@@ -1221,7 +944,7 @@ async function iniciar() {
       presentacion: !!presentacion, detras, enVivo, deteccionesReales, cuadros: cuadros.length, calidad: nivelCalidad, fps: medida.fps }),
     forzarClima(c) { climaForzado = c; claveLuz = ""; aplicarLuz(); },
     estado: () => ({ seguido, disparos: disparos.vivos.length, cupulas: [...cupulas.values()].filter((c) => c && c.g.visible).length,
-      rutas: rutasTodas.children.length, luz: luzActual, clima: $("clima").textContent, grabando: !!grabador, tipoVideo: tipoVideo() }),
+      rutas: rutasTodas.children.length, luz: luzActual, clima: $("clima").textContent, grabando: video.activo(), tipoVideo: video.tipoVideo() }),
     mirar(lat, lon, km, aire = false) {  // para las pruebas: acerca la camara a un punto (o a la altura de vuelo)
       const q = L.proyectar(lat, lon, lim), y = alturaKm(lat, lon) + (aire ? ALTURA_AVION_KM : 0);
       controles.target.set(q.x, y, q.z);
