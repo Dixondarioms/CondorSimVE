@@ -565,7 +565,7 @@ function Test-ReglaFirewall {
 }
 
 function Open-Firewall($esAdmin) {
-    Write-Paso "Cortafuegos de Windows (puerto TCP $Puerto para los alumnos de la red local)"
+    Write-Paso "Cortafuegos de Windows (puerto TCP $Puerto para los equipos de la red local)"
     $comando = "netsh advfirewall firewall add rule name=`"$NombreReglaFw`" dir=in action=allow protocol=TCP localport=$Puerto"
     if (Test-ReglaFirewall) { Write-Ok "La regla '$NombreReglaFw' ya existe."; return }
     if (-not $esAdmin) {
@@ -700,7 +700,7 @@ Open-Firewall $esAdmin
 
 Write-Host ""
 Write-Host "Instalación terminada." -ForegroundColor Green
-Write-Host "  - Para arrancar: doble clic en el acceso directo 'Condor' (o en iniciar.cmd)."
+Write-Host "  - Para arrancar: doble clic en el acceso directo '$NombreApp' (o en iniciar.cmd)."
 Write-Host "  - Se abre ${Esquema}://localhost:$Puerto/ ; los alumnos entran por ${Esquema}://<ip-de-este-equipo>:$Puerto/"
 Write-Host "  - Para parar el servidor: cerrar su ventana o ejecutar detener.cmd."
 if (-not $Servicio) { Write-Host "  - Para que arranque solo con Windows: instalar.cmd -Servicio (como administrador)." }
