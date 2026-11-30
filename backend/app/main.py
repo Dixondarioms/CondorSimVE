@@ -5,14 +5,39 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import auth as auth_mod
 from app import candado, reloj, respaldo, state
+from app import perfil as perfil_mod
 from app.db import SessionLocal, init_db
 from app.engine import plataformas
-from app.routers import auth, banco, catalogo, ciber, clima, escenarios, evaluacion, graficos, grupos, misiones, naciones, objetivos, ordenes, planes, plantillas, pmi, pmo, tiem, terreno, unidades, usuarios, ws, zonas
+from app.routers import (
+    auth,
+    banco,
+    catalogo,
+    ciber,
+    clima,
+    escenarios,
+    evaluacion,
+    graficos,
+    grupos,
+    misiones,
+    naciones,
+    objetivos,
+    ordenes,
+    planes,
+    plantillas,
+    pmi,
+    pmo,
+    terreno,
+    tiem,
+    unidades,
+    usuarios,
+    ws,
+    zonas,
+)
 from app.terreno import get_terreno
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent.parent / "frontend"
@@ -143,4 +168,14 @@ app.mount("/static", StaticFiles(directory=FRONTEND_DIR / "static"), name="stati
 
 @app.get("/")
 def index():
-    return FileResponse(FRONTEND_DIR / "index.html")
+    if not perfil_mod.operaciones():
+        return FileResponse(FRONTEND_DIR / "index.html")
+    # CondorVeOperaciones: la misma pagina con su nombre y sin lo de aula (app/perfil.py)
+    html = (FRONTEND_DIR / "index.html").read_text(encoding="utf-8")
+    return HTMLResponse(perfil_mod.pagina_inicio(html))
+
+
+@app.get("/api/perfil")
+def perfil():
+    """Perfil de la instalacion (entrenamiento u operaciones) y su nombre: lo usan las paginas sueltas."""
+    return perfil_mod.publico()

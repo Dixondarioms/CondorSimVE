@@ -9,6 +9,10 @@ setlocal
 title Condor - servidor
 cd /d "%~dp0backend"
 if exist ".env" call :leer_env ".env"
+rem perfil de la instalacion (CondorVeOperaciones trae backend\perfil.env con su nombre y su puerto)
+if exist "perfil.env" call :leer_env "perfil.env"
+if "%CONDOR_NOMBRE%"=="" set CONDOR_NOMBRE=Condor
+title %CONDOR_NOMBRE% - servidor
 if "%SIETE_PUERTO%"=="" if "%SIETE_HTTPS%"=="1" set SIETE_PUERTO=8443
 if "%SIETE_PUERTO%"=="" set SIETE_PUERTO=8001
 if "%SIETE_HOST%"=="" set SIETE_HOST=0.0.0.0
@@ -39,7 +43,7 @@ if /i not "%~1"=="/sin-navegador" (
     start "" /b cmd /c "timeout /t 5 /nobreak >nul & start "" "%ESQUEMA%://localhost:%SIETE_PUERTO%/""
 )
 
-echo Condor - Simulador de entrenamiento tactico y estrategico en tiempo real
+if /i "%CONDOR_NOMBRE%"=="Condor" (echo Condor - Simulador de entrenamiento tactico y estrategico en tiempo real) else (echo %CONDOR_NOMBRE% - Planificacion y prueba de planes de operaciones)
 echo Servidor en %ESQUEMA%://localhost:%SIETE_PUERTO%/  (en la red local: %ESQUEMA%://^<ip-de-este-equipo^>:%SIETE_PUERTO%/)
 if "%SIETE_HTTPS%"=="1" echo HTTPS con certificado autofirmado: el navegador avisara la primera vez ^(ver README, seccion HTTPS^).
 echo Cierre esta ventana o ejecute detener.cmd para parar el servidor.
@@ -60,5 +64,6 @@ for /f "usebackq eol=# tokens=1,* delims==" %%a in (%1) do (
     if /i "%%a"=="SIETE_PUERTO" if not defined SIETE_PUERTO set "SIETE_PUERTO=%%b"
     if /i "%%a"=="SIETE_HOST" if not defined SIETE_HOST set "SIETE_HOST=%%b"
     if /i "%%a"=="SIETE_HTTPS" if not defined SIETE_HTTPS set "SIETE_HTTPS=%%b"
+    if /i "%%a"=="CONDOR_NOMBRE" if not defined CONDOR_NOMBRE set "CONDOR_NOMBRE=%%b"
 )
 exit /b 0

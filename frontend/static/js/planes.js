@@ -65,8 +65,10 @@
       return;
     }
     opciones = await pedir(`/api/planes/opciones?escenario_id=${escenarioId}`);
+    let nombre = "Cóndor";
+    try { nombre = (await pedir("/api/perfil")).nombre || nombre; } catch (_) { /* nombre por defecto */ }
     $("titulo-escenario").textContent = `· ${opciones.escenario.nombre}`;
-    document.title = `Cóndor · Planes · ${opciones.escenario.nombre}`;
+    document.title = `${nombre} · Planes · ${opciones.escenario.nombre}`;
     const bandos = Object.keys(opciones.bandos);
     if (!bandos.length) {
       aviso("Su puesto no puede probar planes: lo hacen el director y, de su bando, el Comandante, el JEM, la A-3, la A-3 D/A o la A-2.");

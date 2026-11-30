@@ -98,7 +98,7 @@
         <label class="chk solo-instructor"><input type="checkbox" id="ver-archivados"><span>archivados</span></label>
         <button id="btn-nuevo-escenario" class="solo-instructor secundario" type="button">Nuevo</button>
         <button id="btn-plantillas" class="solo-instructor secundario" type="button" title="Crear un escenario a partir de uno precargado">Desde plantilla…</button>
-        <button id="btn-banco" class="solo-instructor secundario" type="button" title="Banco de pruebas: correr un escenario varias veces con la IA en los dos bandos y ver si sus pérdidas son creíbles">Banco de pruebas…</button>
+        <button id="btn-banco" class="solo-instructor secundario solo-aula" type="button" title="Banco de pruebas: correr un escenario varias veces con la IA en los dos bandos y ver si sus pérdidas son creíbles">Banco de pruebas…</button>
         <button id="btn-planes" class="solo-instructor secundario" type="button" title="Planificación: correr los planes de un bando muchas veces contra la IA enemiga y recibir recomendaciones para la operación">Probar planes…</button>
         <button id="btn-guardar-plantilla" class="solo-instructor secundario" type="button" title="Guardar las unidades, los objetivos y el clima actuales de este escenario como una plantilla reutilizable">Guardar como plantilla…</button>
         <button id="btn-conducir-azul" class="secundario" type="button" hidden title="Dar las órdenes del bando Azul como su comandante">Conducir Azul</button>
@@ -122,7 +122,7 @@
           <div id="menu-perfil" class="menu" hidden>
             <b id="mp-nombre"></b>
             <span id="mp-rol" class="sec"></span>
-            <button id="btn-primeros-pasos" type="button" class="secundario" hidden title="La lista de tareas para empezar">Primeros pasos</button>
+            <button id="btn-primeros-pasos" type="button" class="secundario solo-aula" hidden title="La lista de tareas para empezar">Primeros pasos</button>
             <button id="btn-voz" type="button" class="secundario" title="Leer las alertas en voz alta, como por radio">Avisos por voz…</button>
             <button id="btn-cambiar-clave" type="button" class="secundario">Cambiar contraseña</button>
             <button id="btn-logout" type="button" class="secundario">Cerrar sesión</button>
@@ -487,7 +487,7 @@
             <ul id="sup-cuadro" class="tiem-lista"></ul>
             <button id="btn-sup-abrir" type="button" class="secundario">Abrir la Supervisión (registro y órdenes fragmentarias)</button>
           </section>
-          <section class="bloque" id="sec-evaluacion">
+          <section class="bloque solo-aula" id="sec-evaluacion">
             <h2>Evaluación y legajo</h2>
             <p class="ayuda">La evaluación del trabajo de Estado Mayor del bando (pase el cursor por un indicador para ver
               cómo se calcula) y el legajo con el Problema Militar y todos los documentos, en el formato del TIEM.</p>
@@ -908,7 +908,7 @@
             <label class="chk"><input type="checkbox" id="dir-clima" checked><span>Efectos del clima y de las zonas meteorológicas</span></label>
             <label class="chk"><input type="checkbox" id="dir-fuego" checked><span>Fuego automático (patrullas, antiaérea, destructores)</span></label>
             <label class="chk" title="Cada aeronave tiene su IFF: encendido, la escucha enemiga la oye de lejos; apagado, la antiaérea propia con armas libres no la distingue de un enemigo y le tira"><input type="checkbox" id="dir-fuego-amigo"><span>Fuego amigo e IFF (la antiaérea propia con armas libres tira a las aeronaves propias con el IFF apagado)</span></label>
-            <label class="chk"><input type="checkbox" id="dir-practica"><span>Ejercicio de práctica: el alumno maneja el reloj (pone en marcha, detiene y cambia la velocidad)</span></label>
+            <label class="chk solo-aula"><input type="checkbox" id="dir-practica"><span>Ejercicio de práctica: el alumno maneja el reloj (pone en marcha, detiene y cambia la velocidad)</span></label>
             <label class="chk" title="Lo que detecta una unidad lejos de la red (bases, radares, centros de comunicaciones y unidades conectadas) o dentro de una interferencia enemiga no lo ve su bando"><input type="checkbox" id="dir-enlace"><span>Imagen común por enlace de datos (solo se comparte lo que ven las unidades conectadas a la red)</span></label>
             <label class="mini" title="Con mar gruesa los helicópteros no calan el sonar, las sonoboyas y los sonares oyen menos, los buques chicos van más lentos y no se reabastece en el mar">Estado del mar<select id="dir-mar">
               <option value="calmo">Calmo</option><option value="moderado">Moderado</option><option value="grueso">Grueso</option><option value="muy_grueso">Muy grueso</option>
@@ -1172,9 +1172,9 @@
             <span id="rp-turno" class="contador"></span>
             <button id="rp-resumen" class="mini secundario" type="button">Resumen</button>
             <button id="rp-timeline" class="mini" type="button">Línea de tiempo</button>
-            <button id="rp-rubrica" class="mini" type="button" title="Indicadores de conducción por bando y por puesto, con observaciones automáticas">Rúbrica</button>
+            <button id="rp-rubrica" class="mini solo-aula" type="button" title="Indicadores de conducción por bando y por puesto, con observaciones automáticas">Rúbrica</button>
             <a id="rp-imprimible" class="enlace-boton" target="_blank" rel="noopener">Imprimible</a>
-            <a id="rp-diapositivas" class="enlace-boton" target="_blank" rel="noopener" title="Presentación automática para la sesión de análisis: una diapositiva por hora del ejercicio, resumen y evaluación">Diapositivas</a>
+            <a id="rp-diapositivas" class="enlace-boton solo-aula" target="_blank" rel="noopener" title="Presentación automática para la sesión de análisis: una diapositiva por hora del ejercicio, resumen y evaluación">Diapositivas</a>
             <button id="rp-replay" class="mini" type="button" title="Animación continua del ejercicio: movimientos (un cuadro cada 5 minutos simulados), combates, estelas y marcador">Replay</button>
             <a id="rp-word" class="enlace-boton" title="Informe posterior en Word con el formato institucional de la DIDA (para el legajo; Word lo guarda como PDF)">Informe DIDA (Word)</a>
             <a id="rp-3d" class="enlace-boton" target="_blank" rel="noopener" title="El ejercicio sobre el relieve en 3D, con la foto satelital: girar, acercar y reproducir">Replay 3D</a>

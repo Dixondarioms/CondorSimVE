@@ -223,3 +223,10 @@ label.mini { font-size: 10.5px; color: var(--texto-sec); }
 label.mini > select, label.mini > input { text-transform: none; letter-spacing: normal; font-size: 12.5px; color: var(--texto); }
 
 .enlace-dron.perdido { color: #ff8b98; border-left: 3px solid var(--rojo); padding-left: 6px; }
+
+/* ---------- perfil de operaciones (CondorVeOperaciones, backend/app/perfil.py) ----------
+ * Lo marcado «solo-aula» (evaluación, legajo, rúbrica, banco de realismo, primeros pasos, ejercicio de práctica) no
+ * aparece; la prueba de planes queda a la vista como botón principal. */
+html.perfil-operaciones .solo-aula,
+html.perfil-operaciones .primeros-pasos { display: none !important; }
+html.perfil-operaciones #btn-planes { background: var(--acento); color: #111; border-color: var(--acento); font-weight: 700; }

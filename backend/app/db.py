@@ -43,6 +43,7 @@ def cargar_env(ruta: Path = BASE_DIR / ".env", entorno=os.environ) -> list[str]:
 
 
 cargar_env()
+cargar_env(BASE_DIR / "perfil.env")  # perfil de la instalacion (CondorVeOperaciones: app/perfil.py)
 # SIMULADOR_DB permite apuntar a otro archivo SQLite (pruebas, copias) sin tocar el de produccion.
 DB_PATH = Path(os.environ.get("SIMULADOR_DB") or BASE_DIR / "simulador_fenix.db")
 

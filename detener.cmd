@@ -9,6 +9,11 @@ if exist "%~dp0backend\.env" (
         if /i "%%a"=="SIETE_HTTPS" if not defined SIETE_HTTPS set "SIETE_HTTPS=%%b"
     )
 )
+if exist "%~dp0backend\perfil.env" (
+    for /f "usebackq eol=# tokens=1,* delims==" %%a in ("%~dp0backend\perfil.env") do (
+        if /i "%%a"=="SIETE_PUERTO" if not defined SIETE_PUERTO set "SIETE_PUERTO=%%b"
+    )
+)
 if "%SIETE_PUERTO%"=="" if "%SIETE_HTTPS%"=="1" set SIETE_PUERTO=8443
 if "%SIETE_PUERTO%"=="" set SIETE_PUERTO=8001
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^

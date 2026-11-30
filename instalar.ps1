@@ -83,6 +83,8 @@ $Raiz = $PSScriptRoot
 $Backend = Join-Path $Raiz 'backend'
 $VenvPython = Join-Path $Backend 'venv\Scripts\python.exe'
 $ArchivoEnv = Join-Path $Backend '.env'
+# perfil de la instalacion: CondorVeOperaciones trae backend\perfil.env con su nombre (CONDOR_NOMBRE) y su puerto
+$ArchivoPerfil = Join-Path $Backend 'perfil.env'
 $Icono = Join-Path $Raiz 'frontend\static\img\icono_escritorio.ico'
 $NombreTarea = 'Condor Servidor'
 $NombreAcceso = 'Condor.lnk'
@@ -143,8 +145,9 @@ function Invoke-Nativo {
 function Import-ArchivoEnv {
     # Carga backend\.env en el entorno de este proceso sin pisar las variables ya definidas, para que
     # el script y los comandos de Python vean la base de datos y el puerto configurados.
-    if (-not (Test-Path $ArchivoEnv)) { return }
-    foreach ($linea in @(Get-Content $ArchivoEnv -Encoding UTF8)) {
+    foreach ($archivo in @($ArchivoEnv, $ArchivoPerfil)) {
+    if (-not (Test-Path $archivo)) { continue }
+    foreach ($linea in @(Get-Content $archivo -Encoding UTF8)) {
         $l = "$linea".Trim()
         if (-not $l -or $l.StartsWith('#') -or $l -notmatch '^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$') { continue }
         $clave = $Matches[1]; $valor = $Matches[2].Trim()
@@ -152,6 +155,7 @@ function Import-ArchivoEnv {
             $valor = $valor.Substring(1, $valor.Length - 2)
         }
         if (-not [Environment]::GetEnvironmentVariable($clave)) { [Environment]::SetEnvironmentVariable($clave, $valor) }
+    }
     }
 }
 
@@ -194,7 +198,11 @@ Import-ArchivoEnv
 if ($Https -and -not $env:SIETE_PUERTO) { $env:SIETE_PUERTO = '8443' }
 $Puerto = if ($env:SIETE_PUERTO) { [int]$env:SIETE_PUERTO } else { 8001 }
 $Esquema = if ($Https -or $env:SIETE_HTTPS -eq '1') { 'https' } else { 'http' }
-$NombreReglaFw = "Condor servidor (TCP $Puerto)"
+$NombreApp = if ($env:CONDOR_NOMBRE) { $env:CONDOR_NOMBRE } else { 'Condor' }
+$NombreTarea = "$NombreApp Servidor"
+$NombreAcceso = "$NombreApp.lnk"
+$NombreReglaFw = "$NombreApp servidor (TCP $Puerto)"
+if ($env:CONDOR_CODIGO_ZIP) { $CodigoZipUrl = $env:CONDOR_CODIGO_ZIP }
 
 # ------------------------------------------------------------------ 1. Python
 function Find-Python {
@@ -480,7 +488,7 @@ function New-AccesoDirecto {
     $acceso = $shell.CreateShortcut($ruta)
     $acceso.TargetPath = Join-Path $Raiz 'iniciar.cmd'
     $acceso.WorkingDirectory = $Raiz
-    $acceso.Description = 'Cóndor - Simulador de entrenamiento táctico y estratégico en tiempo real'
+    $acceso.Description = if ($NombreApp -eq 'Condor') { 'Cóndor - Simulador de entrenamiento táctico y estratégico en tiempo real' } else { "$NombreApp - Planificación y prueba de planes de operaciones" }
     if (Test-Path $Icono) { $acceso.IconLocation = "$Icono,0" }
     $acceso.WindowStyle = 7  # minimizada: la consola del servidor no estorba
     $acceso.Save()
