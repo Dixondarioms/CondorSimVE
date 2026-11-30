@@ -72,8 +72,8 @@ diapositivas, legajo, OTA), duplicar y comparar, guardar como plantilla, archiva
 | 10 alumnos, 6 horas simuladas | 0,12 s | 0,5 s | 0 |
 | 30 alumnos a la vez (prueba de esfuerzo) | 0,34 s | 2,0 s | 0 |
 
-El servidor tarda unos 10 segundos en encender y usa unos 850 MB de memoria (casi todo es el terreno con sus
-alturas). La memoria no crece con el uso.
+El servidor tarda unos 10 segundos en encender. Usaba unos 850 MB de memoria (casi todo, el terreno); tras la
+mejora 3, unos 220 MB en reposo y 256 MB con 30 alumnos. La memoria no crece con el uso.
 
 ## 5. Lo que conviene mejorar (no se cambió: necesita su decisión)
 
@@ -87,8 +87,11 @@ alturas). La memoria no crece con el uso.
    velocidad y adelantar una hora) lo manejan el director y el Comandante o el JEM de cada bando; las demás
    reparticiones ya no ven esos controles ni pueden usarlos. Un alumno solo con cuenta de Comandante sigue
    practicando como antes.
-3. **Memoria (tablet).** 850 MB está bien en una PC, pero es mucho para la tablet. Se puede leer el terreno por
-   partes, solo lo que se usa.
+3. ~~**Memoria (tablet).**~~ **Hecho (29-11-2026).** El mapa de clases de terreno y de carreteras se guarda en
+   bloques: los que son todo mar o todo "sin carretera" ocupan un solo número y el resto va comprimido; solo se abren
+   los que se consultan. El servidor en reposo pasó de 843 MB a 219 MB, y con 30 alumnos de 880 MB a 256 MB, con la
+   misma velocidad. Se comprobó que cada celda vale exactamente lo mismo que antes y que las rutas calculadas no
+   cambian.
 4. **Ejercicios muy grandes.** Con 27 unidades cada segundo del reloj toma una fracción de segundo; con más de 100
    unidades y 30 alumnos el servidor puede quedarse corto. Si se planean ejercicios así, conviene pasar el cálculo
    del reloj a un proceso aparte.

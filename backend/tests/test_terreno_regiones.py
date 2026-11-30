@@ -80,3 +80,23 @@ def test_endpoint_mapas_lista_las_regiones_de_mas_a_menos_detallada(api, monkeyp
         assert [m["id"] for m in mapas] == ["detalle", "continente"]
         assert mapas[0] == {"id": "detalle", "nombre": "Detalle", "bbox": [-70.0, 5.0, -65.0, 10.0], "z": 8, "z_min": 6, "metros_por_pixel": 100, "satelite": None}
     assert api(None).get("/api/terreno/mapas").status_code in (401, 403)
+
+
+def test_la_grilla_en_bloques_lee_exactamente_lo_mismo_que_los_bytes():
+    """Clases y carreteras se guardan en bloques (los uniformes como un solo numero, el resto comprimido): ocupan una
+    fraccion de la memoria y cada celda vale lo mismo que antes, tambien en los bordes y al vaciarse los abiertos."""
+    import random
+
+    from app.terreno import Teselada
+
+    rnd = random.Random(7)
+    ancho, alto = 600, 530  # bordes que no completan un bloque
+    datos = bytearray(ancho * alto)  # casi todo 0 (mar): bloques uniformes
+    for _ in range(4000):  # manchas de otras clases en la primera franja; abajo a la izquierda queda mar abierto
+        datos[rnd.randrange(256 * ancho)] = rnd.randrange(1, 7)
+    for y in range(300, 530):  # un bloque entero de otro valor uniforme
+        datos[y * ancho + 512:y * ancho + 600] = bytes([4]) * 88
+    t = Teselada(bytes(datos), ancho, alto)
+    t.MAX_BLOQUES = 2  # se vacian los abiertos a cada rato
+    assert len(t) == len(datos) and all(t[i] == datos[i] for i in range(len(datos)))
+    assert any(type(b) is int and b == 0 for b in t.bloques) and t.bytes_en_memoria() < len(datos)

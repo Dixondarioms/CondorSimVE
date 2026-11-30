@@ -42,6 +42,52 @@ OCULTAMIENTO = {
 }
 
 
+class Teselada:
+    """Grilla de un byte por celda (clases de terreno, carreteras) guardada en bloques de LADO x LADO celdas: el bloque
+    que es todo igual (mar abierto, campo sin carreteras) es un solo numero y los demas van comprimidos; solo se
+    descomprimen los que se consultan (los ultimos MAX_BLOQUES). La region America ocupaba 400 MB descomprimida y el
+    mundo 180 MB; asi, unos pocos MB. Se lee igual que los bytes de antes: grilla[indice]."""
+
+    LADO = 256
+    MAX_BLOQUES = 400  # bloques descomprimidos a mano (64 KB cada uno: a lo sumo 25 MB por grilla)
+
+    def __init__(self, datos: bytes, ancho: int, alto: int):
+        self.ancho, self.alto = ancho, alto
+        lado = self.LADO
+        self.por_fila = -(-ancho // lado)
+        self.bloques: list = []
+        vista = memoryview(datos)
+        for by in range(0, alto, lado):
+            for bx in range(0, ancho, lado):
+                w = min(lado, ancho - bx)
+                filas = [vista[(y * ancho + bx):(y * ancho + bx + w)] for y in range(by, min(by + lado, alto))]
+                primero = filas[0][0]
+                if all(f.tobytes().count(primero) == w for f in filas):  # todo el bloque vale lo mismo
+                    self.bloques.append(primero)
+                else:
+                    self.bloques.append((w, zlib.compress(b"".join(filas), 1)))
+        self._abiertos: dict[int, tuple[int, bytes]] = {}
+
+    def __getitem__(self, i: int) -> int:
+        y, x = divmod(i, self.ancho)
+        k = (y // self.LADO) * self.por_fila + x // self.LADO
+        b = self.bloques[k]
+        if type(b) is int:
+            return b
+        abierto = self._abiertos.get(k)
+        if abierto is None:
+            if len(self._abiertos) >= self.MAX_BLOQUES:
+                self._abiertos = {}  # se reemplaza entero (seguro entre hilos): los que se usan se abren de nuevo
+            abierto = self._abiertos[k] = (b[0], zlib.decompress(b[1]))
+        return abierto[1][(y % self.LADO) * abierto[0] + x % self.LADO]
+
+    def __len__(self) -> int:
+        return self.ancho * self.alto
+
+    def bytes_en_memoria(self) -> int:
+        return sum(len(b[1]) for b in self.bloques if type(b) is not int) + len(self._abiertos) * self.LADO ** 2
+
+
 class Grilla:
     """Grilla de clases de una region: teselas [x0, x0+ancho/256) x [y0, y0+alto/256) del zoom z."""
 
@@ -191,8 +237,10 @@ def _cargar_grilla(carpeta: Path) -> Grilla | None:
     if elev_path.exists() and "elev_paso" in meta:
         elevacion = memoryview(zlib.decompress(elev_path.read_bytes())).cast("h")  # int16 little endian (Windows/Linux x86)
     vias_path = carpeta / "vias.bin.z"
-    vias = zlib.decompress(vias_path.read_bytes()) if vias_path.exists() else None
-    return Grilla(meta, zlib.decompress(datos_path.read_bytes()), elevacion, vias)
+    ancho, alto = int(meta["ancho"]), int(meta["alto"])
+    # clases y carreteras en bloques (Teselada): solo se descomprime lo que se consulta
+    vias = Teselada(zlib.decompress(vias_path.read_bytes()), ancho, alto) if vias_path.exists() else None
+    return Grilla(meta, Teselada(zlib.decompress(datos_path.read_bytes()), ancho, alto), elevacion, vias)
 
 
 @lru_cache(maxsize=1)
