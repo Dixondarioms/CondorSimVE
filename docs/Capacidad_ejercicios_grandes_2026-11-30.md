@@ -4,10 +4,9 @@ Se armaron ejercicios más grandes que cualquier plantilla, copiando las unidade
 iguales) y desplazándolas unos kilómetros: **110, 196 y 368 unidades**. Se midió el motor solo y con alumnos
 conectados, con la IA apagada y con la IA conduciendo los dos bandos.
 
-Equipo de prueba: computadora portátil con Intel Core i3-1215U (bajo consumo). **Importante:** durante las pruebas el
-procesador trabajó entre el 62 % y el 77 % de su velocidad nominal y se frenaba más con el esfuerzo sostenido; ayer
-rendía unas 3 veces más. Los tiempos absolutos dependen mucho del estado del equipo: hay que leerlos como orden de
-magnitud y compararlos entre sí.
+Equipo de prueba: computadora portátil con Intel Core i3-1215U (bajo consumo). **Importante:** las secciones 1 a 3 se
+midieron con Windows en modo de ahorro de energía (el procesador al 62–77 % de su velocidad nominal); la sección 4,
+ya en «Mejor rendimiento». Los tiempos dependen mucho del estado del equipo: hay que leerlos como orden de magnitud.
 
 ## 1. El motor solo (sin pantallas conectadas)
 
@@ -59,20 +58,40 @@ tiempo de espera con 357 unidades y 30 alumnos.
   (antes cada refresco lo rearmaba, porque el reloj guarda cada segundo). Las órdenes y cambios siempre fuerzan un
   mapa nuevo.
 
-## 4. Recomendaciones para el aula
+## 4. Con el equipo en «Mejor rendimiento»
 
-1. **El equipo servidor:** enchufado, en modo de energía «Mejor rendimiento» y bien ventilado. Un portátil de bajo
-   consumo se frena con el esfuerzo sostenido; una PC de escritorio rinde mucho más.
+Windows estaba en el modo de energía **«Mejor eficiencia energética»** (el más lento) también enchufado: el procesador
+rendía al 62 % de su velocidad nominal. Con el usuario de acuerdo, se pasó a **«Mejor rendimiento» cuando está
+enchufado** (con batería quedó como estaba): con esfuerzo rinde ahora al 172–184 % (casi 3 veces más). Para volver
+atrás: Configuración → Sistema → Energía y batería → Modo de energía.
+
+Con alumnos conectados (cada uno refresca cada 15 s y da una orden cada 30 s), 2 minutos reales por prueba:
+
+| Ejercicio | Alumnos | Velocidad | Respuesta típica | El reloj llega al | Mapa en vivo |
+|---|---|---|---|---|---|
+| 61 unidades + IA (Ataque 3 de enero) | 30 | 60× | 0,7 s | 90 % | cada 4–5 s |
+| 110 unidades + IA (Guri) | 30 | 60× | 0,8 s | 87 % | cada 5–6 s |
+| 191 unidades sin IA | 30 | 60× | 1,1 s | 77 % | cada 8–10 s |
+| 191 unidades + IA | 10 | 10× | 0,7 s | 98 % | cada 6–7 s |
+| 357 unidades sin IA | 10 | 60× | 1,8 s | 68 % | cada 7–8 s |
+| 357 unidades sin IA | 30 | 10× | 5,6 s | 28 % | cada 12–15 s |
+| 357 unidades + IA | 10 | 10× | 2,2 s | 54 % | cada 22 s |
+
+Cero errores en todas. (Con el modo lento, Guri con IA y 30 alumnos respondía en 14 s.)
+
+## 5. Recomendaciones para el aula
+
+1. **El equipo servidor:** enchufado y en modo de energía **«Mejor rendimiento»** (ya quedó así en esta
+   computadora), bien ventilado. Revisarlo también en la otra PC y en la tablet.
 2. **Tamaños con este equipo:**
-   - hasta ~60 unidades con IA, o ~120 sin IA: 30 alumnos a 60×;
-   - ~120 unidades con IA: mejor 10× o menos pantallas;
-   - ~200 unidades: sin IA y a 10×, o con IA y pocos puestos;
-   - más de 300 unidades: no recomendado con alumnos conectados en este equipo.
+   - hasta ~110 unidades, con o sin IA: 30 alumnos a 60×;
+   - ~200 unidades: sin IA, 30 alumnos a 60× (el mapa en vivo se actualiza cada 8–10 s); con IA, 10 alumnos a 10×;
+   - más de 300 unidades: solo con pocos puestos y sin IA; con toda la clase, no.
 3. Para ejercicios aún más grandes con toda la clase haría falta separar el motor en otro programa que use otro
    núcleo del procesador (Python usa uno solo por programa). Es un cambio grande (el estado en memoria del motor
    pasaría a la base de datos) y no se hizo.
 
-## 5. Otros hallazgos de esta prueba
+## 6. Otros hallazgos de esta prueba
 
 - Una búsqueda de archivos por todo el disco (`find /`), lanzada por una herramienta y sin el programa que la inició,
   llevaba desde el 29-11 a las 15:38 ocupando casi un núcleo del procesador. Se detuvo. Pudo haber restado
