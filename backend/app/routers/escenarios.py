@@ -1,3 +1,4 @@
+import asyncio
 import json
 import re
 from datetime import date, datetime, timezone
@@ -95,7 +96,9 @@ async def avanzar_turno(
         raise HTTPException(status_code=400, detail="El escenario ya finalizo")
     if not 1 <= n <= tiempo_real.MAX_ADELANTO_H:
         raise HTTPException(status_code=400, detail=f"Se adelantan entre 1 y {tiempo_real.MAX_ADELANTO_H} horas de una vez")
-    informe = tiempo_real.paso(db, esc, n * 3600.0)
+    # en un hilo aparte (hasta 24 h simuladas): el servidor sigue atendiendo; el turno del motor ya lo tiene este
+    # pedido (app/candado.py), asi el reloj no corre a la vez
+    informe = await asyncio.to_thread(tiempo_real.paso, db, esc, n * 3600.0)
     db.commit()
     await manager.difundir_alertas(esc.id, informe.alertas)
     await manager.difundir_chats(esc.id, informe.chats)

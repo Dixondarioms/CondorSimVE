@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import auth as auth_mod
-from app import reloj, respaldo
+from app import candado, reloj, respaldo
 from app.db import SessionLocal, init_db
 from app.engine import plataformas
 from app.routers import auth, banco, catalogo, ciber, clima, escenarios, evaluacion, graficos, grupos, misiones, naciones, objetivos, ordenes, plantillas, pmi, pmo, tiem, terreno, unidades, usuarios, ws, zonas
@@ -80,6 +80,16 @@ async def solo_lectura(request: Request, call_next):
             and not request.url.path.startswith("/api/auth/")):
         return JSONResponse(status_code=403, content={"detail": "Esta ventana esta en solo lectura"})
     return await call_next(request)
+
+
+@app.middleware("http")
+async def turno_del_motor(request: Request, call_next):
+    """Lo que escribe en un ejercicio espera a que termine el paso del reloj en curso (y el reloj, a que termine la
+    escritura): app/candado.py. Las lecturas no esperan."""
+    if request.method in _METODOS_DE_LECTURA or not request.url.path.startswith("/api/escenarios/"):
+        return await call_next(request)
+    async with candado.motor():
+        return await call_next(request)
 
 
 @app.middleware("http")

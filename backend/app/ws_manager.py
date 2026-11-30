@@ -1,3 +1,4 @@
+import asyncio
 from dataclasses import dataclass
 
 from fastapi import WebSocket
@@ -25,6 +26,7 @@ class ConnectionManager:
 
     def __init__(self) -> None:
         self._conexiones: dict[int, list[Conexion]] = {}
+        self._tareas: set = set()
 
     def conexiones(self, escenario_id: int) -> list[Conexion]:
         return list(self._conexiones.get(escenario_id, []))
@@ -43,13 +45,43 @@ class ConnectionManager:
         if conexion in lista:
             lista.remove(conexion)
 
+    def difundir_tras_accion(self, db: Session, escenario: Escenario, usuario) -> asyncio.Task:
+        """Despues de lo que hace un usuario: si es un alumno, a su bando al instante (difundir_estado con solo_bando);
+        si es el director, a todos. Se hace aparte, con su propia sesion, cuando el pedido ya respondio: asi el pedido
+        suelta enseguida el turno del motor (app/candado.py) y el reloj no espera detras del reenvio. Devuelve la
+        tarea (las pruebas la esperan)."""
+        rol = getattr(usuario, "rol", None)
+        bando = rol if state.es_bando(rol) else None
+        motor, escenario_id = db.get_bind(), escenario.id
+
+        async def reenviar() -> None:
+            with Session(bind=motor) as sesion:
+                esc = sesion.get(Escenario, escenario_id)
+                if esc is not None:
+                    await self.difundir_estado(sesion, esc, bando)
+
+        tarea = asyncio.create_task(reenviar())
+        self._tareas.add(tarea)  # referencia hasta que termine (si no, el recolector la puede cortar)
+        tarea.add_done_callback(self._tareas.discard)
+        return tarea
+
     async def enviar_estado(self, db: Session, escenario: Escenario, conexion: Conexion) -> None:
         await conexion.websocket.send_json(state.estado_compartido(db, escenario, conexion.rol_efectivo))
 
-    async def difundir_estado(self, db: Session, escenario: Escenario) -> None:
+    async def difundir_estado(self, db: Session, escenario: Escenario, solo_bando: str | None = None) -> None:
+        """Estado completo a cada conexion, en su vista. Con `solo_bando` (la accion de un alumno: una orden, una
+        mision...), al instante solo a ese bando, que necesita ver su orden ya; a los demas (el otro bando no ve las
+        ordenes ajenas, el director y el observador) se lo manda el reloj en su proxima vuelta (menos de 2 s): con
+        un aula llena y un ejercicio grande, recalcular la vista de todos con cada orden saturaba el servidor."""
+        if solo_bando is not None:
+            from app import reloj  # importacion tardia: el reloj usa este modulo
+
+            reloj.marcar_cambios(escenario.id)
         vistas: dict[str, dict] = {}
         for c in self.conexiones(escenario.id):
             rol = c.rol_efectivo
+            if solo_bando is not None and rol != solo_bando:
+                continue
             # una vista por rol: el observador ve todo pero no lo que es solo del director (asistente, comunicaciones
             # simuladas, inteligencia); antes compartian la copia del primero que se conectaba
             clave = rol

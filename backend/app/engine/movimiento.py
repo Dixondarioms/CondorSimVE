@@ -167,8 +167,8 @@ def puente_cercano(terreno: Terreno, lat: float, lon: float, obras=()) -> bool:
 
 def factor_en(unidad, terreno: Terreno, obras, lat: float, lon: float) -> float:
     """factor_terreno en un punto del mapa; un rio intransitable junto a un puente de carretera se cruza por el puente."""
-    clase_terreno = terreno.clase(lat, lon)
-    f = factor_terreno(unidad, clase_terreno, obras, lat, lon, terreno.via(lat, lon))
+    clase_terreno, via = terreno.clase_y_via(lat, lon) if hasattr(terreno, "clase_y_via")         else (terreno.clase(lat, lon), terreno.via(lat, lon))
+    f = factor_terreno(unidad, clase_terreno, obras, lat, lon, via)
     if f <= 0 and clase_terreno == "rio" and unidad.tipo == "terrestre" and puente_cercano(terreno, lat, lon, obras):
         return FACTOR_PUENTE
     return f

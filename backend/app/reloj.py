@@ -5,14 +5,15 @@ pasa. Cada vuelta avanza `segundos reales x velocidad` simulados (engine/tiempo_
 conexion un mensaje liviano de posiciones; el estado completo se reenvia cuando algo cambio (una deteccion, un combate,
 un aterrizaje...) a lo sumo cada ESTADO_MIN_S, y de todos modos cada ESTADO_MAX_S.
 
-El paso del motor es sincronico y no cede el control entre que lee y guarda las unidades: las ordenes (que llegan por
-endpoints async del mismo bucle de eventos) nunca se mezclan con un paso a medias.
+El paso del motor corre en un hilo aparte (el servidor sigue atendiendo mientras calcula) y con el candado del motor
+(app/candado.py): las ordenes y demas escrituras esperan a que termine, asi nunca se mezclan con un paso a medias.
 """
 
 import asyncio
 import logging
 import time
 
+from app import candado
 from app.db import SessionLocal
 from app.engine import tiempo_real
 from app.models.escenario import Escenario
@@ -34,16 +35,26 @@ def marcar_cambios(escenario_id: int) -> None:
     _pendiente.add(escenario_id)
 
 
+def _avanzar(db, esc, segundos: float):
+    """El paso del motor y su confirmacion, en un hilo aparte (no congela el servidor mientras la IA piensa)."""
+    informe = tiempo_real.paso(db, esc, segundos)
+    db.commit()
+    return informe
+
+
 async def vuelta(db, real_s: float) -> list[int]:
     """Una vuelta del reloj: avanza y difunde cada escenario en marcha con conexiones. Devuelve los avanzados."""
     avanzados = []
     ids = [eid for eid in manager.escenarios_con_conexiones()]
     if not ids:
         return avanzados
-    for esc in db.query(Escenario).filter(Escenario.id.in_(ids)):
+    for esc in db.query(Escenario).filter(Escenario.id.in_(ids)).all():
         if esc.estado == "activo" and not esc.archivado:
-            informe = tiempo_real.paso(db, esc, real_s * max(1, esc.velocidad or 1))
-            db.commit()
+            async with candado.motor():  # ninguna escritura se cruza con el paso (app/candado.py)
+                db.refresh(esc)  # una orden o una pausa pudo llegar mientras se esperaba el turno
+                if esc.estado != "activo" or esc.archivado:
+                    continue
+                informe = await asyncio.to_thread(_avanzar, db, esc, real_s * max(1, esc.velocidad or 1))
             avanzados.append(esc.id)
             if informe.cambios:
                 _pendiente.add(esc.id)

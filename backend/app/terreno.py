@@ -134,16 +134,22 @@ class Grilla:
         return int(self.meta["z"])
 
     def indice(self, lat: float, lon: float) -> int | None:
-        """Posicion en `clases` de la celda que contiene el punto, o None si cae fuera de la region."""
-        lat = max(-85.0, min(85.0, lat))
-        n = 2 ** self.z * 256
-        x = (lon + 180.0) / 360.0 * n - self.meta["x0"] * 256
-        s = math.sin(math.radians(lat))
-        y = (0.5 - math.log((1 + s) / (1 - s)) / (4 * math.pi)) * n - self.meta["y0"] * 256
-        xi, yi = int(x), int(y)
-        if not (0 <= xi < self.meta["ancho"] and 0 <= yi < self.meta["alto"]):
+        """Posicion en `clases` de la celda que contiene el punto, o None si cae fuera de la region. (Lo llaman
+        millones de veces las rutas de las unidades de tierra: las constantes se calculan una vez y un punto fuera de
+        la region se descarta por la longitud antes de la cuenta de la latitud.)"""
+        k = self.__dict__.get("_constantes_indice")
+        if k is None:
+            m = self.meta
+            k = self._constantes_indice = (2 ** self.z * 256, m["x0"] * 256, m["y0"] * 256, m["ancho"], m["alto"])
+        n, x0, y0, ancho, alto = k
+        xi = int((lon + 180.0) / 360.0 * n - x0)
+        if not 0 <= xi < ancho:
             return None
-        return yi * self.meta["ancho"] + xi
+        s = math.sin(math.radians(max(-85.0, min(85.0, lat))))
+        yi = int((0.5 - math.log((1 + s) / (1 - s)) / (4 * math.pi)) * n - y0)
+        if not 0 <= yi < alto:
+            return None
+        return yi * ancho + xi
 
     def resumen(self) -> dict:
         """Lo que necesita el frontend para dibujar la region (GET /api/terreno/mapas)."""
@@ -190,6 +196,26 @@ class Terreno:
             if i is not None:
                 return g.vias[i]
         return 0
+
+    def clase_y_via(self, lat: float, lon: float) -> tuple[str, int]:
+        """clase(lat, lon) y via(lat, lon) en una sola pasada: cada region calcula la celda una vez (las rutas de las
+        unidades de tierra lo consultan millones de veces)."""
+        if type(self).clase is not Terreno.clase or type(self).via is not Terreno.via:
+            return self.clase(lat, lon), self.via(lat, lon)  # un terreno que redefine clase o via (las pruebas)
+        clase, via = None, None
+        for g in self.grillas:
+            if clase is not None and (via is not None or g.vias is None):
+                continue
+            i = g.indice(lat, lon)
+            if i is None:
+                continue
+            if clase is None:
+                clase = NOMBRES.get(g.clases[i], "llano")
+            if via is None and g.vias is not None:
+                via = g.vias[i]
+            if via is not None:
+                break
+        return clase or "llano", via or 0
 
     def clase(self, lat: float, lon: float) -> str:
         """Nombre de la clase de terreno en (lat, lon), segun la region mas detallada que cubra el punto.

@@ -196,7 +196,7 @@ async def configurar_defensa(
         unidad.arma_elegida = payload.arma or None
     db.commit()
     db.refresh(unidad)
-    await manager.difundir_estado(db, esc)
+    manager.difundir_tras_accion(db, esc, usuario)
     return unidad
 
 
@@ -227,7 +227,7 @@ async def cambiar_perfil(
     unidad.perfil_vuelo = payload.perfil_vuelo
     db.commit()
     db.refresh(unidad)
-    await manager.difundir_estado(db, esc)
+    manager.difundir_tras_accion(db, esc, usuario)
     return unidad
 
 
@@ -254,7 +254,7 @@ async def cambiar_doctrina(
     doctrina.fijar_unidad(unidad, payload)
     db.commit()
     db.refresh(unidad)
-    await manager.difundir_estado(db, esc)
+    manager.difundir_tras_accion(db, esc, usuario)
     return unidad
 
 
@@ -346,7 +346,7 @@ async def cambiar_profundidad(
         raise HTTPException(status_code=400, detail="Elija cota periscópica o profundidad")
     unidad.profundidad = payload["profundidad"]
     db.commit()
-    await manager.difundir_estado(db, esc)
+    manager.difundir_tras_accion(db, esc, usuario)
     return {"profundidad": unidad.profundidad}
 
 
@@ -372,7 +372,7 @@ async def cambiar_velocidad(
         auth.exigir_funcion(usuario, puestos.funcion_de_orden(unidad, None, catalogo.obtener(unidad.clase, unidad.tipo)))
     unidad.velocidad_modo = payload.velocidad
     db.commit()
-    await manager.difundir_estado(db, esc)
+    manager.difundir_tras_accion(db, esc, usuario)
     return unidad
 
 
@@ -395,7 +395,7 @@ async def cambiar_iff(
         raise HTTPException(status_code=400, detail="Solo las aeronaves tienen IFF (encendido o apagado)")
     unidad.iff = payload["iff"]
     db.commit()
-    await manager.difundir_estado(db, esc)
+    manager.difundir_tras_accion(db, esc, usuario)
     return {"iff": unidad.iff}
 
 
@@ -419,7 +419,7 @@ async def cambiar_apresto(
         raise HTTPException(status_code=400, detail="Elija alerta 5, 15, 30 o 60 minutos, o mantenimiento")
     unidad.apresto_min = payload["minutos"]
     db.commit()
-    await manager.difundir_estado(db, esc)
+    manager.difundir_tras_accion(db, esc, usuario)
     return {"apresto_min": unidad.apresto_min}
 
 

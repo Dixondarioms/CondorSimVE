@@ -7,7 +7,7 @@ probó, qué fallas aparecieron, cuáles se corrigieron y qué conviene mejorar 
 
 | Prueba | Cómo | Resultado final |
 |---|---|---|
-| Pruebas automáticas del servidor (SQLite) | 885 pruebas (13 más, del modo por turnos, se omiten) | Todas aprobadas |
+| Pruebas automáticas del servidor (SQLite) | 887 pruebas (13 más, del modo por turnos, se omiten) | Todas aprobadas |
 | Las mismas pruebas en PostgreSQL | 881 pruebas en un servidor PostgreSQL real | Todas aprobadas |
 | Pruebas de la pantalla (navegador) | 283 pruebas | Todas aprobadas |
 | Clase simulada completa | Servidor real, director + 9 alumnos + observador, 427 pasos | 0 fallas, 0 errores del servidor |
@@ -92,9 +92,19 @@ mejora 3, unos 220 MB en reposo y 256 MB con 30 alumnos. La memoria no crece con
    los que se consultan. El servidor en reposo pasó de 843 MB a 219 MB, y con 30 alumnos de 880 MB a 256 MB, con la
    misma velocidad. Se comprobó que cada celda vale exactamente lo mismo que antes y que las rutas calculadas no
    cambian.
-4. **Ejercicios muy grandes.** Con 27 unidades cada segundo del reloj toma una fracción de segundo; con más de 100
-   unidades y 30 alumnos el servidor puede quedarse corto. Si se planean ejercicios así, conviene pasar el cálculo
-   del reloj a un proceso aparte.
+4. **Ejercicios muy grandes.** **Hecho en parte (30-11-2026).**
+   - El cálculo del reloj corre en un hilo aparte: mientras la IA piensa, el servidor sigue atendiendo. Las
+     órdenes, el chat y los cambios esperan a que termine el paso en curso, así nunca se mezclan con un paso a medias.
+     Esto además corrigió algunas acciones (ciberataque, archivar, duplicar…) que antes podían cruzarse con el reloj.
+   - Después de una orden, el mapa se reenvía al instante solo al bando que la dio; al resto le llega con el reloj
+     (menos de 2 s).
+   - Las consultas del terreno para calcular rutas son más rápidas (sin cambiar ninguna ruta).
+   - Medido con Ataque 3 de enero (54 unidades, IA en los dos bandos, 30 alumnos, 60×): las órdenes responden 3 a 4
+     veces más rápido (0,6–0,9 s en lugar de 1,9–3,2 s; picos de 3–4 s en lugar de 12–15 s) y el reloj va igual.
+   - **Límite que queda:** con 120 unidades (Guri 2026), IA en los dos bandos y 30 alumnos, el servidor usa todo un
+     núcleo del procesador aun a 10×; el mapa en vivo se actualiza cada 4 a 8 s. Para ese tamaño conviene 10× y menos
+     pantallas, o separar el cálculo en otro programa que use otro núcleo. Esto último es un cambio grande (el
+     estado en memoria del motor tendría que pasar a la base de datos) y no se hizo.
 5. **Capas de mapa que no existen.** Para las regiones "mundo" y "América" la pantalla pide capas (carreteras,
    infraestructura) que no están; no afecta, pero llena la consola del navegador de avisos.
 6. Las cuentas pedidas desde la pantalla de acceso pueden pedir el rol "Instructor"; quedó la confirmación al

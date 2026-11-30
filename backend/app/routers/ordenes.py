@@ -374,7 +374,7 @@ async def emitir_orden(
     db.commit()
     db.refresh(orden)
 
-    await manager.difundir_estado(db, esc)
+    manager.difundir_tras_accion(db, esc, usuario)
     return orden
 
 
@@ -408,7 +408,7 @@ async def emitir_lote(
         except HTTPException as e:
             resultados.append({"unidad_id": uid, "ok": False, "detalle": e.detail})
     db.commit()
-    await manager.difundir_estado(db, esc)
+    manager.difundir_tras_accion(db, esc, usuario)
     return {"resultados": resultados, "emitidas": sum(1 for r in resultados if r["ok"])}
 
 
@@ -509,7 +509,7 @@ async def cancelar_orden(
     # detener: la unidad deja de cumplir la orden y se queda donde esta (una aeronave, orbitando alli)
     tiempo_real.detener(db, esc, unidad)
     db.commit()
-    await manager.difundir_estado(db, esc)
+    manager.difundir_tras_accion(db, esc, usuario)
     return {"ok": True}
 
 

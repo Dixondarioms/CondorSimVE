@@ -115,3 +115,27 @@ def test_duplicar_despues_de_jugar_copia_los_aviones_del_comienzo(api, db_engine
     copia = prof.post(f"{base}/duplicar").json()
     halcon = next(u for u in prof.get(f"/api/escenarios/{copia['id']}").json()["unidades"] if u["nombre"] == "Halcon")
     assert halcon["aeronaves"] == 4
+
+
+def test_la_orden_de_un_alumno_llega_al_instante_a_su_bando_y_al_resto_con_el_reloj(db_session):
+    """Recalcular la vista de todos con cada orden saturaba el servidor con un aula llena y un ejercicio grande: al
+    instante va solo al bando que actuo; a los demas, con la proxima vuelta del reloj (menos de 2 s)."""
+    from types import SimpleNamespace
+
+    from app import reloj
+
+    esc = _escenario(db_session)
+    _unidad(db_session, esc)
+    db_session.commit()
+    m = ConnectionManager()
+    azul, rojo, director = _WsFalso(), _WsFalso(), _WsFalso()
+    m._conexiones[esc.id] = [Conexion(azul, 1, "azul"), Conexion(rojo, 2, "rojo"), Conexion(director, 3, "instructor")]
+    reloj._pendiente.discard(esc.id)
+    async def accion(rol):
+        await m.difundir_tras_accion(db_session, esc, SimpleNamespace(rol=rol))
+
+    asyncio.run(accion("azul"))
+    assert len(azul.recibido) == 1 and rojo.recibido == [] and director.recibido == []
+    assert esc.id in reloj._pendiente  # el reloj se lo manda a los demas
+    asyncio.run(accion("instructor"))
+    assert len(azul.recibido) == 2 and len(rojo.recibido) == 1 and len(director.recibido) == 1

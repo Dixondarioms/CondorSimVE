@@ -331,7 +331,7 @@ async def crear(payload: schemas.MisionIn, esc: Escenario = Depends(auth.escenar
         ))
     db.commit()
     db.refresh(m)
-    await manager.difundir_estado(db, esc)
+    manager.difundir_tras_accion(db, esc, usuario)
     return misiones_mod.serializar(m)
 
 
@@ -356,5 +356,5 @@ async def cancelar(mision_id: int, esc: Escenario = Depends(auth.escenario_dep),
     misiones_mod.abortar(m, db.query(Unidad).filter(Unidad.escenario_id == esc.id).all())
     setattr(esc, f"listo_{usuario.rol}", False)
     db.commit()
-    await manager.difundir_estado(db, esc)
+    manager.difundir_tras_accion(db, esc, usuario)
     return misiones_mod.serializar(m)
