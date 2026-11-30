@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cóndor · Planificación: prueba de planes</title>
+<link rel="icon" href="/static/img/condor_icono_64.png">
+<style>
+  :root {
+    --fondo: #0a0c0b; --panel: #121513; --panel-2: #0d100e; --borde: #2c362e; --borde-fuerte: #46544a;
+    --texto: #e3e8df; --texto-sec: #8c998d; --acento: #e8a317; --ok: #6fcf7f; --mal: #ff7b72; --aviso: #f0b72f;
+    --fuente: "Bahnschrift SemiCondensed", "Bahnschrift Condensed", "Bahnschrift", "DIN Alternate", "Roboto Condensed",
+      "Arial Narrow", sans-serif;
+    --datos: "Consolas", "Cascadia Mono", "Roboto Mono", ui-monospace, monospace;
+  }
+  html, body { margin: 0; background: var(--fondo); color: var(--texto); font: 15px var(--fuente); }
+  main { max-width: 1250px; margin: 0 auto; padding: 18px 22px 50px; }
+  h1 { font-size: 20px; margin: 0 0 2px; letter-spacing: .14em; text-transform: uppercase; }
+  h1 small { color: var(--acento); font-size: 13px; letter-spacing: .12em; display: block; margin-bottom: 4px; }
+  h2 { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 10px; padding-bottom: 5px;
+       border-bottom: 1px solid var(--borde); display: flex; gap: 8px; align-items: center; }
+  h2::before { content: ""; width: 6px; height: 6px; background: var(--acento); }
+  h3 { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--texto-sec); margin: 14px 0 6px; }
+  .ayuda { color: var(--texto-sec); font-size: 14px; margin: 6px 0 14px; max-width: 980px; line-height: 1.45; }
+  .tarjeta { background: var(--panel); border: 1px solid var(--borde); padding: 14px 16px; margin-bottom: 16px; }
+  form { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; letter-spacing: .12em; color: var(--texto-sec);
+          text-transform: uppercase; }
+  .planes-elegir { display: flex; flex-direction: column; gap: 5px; min-width: 360px; }
+  .planes-elegir label { flex-direction: row; align-items: center; gap: 8px; text-transform: none; letter-spacing: 0;
+                         font-size: 14px; color: var(--texto); }
+  select, button { background: var(--panel-2); color: var(--texto); border: 1px solid var(--borde-fuerte); padding: 7px 10px;
+                   font: 14px var(--fuente); border-radius: 0; }
+  button { cursor: pointer; letter-spacing: .1em; text-transform: uppercase; font-size: 12px; }
+  button:hover { border-color: var(--acento); }
+  button.primario { background: var(--acento); color: #111; border-color: var(--acento); font-weight: 700; }
+  button:disabled { opacity: .45; cursor: default; }
+  #aviso { color: var(--aviso); margin: 0 0 12px; }
+  #avance { margin: 0 0 16px; font-family: var(--datos); font-size: 13px; color: var(--texto-sec); }
+  .barra { height: 6px; background: var(--borde); max-width: 520px; margin-top: 6px; }
+  .barra span { display: block; height: 100%; background: var(--acento); transition: width .4s; }
+  .veredicto { border-left: 4px solid var(--acento); }
+  .veredicto p { margin: 6px 0; line-height: 1.45; }
+  .veredicto p.principal { font-size: 18px; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid var(--borde); text-align: right; vertical-align: top; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--texto-sec); font-weight: 600; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+  td.num { font-family: var(--datos); }
+  td.mejor { color: var(--ok); font-weight: 700; }
+  td .rango { color: var(--texto-sec); font-size: 12px; display: block; }
+  th.recomendado { color: var(--acento); }
+  .planes { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .plan h2 .marca { margin-left: auto; color: #111; background: var(--acento); padding: 1px 6px; font-size: 10px; }
+  ul.recs { list-style: none; margin: 0; padding: 0; }
+  ul.recs li { padding: 7px 0 7px 12px; border-left: 3px solid var(--borde-fuerte); margin-bottom: 6px; line-height: 1.4; }
+  ul.recs li.importante { border-color: var(--mal); }
+  ul.recs li.aviso { border-color: var(--aviso); }
+  ul.recs li.bien { border-color: var(--ok); }
+  ul.recs li .por-que { display: block; color: var(--texto-sec); font-size: 13px; }
+  .prob { display: grid; grid-template-columns: 1fr 140px 44px; gap: 8px; align-items: center; font-size: 14px; margin: 4px 0; }
+  .prob .b { height: 8px; background: var(--borde); }
+  .prob .b span { display: block; height: 100%; }
+  .prob .p { font-family: var(--datos); text-align: right; }
+  .vacio { color: var(--texto-sec); font-size: 13px; }
+  .nota { color: var(--texto-sec); font-size: 13px; max-width: 980px; line-height: 1.45; }
+  @media print {
+    html, body { background: #fff; color: #000; }
+    form, #btn-imprimir, .barra { display: none !important; }
+    .tarjeta { background: #fff; border-color: #999; break-inside: avoid; }
+    td.mejor { color: #000; } .ayuda, .nota, th, h3, ul.recs li .por-que { color: #333; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1><small>Planificación</small>Prueba de planes <span id="titulo-escenario"></span></h1>
+  <p class="ayuda">Cada plan es el ejercicio tal como está o uno de sus ensayos de F/A (pestaña TIEM), con las órdenes
+    y misiones que ya tiene. Cóndor corre cada plan muchas veces, aparte (no toca el ejercicio), con la IA conduciendo
+    al enemigo y otra suerte en cada corrida. Luego compara los planes y recomienda qué ajustar para la operación real.
+    El bando propio solo cumple su plan: dé todas las órdenes y programe las misiones antes de probarlo.</p>
+  <div class="tarjeta">
+    <h2>Qué probar</h2>
+    <form id="form" onsubmit="return false">
+      <label>Bando<select id="bando" aria-label="Bando"></select></label>
+      <div class="planes-elegir" id="planes-elegir" aria-label="Planes a probar"></div>
+      <label>Tiempo simulado<select id="horas">
+        <option value="1">1 hora</option><option value="2" selected>2 horas</option><option value="3">3 horas</option>
+        <option value="4">4 horas</option><option value="6">6 horas</option><option value="8">8 horas</option></select></label>
+      <label>Simulaciones por plan<select id="repeticiones">
+        <option>3</option><option selected>5</option><option>8</option><option>10</option></select></label>
+      <label>Conducta del enemigo<select id="enemigo">
+        <option value="variado" selected>Variada (prudente, normal y agresiva)</option>
+        <option value="prudente">Prudente</option><option value="normal">Normal</option>
+        <option value="agresiva">Agresiva</option></select></label>
+      <button id="btn-probar" class="primario" type="button">Probar planes</button>
+      <button id="btn-cancelar" type="button" disabled>Cancelar</button>
+      <button id="btn-imprimir" type="button" hidden>Imprimir</button>
+    </form>
+  </div>
+  <div id="aviso" hidden></div>
+  <div id="avance" hidden></div>
+  <div id="resultado"></div>
+  <p class="nota">Los resultados son estimaciones: valen lo que valen los datos del escenario (unidades, armas, doctrina
+    y conducta del enemigo) y el modelo del simulador. Sirven para comparar planes y encontrar sus puntos débiles, no
+    para predecir el resultado de la operación. Más simulaciones dan más confianza (5 como mínimo; 10, mejor).</p>
+</main>
+<script src="/static/js/planes_logica.js"></script>
+<script src="/static/js/planes.js"></script>
+</body>
+</html>

@@ -4092,6 +4092,9 @@
     $("menu-perfil").hidden = true;
     if (app.primerosPasos) app.primerosPasos.mostrar();
   });
+  $("btn-planes").addEventListener("click", () => {
+    window.open(`/static/planes.html${app.escenarioId ? `?escenario=${app.escenarioId}` : ""}`, "_blank", "noopener");
+  });
   $("btn-banco").addEventListener("click", () => {
     window.open(`/static/banco.html${app.escenarioId ? `?escenario=${app.escenarioId}` : ""}`, "_blank", "noopener");
   });

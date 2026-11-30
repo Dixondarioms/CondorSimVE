@@ -64,7 +64,9 @@ def iniciar(payload: BancoIn, db: Session = Depends(get_db), usuario: Usuario = 
     carpeta = Path(tempfile.mkdtemp(prefix="condor_banco_"))
     (carpeta / "entrada.json").write_text(json.dumps(entrada, ensure_ascii=False), encoding="utf-8")
     salida = carpeta / "salida.json"
-    entorno = {**os.environ, "SIMULADOR_DB": str(carpeta / "banco.db"), "SIMULADOR_RESPALDO_HORAS": "0"}
+    # su propia base SQLite aunque el servidor use PostgreSQL (SIMULADOR_DATABASE_URL manda sobre DATABASE_URL)
+    entorno = {**os.environ, "SIMULADOR_DB": str(carpeta / "banco.db"),
+               "SIMULADOR_DATABASE_URL": f"sqlite:///{carpeta / 'banco.db'}", "SIMULADOR_RESPALDO_HORAS": "0"}
     proceso = subprocess.Popen([sys.executable, "-m", "app.banco", str(carpeta / "entrada.json"), str(salida)],
                                cwd=str(BACKEND), env=entorno, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     _ACTUAL.clear()

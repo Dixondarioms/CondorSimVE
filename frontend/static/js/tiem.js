@@ -343,6 +343,7 @@
       if (formas.includes(previo)) sel.value = previo;
       const puede = !!(datos.puede_ensayar && datos.puede_ensayar[b]);
       $("ensayo-crear").hidden = !puede || !formas.length;
+      $("btn-probar-planes").hidden = !puede;
       $("ensayo-sin-fa").hidden = !!formas.length;
       const ul = $("ensayos-lista");
       ul.replaceChildren();
@@ -845,6 +846,14 @@
     $("sup-solo-desvios").addEventListener("change", () => { if (datos) dibujarSupervision(bandoElegido()); });
     $("btn-sup-abrir").addEventListener("click", () => abrir(bandoElegido(), "supervision"));
     $("ensayo-volver").addEventListener("click", () => { const e = ctx.escenario(); if (e && e.ensayo_de) ctx.irEscenario(e.ensayo_de); });
+    // planificacion: probar los planes (el ejercicio y sus ensayos) muchas veces contra la IA enemiga (planes.html)
+    const abrirPlanes = (escId, bando) =>
+      window.open(`/static/planes.html?escenario=${escId}&bando=${bando}`, "_blank", "noopener");
+    $("btn-probar-planes").addEventListener("click", () => abrirPlanes(ctx.escenarioId(), bandoElegido()));
+    $("ensayo-probar").addEventListener("click", () => {
+      const e = ctx.escenario();
+      if (e && e.ensayo_de) abrirPlanes(e.ensayo_de, e.ensayo_bando || bandoElegido());
+    });
     $("dlg-tiem").addEventListener("cancel", (e) => { e.preventDefault(); cerrar(); });
 
     return {

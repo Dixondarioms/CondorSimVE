@@ -756,6 +756,21 @@
         y las fases de la operación.</p>`,
     },
     {
+      id: "planificacion", seccion: "Estado Mayor (TIEM)", titulo: "Planificación: probar los planes",
+      claves: "planificacion planes probar plan operacion real recomendacion recomendaciones forma de accion ensayo simulaciones probabilidad exito amenaza comparar",
+      texto: `<p>Sirve para probar un plan antes de ejecutarlo. Cada plan es el ejercicio tal como está o un <b>ensayo de
+        F/A</b> (pestaña TIEM, «Juego de guerra»).</p>
+        <ul><li>Abra el ensayo y, con el reloj detenido, dé las órdenes y programe las misiones de su bando.</li>
+        <li>Pulse <b>Probar los planes…</b> (en la pestaña TIEM o, el director, en la barra superior). Elija hasta 3 planes,
+        el tiempo a simular, cuántas simulaciones y la conducta del enemigo (prudente, normal, agresiva o variada).</li>
+        <li>Cóndor corre cada plan muchas veces, aparte (no toca el ejercicio), con la IA conduciendo al enemigo y otra
+        suerte en cada corrida. Su bando solo cumple las órdenes que ya tiene.</li></ul>
+        <p>El resultado muestra el <b>plan recomendado</b>, la probabilidad de lograr cada objetivo, qué unidad enemiga causó
+        las pérdidas propias, cómo terminó cada misión aérea y las <b>recomendaciones</b> (suprimir una antiaérea, agregar
+        escolta o reabastecimiento, proteger una unidad muy expuesta…). Se puede imprimir.</p>
+        <p>Son estimaciones: valen lo que valen los datos cargados. Corra al menos 5 simulaciones por plan (mejor 10).</p>`,
+    },
+    {
       id: "comunicaciones", seccion: "Estado Mayor (TIEM)", titulo: "Comunicaciones del bando",
       claves: "comunicaciones chat mensajes hablar escribir bando compañeros",
       texto: `<p>En la tarjeta <b>Comunicaciones</b> (derecha) se escriben mensajes al resto del bando. Las comunicaciones pueden

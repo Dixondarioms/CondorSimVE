@@ -99,6 +99,7 @@
         <button id="btn-nuevo-escenario" class="solo-instructor secundario" type="button">Nuevo</button>
         <button id="btn-plantillas" class="solo-instructor secundario" type="button" title="Crear un escenario a partir de uno precargado">Desde plantilla…</button>
         <button id="btn-banco" class="solo-instructor secundario" type="button" title="Banco de pruebas: correr un escenario varias veces con la IA en los dos bandos y ver si sus pérdidas son creíbles">Banco de pruebas…</button>
+        <button id="btn-planes" class="solo-instructor secundario" type="button" title="Planificación: correr los planes de un bando muchas veces contra la IA enemiga y recibir recomendaciones para la operación">Probar planes…</button>
         <button id="btn-guardar-plantilla" class="solo-instructor secundario" type="button" title="Guardar las unidades, los objetivos y el clima actuales de este escenario como una plantilla reutilizable">Guardar como plantilla…</button>
         <button id="btn-conducir-azul" class="secundario" type="button" hidden title="Dar las órdenes del bando Azul como su comandante">Conducir Azul</button>
         <button id="btn-conducir-rojo" class="secundario" type="button" hidden title="Dar las órdenes del bando Rojo como su comandante">Conducir Rojo</button>
@@ -456,6 +457,7 @@
             <h2>Juego de guerra</h2>
             <p id="ensayo-aviso-texto" class="ayuda"></p>
             <button id="ensayo-volver" type="button" class="secundario">Volver al ejercicio</button>
+            <button id="ensayo-probar" type="button" class="secundario" title="Correr este plan y los demás varias veces contra la IA enemiga y recibir recomendaciones">Probar los planes…</button>
           </section>
           <section class="bloque" id="sec-apreciacion">
             <h2>Trabajo de Estado Mayor <span id="tiem-avance" class="contador"></span></h2>
@@ -505,6 +507,9 @@
               <button id="btn-ensayar" type="button" class="secundario mini">Ensayar en el simulador</button>
             </div>
             <ul id="ensayos-lista" class="tiem-lista"></ul>
+            <p class="ayuda">Para probar un plan: abra el ensayo, dé las órdenes y programe las misiones con el reloj
+              detenido, y use «Probar los planes». Cóndor corre cada plan muchas veces contra la IA enemiga y recomienda.</p>
+            <button id="btn-probar-planes" type="button" class="secundario mini">Probar los planes…</button>
           </section>
           <section class="bloque" id="sec-pmo">
             <h2>Problema Militar Operativo <span id="pmo-origen" class="contador"></span></h2>

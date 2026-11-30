@@ -12,7 +12,7 @@ from app import auth as auth_mod
 from app import candado, reloj, respaldo, state
 from app.db import SessionLocal, init_db
 from app.engine import plataformas
-from app.routers import auth, banco, catalogo, ciber, clima, escenarios, evaluacion, graficos, grupos, misiones, naciones, objetivos, ordenes, plantillas, pmi, pmo, tiem, terreno, unidades, usuarios, ws, zonas
+from app.routers import auth, banco, catalogo, ciber, clima, escenarios, evaluacion, graficos, grupos, misiones, naciones, objetivos, ordenes, planes, plantillas, pmi, pmo, tiem, terreno, unidades, usuarios, ws, zonas
 from app.terreno import get_terreno
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent.parent / "frontend"
@@ -135,6 +135,7 @@ app.include_router(catalogo.router)
 app.include_router(evaluacion.router)
 app.include_router(ciber.router)
 app.include_router(banco.router)
+app.include_router(planes.router)
 app.include_router(ws.router)
 
 app.mount("/static", StaticFiles(directory=FRONTEND_DIR / "static"), name="static")
