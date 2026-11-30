@@ -2015,7 +2015,15 @@
     return `<div class="barra"><div class="fila-b"><span>${nombre}</span><b>${valor === null || valor === undefined ? "?" : Math.round(valor) + "%"}</b></div>`
       + `<div class="pista"><div class="relleno ${clase}" style="width:${clase === "oculto" ? 100 : Math.max(0, Math.min(100, valor))}%"></div></div></div>`;
   }
-  const dato = (k, v) => `<div><dt>${k}</dt><dd>${escapar(v)}</dd></div>`;
+  // valor legible en la ficha: sin guiones bajos de los codigos internos y con la primera letra en mayuscula
+  const CON_TILDE = { seccion: "sección", compania: "compañía", batallon: "batallón", escuadron: "escuadrón",
+    division: "división", peloton: "pelotón", bateria: "batería", regimiento: "regimiento", brigada: "brigada" };
+  const legible = (v) => {
+    const t0 = String(v === null || v === undefined ? "" : v);
+    const t = (CON_TILDE[t0.toLowerCase()] || t0).replace(/_/g, " ");
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  };
+  const dato = (k, v) => `<div><dt>${k}</dt><dd>${escapar(legible(v))}</dd></div>`;
   const km = (v) => (v === null || v === undefined ? "?" : `${v} km`);
 
   const turnosTxt = (n) => (n > 0 ? `${n} turno${n === 1 ? "" : "s"}` : "lista");
@@ -2191,7 +2199,7 @@
         `<div class="pu-barra"><span>${n}</span><i><b style="width:${Math.min(100, Math.round(((atk[k] || 0) / 2) * 100))}%"></b></i><em>×${(atk[k] || 0).toFixed(2)}</em></div>`).join("")}</div>`
       : "";
     const principal = `<div class="det-titulo"><span class="simbolo">${simboloSvg(u.sidc, 30)}</span>`
-      + `<div><h3>${escapar(u.nombre)}</h3><small>Bando ${nombreBando} · ${rama}${u.echelon ? " · " + escapar(u.echelon) : ""}</small></div></div>`
+      + `<div><h3>${escapar(u.nombre)}</h3><small>Bando ${nombreBando} · ${rama}${u.echelon ? " · " + escapar(legible(u.echelon)) : ""}</small></div></div>`
       + `<span class="insignia ${est.clase}">${escapar(est.texto)}</span>` + mision
       + (cl && cl.infraestructura
         ? barra("Capacidad operativa", u.fuerza)
@@ -2201,7 +2209,7 @@
       + (cl && cl.stock_max && !oculto && u.stock_combustible !== null && u.stock_combustible !== undefined
         ? barra("Combustible en depósito", Logica.pctStock(u.stock_combustible, cl)) + barra("Munición en depósito", Logica.pctStock(u.stock_municion, cl))
         : "");
-    const capacidades = `<dl class="det-datos">${dato("Clase", u.clase || u.tipo)}${dato("Terreno", u.terreno || "?")}`
+    const capacidades = `<dl class="det-datos">${dato("Clase", cl && cl.nombre ? cl.nombre : (u.clase || u.tipo))}${dato("Terreno", u.terreno || "?")}`
       + (cl && cl.infraestructura ? ""
         : `${dato("Velocidad", u.velocidad_kmh === null ? "?" : Logica.medida(medidas, "velocidad", u.velocidad_kmh))}`
         + `${dato("Alcance", u.alcance_km === null ? "?" : Logica.medida(medidas, "distancia", u.alcance_km))}`

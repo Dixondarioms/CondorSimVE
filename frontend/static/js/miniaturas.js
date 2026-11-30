@@ -957,6 +957,134 @@
     };
   }
 
+  // ================================================================ unidades que no tenian miniatura
+  /** Lanzador de misiles balisticos (tipo Iskander): camion 8x8 con dos misiles grandes sobre el lomo. */
+  function lanzadorBalistico() {
+    const misil = (x) => enCapa([
+      cilindro("y", [x, -0.12, 0.66], 0.15, 1.6, "misil", 12),
+      cilindro("y", [x, 0.82, 0.66], 0.15, 0.28, "misil", 12, 0.02),  // ojiva
+      caja([x - 0.02, x + 0.02], [-0.95, -0.75], [0.66, 0.86], "negro"),  // aletas de cola
+    ], 1);
+    return {
+      piezas: [
+        ...camion({ largo: 1.35, ancho: 0.48, ejes: [-1.05, -0.7, 0.35, 0.75], cabina: 0.68 }),
+        misil(0.14), misil(-0.14),
+        panel(0, 1.1, 0.68, 2, 0.28, 0.2),
+      ],
+    };
+  }
+
+  /** Misil balistico de corto alcance: cuerpo cilindrico, ojiva y cuatro aletas chicas de cola (sin alas). */
+  function misilBalistico() {
+    const aleta = placa([[-0.82, 0.14], [-0.96, 0.3], [-1.0, 0.3], [-1.0, 0.14]], 0.02, "yz", 0, "negro");
+    return {
+      piezas: [
+        fuselaje([[1.0, 0.02, 0.02], [0.82, 0.12, 0.12], [0.6, 0.17, 0.17], [-0.96, 0.17, 0.17], [-1.0, 0.15, 0.15]], "misil"),
+        ...[45, 135, 225, 315].map((g) => transformar(aleta, { ry: g, pivote: [0, 0, 0] })),
+        caja([-0.18, 0.18], [0.3, 0.36], [-0.005, 0.005], "bando"),  // banda del bando
+      ],
+    };
+  }
+
+  /** Torpedo: cigarro con timones de cola. */
+  function torpedo() {
+    const timon = placa([[-0.85, 0.06], [-0.98, 0.16], [-1.0, 0.16], [-1.0, 0.06]], 0.02, "yz", 0, "negro");
+    return {
+      piezas: [
+        fuselaje([[1.0, 0.03, 0.03], [0.85, 0.1, 0.1], [0.6, 0.12, 0.12], [-0.9, 0.12, 0.12], [-1.0, 0.04, 0.04]], "sub"),
+        ...[0, 90, 180, 270].map((g) => transformar(timon, { ry: g, pivote: [0, 0, 0] })),
+        caja([-0.13, 0.13], [0.4, 0.46], [-0.005, 0.005], "bando"),
+      ],
+    };
+  }
+
+  /** Cazaminas: casco chico de borda baja, puente a proa, sin cañon grande y con la grua del vehiculo de busqueda a popa. */
+  function cazaminas() {
+    const c = { manga: 0.3, franco: 0.09, popa: 0.9, afinado: 0.12 };
+    return {
+      piezas: [
+        casco(c), cubierta(c),
+        enCapa(caja([-0.1, 0.1], [-0.05, 0.38], [0.09, 0.22], "superestructura"), 2),
+        enCapa(caja([-0.09, 0.09], [0.36, 0.38], [0.15, 0.2], "cabina"), 3),
+        mastil(0.18, 0.22, 0.24, 4),
+        enCapa(caja([-0.11, 0.11], [-0.8, -0.55], [0.09, 0.14], "cubierta"), 2),
+        enCapa(caja([0.04, 0.07], [-0.78, -0.45], [0.14, 0.3], "grua"), 3),
+        enCapa(caja([-0.06, 0.06], [-0.72, -0.6], [0.14, 0.2], "grua"), 3),  // vehiculo de busqueda
+        ...chimenea(-0.15, 0.22, 0.06, 0.04),
+      ],
+    };
+  }
+
+  /** Buque mercante: proa larga con pilas de contenedores y el puente a popa. */
+  function buqueMercante() {
+    const c = { manga: 0.26, franco: 0.12, popa: 0.9, afinado: 0.55 };
+    const tonos = ["ladrillo", "grua", "agua", "tanque", "ladrillo", "agua"];
+    const pila = (y, k) => enCapa(caja([-0.105, 0.105], [y - 0.08, y + 0.08], [0.12, 0.25], tonos[k % tonos.length]), 2);
+    return {
+      piezas: [
+        casco(c), cubierta(c),
+        ...[-0.42, -0.24, -0.06, 0.12, 0.3, 0.48].map(pila),
+        enCapa(caja([-0.12, 0.12], [-0.88, -0.62], [0.12, 0.38], "superestructura"), 3),
+        enCapa(caja([-0.12, 0.12], [-0.64, -0.62], [0.3, 0.36], "cabina"), 4),
+        ...chimenea(-0.8, 0.38, 0.08, 0.045),
+      ],
+    };
+  }
+
+  /** Buque logistico (reabastecimiento en el mar): tanques en cubierta, porticos de transferencia y helipuerto a popa. */
+  function buqueLogistico() {
+    const c = { manga: 0.28, franco: 0.12, popa: 0.88, afinado: 0.4 };
+    const portico = (y) => enCapa([
+      caja([0.1, 0.125], [y - 0.012, y + 0.012], [0.12, 0.42], "grua"),
+      caja([-0.125, -0.1], [y - 0.012, y + 0.012], [0.12, 0.42], "grua"),
+      caja([-0.125, 0.125], [y - 0.012, y + 0.012], [0.4, 0.43], "grua"),
+    ], 3);
+    return {
+      piezas: [
+        casco(c), cubierta(c),
+        ...[-0.2, 0.05, 0.3].map((y) => enCapa(cilindro("y", [0, y, 0.17], 0.08, 0.2, "tanque", 10), 2)),
+        portico(-0.32), portico(0.18),
+        enCapa(caja([-0.13, 0.13], [0.48, 0.72], [0.12, 0.34], "superestructura"), 3),
+        enCapa(caja([-0.12, 0.12], [0.7, 0.72], [0.26, 0.32], "cabina"), 4),
+        enCapa(caja([-0.13, 0.13], [-0.95, -0.6], [0.12, 0.14], "vuelo"), 2),  // helipuerto
+        mastil(0.6, 0.34, 0.2, 5),
+      ],
+    };
+  }
+
+  /** Pesquero: casco chico, cabina a proa, mastil, pluma de pesca y redes a popa. */
+  function pesquero() {
+    const c = { manga: 0.34, franco: 0.11, popa: 0.95, afinado: 0.05 };
+    return {
+      piezas: [
+        casco({ ...c, tono: "ladrillo" }), cubierta(c),
+        enCapa(caja([-0.11, 0.11], [0.05, 0.4], [0.11, 0.3], "linea"), 2),
+        enCapa(caja([-0.1, 0.1], [0.38, 0.4], [0.2, 0.27], "cabina"), 3),
+        mastil(0.22, 0.3, 0.26, 4),
+        enCapa(transformar(caja([-0.015, 0.015], [-0.9, -0.1], [0.2, 0.23], "grua"), { rx: 18, pivote: [0, -0.1, 0.2] }), 3),
+        enCapa(caja([-0.12, 0.12], [-0.6, -0.45], [0.11, 0.16], "lona"), 2),  // redes
+      ],
+    };
+  }
+
+  /** Instalacion nuclear: cupula de contencion, edificio de turbinas y torre de enfriamiento, con cerco. */
+  function instalacionNuclear() {
+    const cerco = (x0, x1, y0, y1) => enCapa(caja([x0, x1], [y0, y1], [0.02, 0.07], "metal"), 2);
+    return {
+      piezas: [
+        placa([[-0.95, -0.85], [0.95, -0.85], [0.95, 0.85], [-0.95, 0.85]], 0.02, "xy", 0.0, "concreto"),
+        enCapa(cilindro("z", [-0.35, 0.25, 0.15], 0.24, 0.3, "radomo", 16), 2),
+        enCapa(esfera([-0.35, 0.25, 0.3], 0.24, "radomo", 12, 0.6), 3),  // cupula
+        enCapa(caja([-0.1, 0.55], [-0.15, 0.25], [0.02, 0.26], "techo"), 2),
+        enCapa(cilindro("z", [0.45, 0.45, 0.22], 0.2, 0.44, "concreto", 16, 0.14), 2),  // torre de enfriamiento
+        enCapa(caja([-0.7, -0.5], [-0.6, -0.35], [0.02, 0.14], "techo"), 2),
+        cerco(-0.95, 0.95, -0.86, -0.84), cerco(-0.95, 0.95, 0.84, 0.86),
+        cerco(-0.96, -0.94, -0.85, 0.85), cerco(0.94, 0.96, -0.85, 0.85),
+        bandera(0.8, -0.75),
+      ],
+    };
+  }
+
   // ================================================================ registro
   // tam: tamaño en pantalla respecto de un caza. Los buques y las instalaciones son mas grandes; el personal, menor.
   const R = M.registrar;
@@ -969,6 +1097,9 @@
   R("merodeadora", merodeadora, { tam: 0.62, clases: ["municion_merodeadora"], modelos: ["merodeadora", "lucas"] });
   R("avion_ge", avionGe, { tam: 1.1, clases: ["avion_ge"], modelos: ["ge_aereo"] });
   R("misil_crucero", misilCrucero, { tam: 0.72, clases: ["misil_crucero"], modelos: ["crucero"] });
+  R("misil_balistico", misilBalistico, { tam: 0.8, clases: ["misil_balistico"] });
+  R("avion_transporte", () => c130(false), { tam: 1.6, clases: ["avion_transporte"] });
+  R("avion_comercial", () => reactorPesado({ motores: 2 }), { tam: 1.6, clases: ["avion_comercial"] });
   // aeronaves de EE. UU. de la plantilla del 3 de enero de 2026 (tam: relativo a un caza)
   R("f22", f22, { tam: 1.1, modelos: ["f22"] });
   R("f35a", () => f35(false), { tam: 1, modelos: ["f35a"] });
@@ -1004,6 +1135,8 @@
   R("radar", radar, { tam: 0.95, suelo: true, clases: ["radar"] });
   R("guerra_electronica", guerraElectronica, { tam: 0.92, suelo: true, clases: ["guerra_electronica"] });
   R("lanzador_misiles", lanzadorMisiles, { tam: 1.0, suelo: true, clases: ["lanzador_misiles"] });
+  R("lanzador_balistico", lanzadorBalistico, { tam: 1.05, suelo: true, clases: ["lanzador_balistico"] });
+  R("paracaidistas", infanteria, { tam: 0.72, suelo: true, clases: ["paracaidistas"] });
 
   R("patrullero", patrullero, { tam: 1.15, suelo: true, clases: ["patrullero"] });
   R("fragata", fragata, { tam: 1.5, suelo: true, clases: ["fragata"] });
@@ -1011,6 +1144,11 @@
   R("portaaviones", portaaviones, { tam: 2.2, suelo: true, clases: ["portaaviones"] });
   R("submarino", submarino, { tam: 1.35, suelo: true, clases: ["submarino"] });
   R("buque_desembarco", buqueDesembarco, { tam: 1.65, suelo: true, clases: ["buque_desembarco"] });
+  R("cazaminas", cazaminas, { tam: 1.1, suelo: true, clases: ["cazaminas"] });
+  R("buque_mercante", buqueMercante, { tam: 1.6, suelo: true, clases: ["buque_mercante"] });
+  R("buque_logistico", buqueLogistico, { tam: 1.7, suelo: true, clases: ["buque_logistico"] });
+  R("pesquero", pesquero, { tam: 0.95, suelo: true, clases: ["pesquero"] });
+  R("torpedo", torpedo, { tam: 0.45, clases: ["torpedo"] });
 
   R("base_aerea", baseAerea, { tam: 1.9, suelo: true, rumbo: 25, clases: ["base_aerea"] });
   R("punto_recobre", baseAerea, { tam: 1.3, suelo: true, rumbo: 25, clases: ["punto_recobre"] });
@@ -1021,6 +1159,7 @@
   R("refineria", refineria, { tam: 1.6, suelo: true, rumbo: 25, clases: ["refineria"] });
   R("centro_comunicaciones", centroComunicaciones, { tam: 1.3, suelo: true, rumbo: 25, clases: ["centro_comunicaciones"] });
   R("puente", puente, { tam: 1.5, suelo: true, rumbo: 0, clases: ["puente"] });
+  R("instalacion_nuclear", instalacionNuclear, { tam: 1.6, suelo: true, rumbo: 25, clases: ["instalacion_nuclear"] });
 
   const api = { registradas: () => M.MALLAS };
   raiz.Miniaturas = api;
