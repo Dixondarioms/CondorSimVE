@@ -206,8 +206,13 @@ if ($env:CONDOR_CODIGO_ZIP) { $CodigoZipUrl = $env:CONDOR_CODIGO_ZIP }
 
 # ------------------------------------------------------------------ 1. Python
 function Find-Python {
-    # Devuelve la ruta del ejecutable de un Python 3.11+ (probando "py -3" y "python"), o $null.
+    # Devuelve la ruta del ejecutable de un Python 3.11+ (probando "py -3" y "python"), o $null. Prefiere 3.13, 3.12 y
+    # 3.11: con una version mas nueva (3.14) algunas dependencias fijadas no traen paquete listo y pip intenta
+    # compilarlas (pide Visual C++ y falla).
     $candidatos = @(
+        @{ Exe = 'py'; Args = @('-3.13') },
+        @{ Exe = 'py'; Args = @('-3.12') },
+        @{ Exe = 'py'; Args = @('-3.11') },
         @{ Exe = 'py'; Args = @('-3') },
         @{ Exe = 'python'; Args = @() },
         @{ Exe = 'python3'; Args = @() }
