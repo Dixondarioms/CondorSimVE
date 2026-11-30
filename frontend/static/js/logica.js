@@ -368,7 +368,8 @@
     const armasDA = u.sistema_da && Array.isArray(u.sistema_da.armas) ? u.sistema_da.armas : null;
     const listosDA = armasDA ? armasDA.reduce((t, a) => t + (a.listos || 0), 0) : 0;
     if (u.municion !== null && u.municion <= 0 && listosDA > 0) return { texto: `Sin reserva · ${listosDA} misiles listos`, clase: "mov" };
-    if (u.municion !== null && u.municion <= 0) return { texto: "Sin munición", clase: "fuego" };
+    // el trafico civil (neutral) no lleva armas: "sin municion" no le corresponde
+    if (u.municion !== null && u.municion <= 0 && u.bando !== "neutral") return { texto: "Sin munición", clase: "fuego" };
     if (u.emitiendo === false) return { texto: "Radar apagado", clase: "mov" };
     if (u.fuego_libre === false) return { texto: "Fuego retenido", clase: "mov" };
     return { texto: "Operativa", clase: "ok" };
@@ -644,7 +645,7 @@
     }
     if (u.apresto && u.apresto.minutos === 0 && u.en_tierra) s.push({ clase: "averia", texto: "MANT", ayuda: "En mantenimiento" });
     if (u.combustible < COMBUSTIBLE_BAJO) s.push({ clase: "combustible", texto: "COMB", ayuda: `Poco combustible (${Math.round(u.combustible)} %)` });
-    if (u.municion !== null && u.municion !== undefined && u.municion <= 5) s.push({ clase: "municion", texto: "MUN", ayuda: "Sin munición" });
+    if (u.municion !== null && u.municion !== undefined && u.municion <= 5 && u.bando !== "neutral") s.push({ clase: "municion", texto: "MUN", ayuda: "Sin munición" });
     if (u.enlace === false) s.push({ clase: "enlace", texto: "S/E", ayuda: "Sin enlace de datos: su bando no ve lo que detecta" });
     const sistemas = u.sistemas ? Object.values(u.sistemas) : [];
     if (sistemas.some((x) => x.fuera)) s.push({ clase: "averia", texto: "AVER", ayuda: `Fuera de servicio: ${sistemas.filter((x) => x.fuera).map((x) => x.nombre).join(", ")}` });

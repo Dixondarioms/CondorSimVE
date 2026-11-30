@@ -181,6 +181,11 @@ def mantener(ctx) -> None:
             u = _nueva(ctx.esc, tipo, rng, ctx.terreno, al_borde=hubo[tipo])
             if u is None:
                 break
+            # dos civiles a la vista con el mismo nombre se confunden en el mapa y en las novedades
+            en_uso = {x.nombre for x in ctx.lista if x.estado == "activa" and es_civil(x)}
+            nombre, n = u.nombre, 2
+            while u.nombre in en_uso:
+                u.nombre, n = f"{nombre} {['II', 'III', 'IV', 'V', 'VI'][n - 2] if n <= 6 else n}", n + 1
             ctx.db.add(u)
             ctx.db.flush()
             ctx.unidades[u.id] = u

@@ -67,3 +67,12 @@ test("situacionDeVuelo describe el vuelo, la espera en tierra y la patrulla; nul
   assert.equal(L.situacionDeVuelo(base(), [b]), null);
   assert.equal(L.situacionDeVuelo(caza({ estado: "destruida" }), [b]), null);
 });
+
+test("el trafico civil no figura «sin munición» (no lleva armas)", () => {
+  const civil = { estado: "activa", bando: "neutral", tipo: "aerea", fuerza: 100, combustible: 98, municion: 0 };
+  assert.equal(L.estadoUnidad(civil).texto, "Operativa");
+  assert.ok(!L.senalesUnidad(civil).some((s) => s.texto === "MUN"));
+  const caza = { estado: "activa", bando: "azul", tipo: "aerea", fuerza: 100, combustible: 98, municion: 0 };
+  assert.equal(L.estadoUnidad(caza).texto, "Sin munición");
+  assert.ok(L.senalesUnidad(caza).some((s) => s.texto === "MUN"));
+});

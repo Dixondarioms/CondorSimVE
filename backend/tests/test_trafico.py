@@ -148,3 +148,13 @@ def test_api_el_director_apaga_el_transpondedor_de_un_civil(api, db_engine):
     assert ficha(prof)["transpondedor"] is False
     vistos = [u for u in api("alfa").get(base).json()["unidades"] if u["id"] == pid]
     assert all(u.get("transpondedor") is None for u in vistos)  # el alumno no sabe si lo tiene apagado
+
+
+def test_dos_civiles_a_la_vista_no_comparten_nombre(db_session):
+    esc = _escenario(db_session)
+    trafico.configurar(esc, 0, 0, 12, ZONA)  # 12 pesqueros: mas que nombres distintos en muchas tiradas
+    db_session.commit()
+    for _ in range(5):
+        _correr(db_session, esc, trafico.MANTENER_CADA_S)
+    nombres = [u.nombre for u in _civiles(db_session, esc)]
+    assert len(nombres) == 12 and len(set(nombres)) == len(nombres)
