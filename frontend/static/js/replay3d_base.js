@@ -44,8 +44,9 @@ export async function textura(lim, mapas, tam) {
   mosaico.width = t.columnas * 256;
   mosaico.height = t.filas * 256;
   const cm = mosaico.getContext("2d");
-  const imagenes = await Promise.all(t.lista.map((p) => cargarImagen(`/static/${region.carpeta}/${region.id}/${z}/${p.x}/${p.y}.jpg`)));
-  t.lista.forEach((p, i) => { if (imagenes[i]) cm.drawImage(imagenes[i], (p.x - t.x0) * 256, (p.y - t.y0) * 256); });
+  const pedir = L.teselasDeLaRegion(t.lista, region.bbox, z);  // fuera de la region no hay fotos descargadas
+  const imagenes = await Promise.all(pedir.map((p) => cargarImagen(`/static/${region.carpeta}/${region.id}/${z}/${p.x}/${p.y}.jpg`)));
+  pedir.forEach((p, i) => { if (imagenes[i]) cm.drawImage(imagenes[i], (p.x - t.x0) * 256, (p.y - t.y0) * 256); });
   const ancho = Math.min(ANCHO_FOTO, mosaico.width);
   const alto = Math.max(2, Math.round(ancho * tam.alto / tam.ancho));
   const salida = document.createElement("canvas");

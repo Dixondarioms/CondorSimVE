@@ -685,6 +685,7 @@
     const cargarLugares = { addData(g) { lugares.addData(g); actualizarLugares(); } };
     for (const m of mapas) {
       for (const [archivo, capa] of [["fronteras", fronteras], ["estados", estados], ["rios", rios], ["lagos", lagos], ["lugares", cargarLugares], ["carreteras", c.carreteras], ["tramos_pro", c.tramos_pro]]) {
+        if (!Logica.regionTieneCapa(m, archivo)) continue; // la region no la tiene: no se la pide
         fetch(`/static/geo/${m.id}/${archivo}.geojson`).then((r) => (r.ok ? r.json() : null)).then((g) => { if (g) capa.addData(g); }).catch(() => {});
       }
     }

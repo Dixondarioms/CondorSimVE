@@ -987,6 +987,12 @@
     }).map((c) => [c, `${c} · ${catOta.armamento[c].nombre}`]);
   }
 
+  /** La region del mapa tiene esa capa de referencia (GET /api/terreno/mapas: "capas"); sin el dato (un servidor
+   *  anterior), se asume que si y se la pide. */
+  function regionTieneCapa(region, capa) {
+    return !region || !Array.isArray(region.capas) || region.capas.includes(capa);
+  }
+
   /** Rumbo, distancia y altitud de un tramo de la ruta de una mision (OTA): "045° · 54 NM · 5000 ft". (Se llamaba
    *  textoTramo, como la del tramo de una orden, y la tapaba: la ruta de Mover mostraba "undefined° · undefined NM".) */
   function textoTramoOta(t) {
@@ -1610,7 +1616,7 @@
     NIVELES_OBJETIVO, arbolObjetivos, superioresPosibles, textoCalendario, nombreFase, CONDUCCION,
     PUESTOS, puestoDe, puestoPuede, puestoPuedeAereo, puestosResponsables, etiquetaPuesto, funcionDeOrden, unidadesDelPuesto, textoPuestoAjeno,
     claseEsDron, modeloEsDron, interferenciasSobre, puedeInterferir, textoInterferido,
-    ESTADOS_MISION, TIPOS_PUNTO_MISION, misionActiva, horaEstimada, textoMision, tramosCronograma, armasParaRol, textoTramoOta, textoPaquete,
+    ESTADOS_MISION, TIPOS_PUNTO_MISION, misionActiva, horaEstimada, textoMision, tramosCronograma, armasParaRol, textoTramoOta, regionTieneCapa, textoPaquete,
     ESTADOS_DERRIBADO, textoDerribado, derribadoCercano, textoWeaponeering, filaWarden, estadoSimbolo, lineasTarjeta, textoEtapa,
     ASPECTOS_APRESTO, textoGradoApresto, filaApresto, lineasPcao,
     RADIO_SIN_EMISION_KM, deteccionEfectiva, pctStock,

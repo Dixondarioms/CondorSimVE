@@ -14,6 +14,8 @@ from pathlib import Path
 DATA_DIR = Path(__file__).resolve().parent.parent / "data" / "terreno"
 # foto satelital por region (tools/preparar_satelite.py): tiles_sat/<id>/{z}/{x}/{y}.jpg
 TILES_SAT_DIR = Path(__file__).resolve().parents[2] / "frontend" / "static" / "tiles_sat"
+# capas de referencia por region (fronteras, rios, carreteras, infraestructura...): static/geo/<id>/
+GEO_DIR = Path(__file__).resolve().parents[2] / "frontend" / "static" / "geo"
 
 AGUA, LLANO, BOSQUE, URBANO, MONTANA, PANTANO, RIO = 0, 1, 2, 3, 4, 5, 6
 NOMBRES = {
@@ -156,7 +158,16 @@ class Grilla:
         m = self.meta
         return {"id": self.id, "nombre": m.get("nombre", self.id), "bbox": m.get("bbox"), "z": self.z,
                 "z_min": int(m.get("z_min", max(2, self.z - 4))), "metros_por_pixel": m.get("metros_por_pixel"),
-                "satelite": satelite_de(self.id)}
+                "satelite": satelite_de(self.id), "capas": capas_de(self.id)}
+
+
+def capas_de(id_: str) -> list[str]:
+    """Capas de referencia que tiene la region en frontend/static/geo/<id>/ (fronteras, rios, carreteras,
+    infraestructura...): la pantalla pide solo esas (antes pedia todas y las que faltaban llenaban la consola de avisos)."""
+    carpeta = GEO_DIR / id_
+    if not carpeta.is_dir():
+        return []
+    return sorted(f.stem for f in carpeta.iterdir() if f.is_file() and f.suffix in (".geojson", ".json"))
 
 
 def satelite_de(id_: str) -> dict | None:

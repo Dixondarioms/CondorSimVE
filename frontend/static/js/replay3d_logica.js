@@ -55,9 +55,9 @@
     const contiene = (m) => m.bbox && lon >= m.bbox[0] && lon <= m.bbox[2] && lat >= m.bbox[1] && lat <= m.bbox[3];
     const candidatas = (mapas || []).filter(contiene).sort((a, b) => (b.z || 0) - (a.z || 0));
     const sat = candidatas.find((m) => m.satelite);
-    if (sat) return { id: sat.id, carpeta: "tiles_sat", z_min: sat.satelite.z_min, z_max: sat.satelite.z_max };
+    if (sat) return { id: sat.id, carpeta: "tiles_sat", z_min: sat.satelite.z_min, z_max: sat.satelite.z_max, bbox: sat.bbox };
     const rel = candidatas[0];
-    return rel ? { id: rel.id, carpeta: "tiles", z_min: rel.z_min || 2, z_max: rel.z } : null;
+    return rel ? { id: rel.id, carpeta: "tiles", z_min: rel.z_min || 2, z_max: rel.z, bbox: rel.bbox } : null;
   }
 
   const lon2x = (lon, z) => (lon + 180) / 360 * 2 ** z;
@@ -80,6 +80,15 @@
     const lista = [];
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) lista.push({ x, y });
     return { lista, x0, y0, columnas: x1 - x0 + 1, filas: y1 - y0 + 1 };
+  }
+
+  /** Las teselas de la lista que tocan el recuadro de la region [oeste, sur, este, norte]: fuera de el no hay fotos
+   *  descargadas (pedirlas solo llenaba la consola de avisos). Sin recuadro, todas. */
+  function teselasDeLaRegion(lista, bbox, z) {
+    if (!Array.isArray(bbox) || bbox.length !== 4) return lista;
+    const x0 = Math.floor(lon2x(bbox[0], z)), x1 = Math.floor(lon2x(bbox[2], z));
+    const y0 = Math.floor(lat2y(bbox[3], z)), y1 = Math.floor(lat2y(bbox[1], z));
+    return lista.filter((p) => p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1);
   }
 
   const colorBando = (b) => (b === "azul" ? 0x3b82f6 : b === "rojo" ? 0xef4444 : 0xd4d4d8);
@@ -303,7 +312,7 @@
   const resolucionPara = (calidad, dpr) => (calidad === "alta" ? Math.min(2, dpr || 1) : calidad === "media" ? 1 : 0.7);
 
   const api = {
-    limites, proyectar, tamanoKm, unidadesEn, regionDeFoto, zoomPara, teselas, lon2x, lat2y, colorBando, KM_GRADO, NO_UNIDAD,
+    limites, proyectar, tamanoKm, unidadesEn, regionDeFoto, zoomPara, teselas, teselasDeLaRegion, lon2x, lat2y, colorBando, KM_GRADO, NO_UNIDAD,
     tipoDisparo, vueloDisparo, puntoDisparo, cupulaDe, luzPara, minutosDe, trayectoria, misionesDe, CLASES_AA, CLASES_RADAR,
     marcasDeTiempo, rotulosTapados, agruparCombates, distanciaKm, detecciones, deteccionesDelCuadro, estadoObjetivo, calidadInicial, calidadSegun, resolucionPara, CALIDADES,
   };

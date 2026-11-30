@@ -7,9 +7,9 @@ probó, qué fallas aparecieron, cuáles se corrigieron y qué conviene mejorar 
 
 | Prueba | Cómo | Resultado final |
 |---|---|---|
-| Pruebas automáticas del servidor (SQLite) | 887 pruebas (13 más, del modo por turnos, se omiten) | Todas aprobadas |
+| Pruebas automáticas del servidor (SQLite) | 888 pruebas (13 más, del modo por turnos, se omiten) | Todas aprobadas |
 | Las mismas pruebas en PostgreSQL | 881 pruebas en un servidor PostgreSQL real | Todas aprobadas |
-| Pruebas de la pantalla (navegador) | 283 pruebas | Todas aprobadas |
+| Pruebas de la pantalla (navegador) | 286 pruebas | Todas aprobadas |
 | Clase simulada completa | Servidor real, director + 9 alumnos + observador, 427 pasos | 0 fallas, 0 errores del servidor |
 | Corte de luz a mitad de la clase | Se apagó y se volvió a encender el servidor | El ejercicio siguió donde estaba; las pantallas se reconectaron solas |
 | Aula llena | 30 alumnos a la vez durante 2 minutos (2 horas simuladas) | 0 errores; el reloj llevó el ritmo exacto |
@@ -105,8 +105,10 @@ mejora 3, unos 220 MB en reposo y 256 MB con 30 alumnos. La memoria no crece con
      núcleo del procesador aun a 10×; el mapa en vivo se actualiza cada 4 a 8 s. Para ese tamaño conviene 10× y menos
      pantallas, o separar el cálculo en otro programa que use otro núcleo. Esto último es un cambio grande (el
      estado en memoria del motor tendría que pasar a la base de datos) y no se hizo.
-5. **Capas de mapa que no existen.** Para las regiones "mundo" y "América" la pantalla pide capas (carreteras,
-   infraestructura) que no están; no afecta, pero llena la consola del navegador de avisos.
+5. ~~**Capas de mapa que no existen.**~~ **Hecho (30-11-2026).** El servidor dice qué capas tiene cada región
+   (fronteras, ríos, carreteras, infraestructura…) y la pantalla pide solo esas; la repetición 3D pide solo las fotos
+   satelitales que están dentro de la región. La consola del navegador quedó sin errores (antes, unos 70 avisos al
+   abrir la repetición 3D).
 6. Las cuentas pedidas desde la pantalla de acceso pueden pedir el rol "Instructor"; quedó la confirmación al
    aprobar, pero se podría quitar esa opción del formulario y crear los instructores solo desde la consola.
 

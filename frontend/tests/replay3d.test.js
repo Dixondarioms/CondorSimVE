@@ -39,12 +39,22 @@ test("elige la foto satelital más detallada que cubre el área y su zoom", () =
     { id: "venezuela", bbox: [-74, 0, -59, 13], z: 9, satelite: { z_min: 5, z_max: 13 } },
     { id: "relieve", bbox: [-70, 8, -60, 12], z: 11, satelite: null }];
   const l = { s: 9, n: 11, w: -68, e: -66 };
-  assert.deepEqual(R.regionDeFoto(mapas, l), { id: "venezuela", carpeta: "tiles_sat", z_min: 5, z_max: 13 });
+  assert.deepEqual(R.regionDeFoto(mapas, l), { id: "venezuela", carpeta: "tiles_sat", z_min: 5, z_max: 13, bbox: [-74, 0, -59, 13] });
   const z = R.zoomPara(l, 2048, 5, 13);
   assert.ok((R.lon2x(l.e, z) - R.lon2x(l.w, z)) * 256 <= 2048 && z >= 5);
   const t = R.teselas(l, z);
   assert.equal(t.lista.length, t.columnas * t.filas);
   assert.equal(R.regionDeFoto(mapas, { s: 50, n: 51, w: 10, e: 11 }).id, "mundo");
+});
+
+test("solo se piden las teselas satelitales dentro del recuadro de la región", () => {
+  const l = { s: 9, n: 11, w: -61, e: -57 };  // pasa del borde este de la region
+  const z = 8;
+  const todas = R.teselas(l, z).lista;
+  const dentro = R.teselasDeLaRegion(todas, [-74, 0, -59, 13], z);
+  assert.ok(dentro.length > 0 && dentro.length < todas.length);
+  assert.ok(dentro.every((p) => p.x <= Math.floor(R.lon2x(-59, z))));
+  assert.equal(R.teselasDeLaRegion(todas, undefined, z).length, todas.length);  // sin recuadro, todas
 });
 
 test("cada disparo se dibuja según quién tira: misil, obús en arco o trazadora", () => {

@@ -78,7 +78,7 @@ def test_endpoint_mapas_lista_las_regiones_de_mas_a_menos_detallada(api, monkeyp
         assert r.status_code == 200
         mapas = r.json()["mapas"]
         assert [m["id"] for m in mapas] == ["detalle", "continente"]
-        assert mapas[0] == {"id": "detalle", "nombre": "Detalle", "bbox": [-70.0, 5.0, -65.0, 10.0], "z": 8, "z_min": 6, "metros_por_pixel": 100, "satelite": None}
+        assert mapas[0] == {"id": "detalle", "nombre": "Detalle", "bbox": [-70.0, 5.0, -65.0, 10.0], "z": 8, "z_min": 6, "metros_por_pixel": 100, "satelite": None, "capas": []}
     assert api(None).get("/api/terreno/mapas").status_code in (401, 403)
 
 
@@ -100,3 +100,14 @@ def test_la_grilla_en_bloques_lee_exactamente_lo_mismo_que_los_bytes():
     t.MAX_BLOQUES = 2  # se vacian los abiertos a cada rato
     assert len(t) == len(datos) and all(t[i] == datos[i] for i in range(len(datos)))
     assert any(type(b) is int and b == 0 for b in t.bloques) and t.bytes_en_memoria() < len(datos)
+
+
+def test_cada_region_dice_que_capas_de_referencia_tiene(tmp_path, monkeypatch):
+    from app import terreno as terreno_mod
+
+    (tmp_path / "isla").mkdir()
+    for archivo in ("rios.geojson", "fronteras.geojson", "infraestructura.json", "notas.txt"):
+        (tmp_path / "isla" / archivo).write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(terreno_mod, "GEO_DIR", tmp_path)
+    assert terreno_mod.capas_de("isla") == ["fronteras", "infraestructura", "rios"]
+    assert terreno_mod.capas_de("no_existe") == []

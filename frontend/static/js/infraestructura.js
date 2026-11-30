@@ -96,7 +96,8 @@
     async function cargar() {
       if (datos) return;
       // una capa por region del mapa (Venezuela, el mapa ficticio...): la que no la tenga simplemente no aporta nada
-      const ids = (ctx.mapas ? ctx.mapas() : []).map((m) => m.id);
+      const ids = (ctx.mapas ? ctx.mapas() : []).filter((m) => !Array.isArray(m.capas) || m.capas.includes("infraestructura")).map((m) => m.id);
+      if (ctx.mapas && ctx.mapas().length && !ids.length) { datos = { instalaciones: [] }; return; } // ninguna region la tiene
       const partes = await Promise.all((ids.length ? ids : ["venezuela"]).map((id) => fetch(`/static/geo/${id}/infraestructura.json`)
         .then((r) => (r.ok ? r.json() : null)).catch(() => null)));
       datos = { instalaciones: partes.filter(Boolean).flatMap((p) => p.instalaciones || []) };

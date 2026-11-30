@@ -31,3 +31,11 @@ test("limitesDe y textoMapa", () => {
   assert.equal(L.textoMapa(AME), "América · 1,2 km/píxel");
   assert.equal(L.textoMapa({ id: "x", nombre: "Recuadro" }), "Recuadro");
 });
+
+test("la pantalla pide solo las capas que tiene cada región", () => {
+  const L = require("../static/js/logica.js");
+  const mundo = { id: "mundo", capas: ["estados", "fronteras", "lagos", "lugares", "rios"] };
+  assert.equal(L.regionTieneCapa(mundo, "rios"), true);
+  assert.equal(L.regionTieneCapa(mundo, "carreteras"), false);
+  assert.equal(L.regionTieneCapa({ id: "viejo" }, "carreteras"), true);  // servidor anterior: sin el dato, se pide
+});
