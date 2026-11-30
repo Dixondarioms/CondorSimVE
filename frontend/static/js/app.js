@@ -99,6 +99,14 @@
 
   const rutaEsc = (sufijo = "") => `/api/escenarios/${app.escenarioId}${sufijo}`;
   const esInstructor = () => !!app.usuario && app.usuario.rol === "instructor";
+  // el reloj lo maneja el director; en un ensayo del TIEM (el bando que ensaya) o en un ejercicio de practica (como el
+  // Tutorial), tambien el Comandante y el JEM. Una ventana en solo lectura nunca (ni sus atajos de teclado).
+  function manejaElReloj(esc) {
+    if (!esc || soloLectura()) return false;
+    if (esInstructor()) return true;
+    if (!esAlumno() || !puedeFuncion("listo")) return false;
+    return !!esc.practica || (!!esc.ensayo_de && esc.ensayo_bando === app.usuario.rol);
+  }
   const esAlumno = () => !!app.usuario && esBando(app.usuario.rol);
   /** Puesto del alumno dentro de su bando (los demas roles no tienen restricciones por puesto). */
   const puestoActual = () => (esAlumno() ? Logica.puestoDe(app.usuario.puesto).id : "comandante");
@@ -2913,10 +2921,7 @@
       el.querySelector("i").classList.toggle("pulso", esc.estado === "activo");
       el.querySelector(".rotulo-bando").textContent = nombreDeBando(bando).toUpperCase();
     }
-    // el reloj lo maneja el director; en un ensayo del TIEM, tambien el Comandante y el JEM del bando que ensaya; en un
-    // ejercicio de practica (como el Tutorial), el alumno. Una ventana en solo lectura nunca (ni sus atajos de teclado).
-    const manejaReloj = !soloLectura() && (esInstructor() || (esAlumno() && !!esc.practica)
-      || (esAlumno() && !!esc.ensayo_de && esc.ensayo_bando === app.usuario.rol && puedeFuncion("listo")));
+    const manejaReloj = manejaElReloj(esc);
     $("controles-reloj").hidden = !manejaReloj;
     if (manejaReloj) {
       const enMarcha = esc.estado === "activo";
@@ -3103,7 +3108,7 @@
     const visible = esc.estado === "pausado" && !!esc.pausa_motivo;
     $("banner-pausa").hidden = !visible;
     if (visible) $("banner-pausa-texto").textContent = esc.pausa_motivo;
-    $("banner-pausa-reanudar").hidden = !(esInstructor() || (esAlumno() && !!esc.practica));
+    $("banner-pausa-reanudar").hidden = !manejaElReloj(esc);
     if (esInstructor()) {
       document.querySelectorAll("[data-causa]").forEach((c) => {
         if (document.activeElement !== c) c.checked = !!(esc.pausa_auto || {})[c.dataset.causa];

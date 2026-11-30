@@ -263,3 +263,23 @@ def test_el_tutorial_es_un_ejercicio_de_practica_y_el_alumno_maneja_el_reloj(api
     assert alfa.post(f"{base}/reanudar").status_code == 200
     assert prof.get(base).json()["escenario"]["practica"] is True
     assert plantillas.PLANTILLAS["tutorial_condor"].practica
+
+
+def test_en_practica_solo_el_comandante_o_el_jem_manejan_el_reloj(api):
+    """Con toda la clase en el Tutorial, cualquier alumno podia detener o adelantar el reloj de todos."""
+    from tests.test_api import _preparar
+
+    prof, base, *_ = _preparar(api)
+    prof.patch(f"{base}/config", json={"practica": True})
+    ids = {}
+    for nombre, puesto in (("a2azul", "a2"), ("jemazul", "jem")):
+        prof.post("/api/usuarios", json={"username": nombre, "password": "clave-segura-1", "rol": "azul", "puesto": puesto})
+        ids[nombre] = next(u["id"] for u in prof.get("/api/usuarios").json() if u["username"] == nombre)
+    actuales = prof.get(f"{base}/usuarios").json()["usuario_ids"]
+    prof.put(f"{base}/usuarios", json={"usuario_ids": actuales + list(ids.values())})
+    a2, jem = api("a2azul"), api("jemazul")
+    for ruta, cuerpo in (("/reloj", {"estado": "activo"}), ("/pausar", None), ("/reanudar", None), ("/avanzar_turno", None)):
+        assert a2.post(base + ruta, json=cuerpo).status_code == 403, ruta
+    assert jem.post(f"{base}/reloj", json={"estado": "activo", "velocidad": 60}).status_code == 200
+    assert jem.post(f"{base}/pausar").status_code == 200
+    assert api("obs").post(f"{base}/reloj", json={"estado": "activo"}).status_code == 403

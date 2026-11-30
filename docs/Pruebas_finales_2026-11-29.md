@@ -7,7 +7,7 @@ probó, qué fallas aparecieron, cuáles se corrigieron y qué conviene mejorar 
 
 | Prueba | Cómo | Resultado final |
 |---|---|---|
-| Pruebas automáticas del servidor (SQLite) | 883 pruebas (13 más, del modo por turnos, se omiten) | Todas aprobadas |
+| Pruebas automáticas del servidor (SQLite) | 885 pruebas (13 más, del modo por turnos, se omiten) | Todas aprobadas |
 | Las mismas pruebas en PostgreSQL | 881 pruebas en un servidor PostgreSQL real | Todas aprobadas |
 | Pruebas de la pantalla (navegador) | 283 pruebas | Todas aprobadas |
 | Clase simulada completa | Servidor real, director + 9 alumnos + observador, 427 pasos | 0 fallas, 0 errores del servidor |
@@ -83,8 +83,10 @@ alturas). La memoria no crece con el uso.
    conservar la enseñanza de las reglas de enfrentamiento, el director puede apagar el transpondedor de un avión o el
    AIS de un buque civil (un vuelo ilícito, un pesquero que no quiere ser visto) desde su ficha: así vuelve a ser un
    contacto desconocido al que se le puede disparar por error.
-2. **Ejercicios de práctica (como el Tutorial).** Cualquier alumno puede pausar o adelantar el reloj para todos. Si
-   se usa el Tutorial con toda la clase, conviene que solo el Comandante (o el director) maneje el reloj.
+2. ~~**Ejercicios de práctica (como el Tutorial).**~~ **Hecho (29-11-2026).** El reloj (poner en marcha, detener,
+   velocidad y adelantar una hora) lo manejan el director y el Comandante o el JEM de cada bando; las demás
+   reparticiones ya no ven esos controles ni pueden usarlos. Un alumno solo con cuenta de Comandante sigue
+   practicando como antes.
 3. **Memoria (tablet).** 850 MB está bien en una PC, pero es mucho para la tablet. Se puede leer el terreno por
    partes, solo lo que se usa.
 4. **Ejercicios muy grandes.** Con 27 unidades cada segundo del reloj toma una fracción de segundo; con más de 100

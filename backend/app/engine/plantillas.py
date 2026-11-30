@@ -117,7 +117,7 @@ class Plantilla:
     ia_nivel: str = "normal"
     doctrina: dict | None = None
     enlace_datos: bool = False  # imagen comun por enlace de datos (engine/enlace.py)
-    practica: bool = False  # ejercicio de practica: el alumno maneja el reloj
+    practica: bool = False  # ejercicio de practica: el Comandante o el JEM de cada bando manejan el reloj
     # reproduccion de una operacion real (engine/historicas.py): {fecha, resumen, resultado_real, fuentes, ...}
     historia: dict | None = None
     # TIEM: quien conduce cada bando, calendario D/H y Problema Militar Operativo de cada bando ({bando: contenido})

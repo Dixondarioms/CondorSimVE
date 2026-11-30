@@ -109,15 +109,17 @@ MOTIVO_SIN_TURNOS = "En el Cóndor el tiempo avanza solo: use la pausa y la velo
 
 def _exigir_reloj(esc: Escenario, usuario: Usuario) -> None:
     """El reloj lo maneja el director; en un ensayo (juego de guerra del TIEM), el Comandante o el JEM del bando que
-    ensaya, que juega solo contra el enemigo; en un ejercicio de practica (como el Tutorial), el alumno."""
+    ensaya, que juega solo contra el enemigo; en un ejercicio de practica (como el Tutorial), el Comandante o el JEM de
+    cada bando (con toda la clase en el Tutorial, cualquier alumno podia detener o adelantar el reloj de todos)."""
     if usuario.rol == "instructor":
         return
-    if getattr(esc, "practica", False) and usuario.rol in ("azul", "rojo"):
+    manda = usuario.rol in puestos.BANDOS and puestos.puede(usuario.puesto, "listo")
+    if getattr(esc, "practica", False) and manda:
         return
-    if esc.ensayo_de is not None and usuario.rol == esc.ensayo_bando and puestos.puede(usuario.puesto, "listo"):
+    if esc.ensayo_de is not None and usuario.rol == esc.ensayo_bando and manda:
         return
-    raise HTTPException(status_code=403, detail="El reloj lo maneja el director del ejercicio (en un ensayo, el "
-                                                "Comandante o el JEM del bando que ensaya)")
+    raise HTTPException(status_code=403, detail="El reloj lo maneja el director del ejercicio (en un ensayo o en un "
+                                                "ejercicio de práctica, el Comandante o el JEM del bando)")
 
 
 @router.post("/{escenario_id}/reloj")
