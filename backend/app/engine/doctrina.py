@@ -18,6 +18,10 @@ Cada bando tiene su doctrina y cada unidad puede tener la suya; lo que la unidad
               alcance (la alerta temprana u otro sensor le avisa); si no, queda en silencio;
     pasivo    radares apagados (solo se ve a ojo y por enlace de datos).
   Un radar en silencio no lo localiza la escucha enemiga ni lo puede buscar un misil antirradiacion.
+- sin_enlace (drones que pierden el enlace de datos, engine/enlace_dron.py):
+    regresar  vuelve a su base por su cuenta (lo habitual);
+    esperar   queda orbitando donde lo perdio, a la espera de recuperarlo;
+    continuar sigue con su tarea en forma autonoma.
 - autorizacion por tipo de blanco aereo (CATEGORIAS: cazas y ataque, helicopteros, drones, misiles, apoyo):
     tiros_<tipo>  misiles por salva contra ese tipo (1, 2 o 4), "no" (no le tira por su cuenta: solo con orden) o
                   "doctrina" (lo general: disparos_por_blanco);
@@ -30,6 +34,7 @@ from app.engine import catalogo
 
 ESTADOS_ARMAS = ("libre", "restringido", "retenido")
 MODOS_EMCON = ("activo", "limitado", "pasivo")
+SIN_ENLACE = ("regresar", "esperar", "continuar")
 # tipos de blanco aereo para la autorizacion de armas (como la «WRA» de los simuladores de mando)
 CATEGORIAS = {
     "caza": "cazas y aviones de ataque",
@@ -48,7 +53,7 @@ _CLASES_CATEGORIA = {
 TIROS = ("doctrina", "no", 1, 2, 4)
 DISTANCIAS = ("doctrina", 50, 75, 100)
 DEFECTO = {"armas_aire": "libre", "armas_superficie": "retenido", "disparos_por_blanco": 0, "distancia_pct": 100,
-           "combustible_regreso": 25, "regreso_sin_armas": True, "emcon": "activo",
+           "combustible_regreso": 25, "regreso_sin_armas": True, "emcon": "activo", "sin_enlace": "regresar",
            **{f"tiros_{c}": "doctrina" for c in CATEGORIAS}, **{f"dist_{c}": "doctrina" for c in CATEGORIAS}}
 VALORES = {
     "armas_aire": ESTADOS_ARMAS,
@@ -58,10 +63,13 @@ VALORES = {
     "combustible_regreso": (20, 25, 30, 40, 50),
     "regreso_sin_armas": (True, False),
     "emcon": MODOS_EMCON,
+    "sin_enlace": SIN_ENLACE,
     **{f"tiros_{c}": TIROS for c in CATEGORIAS},
     **{f"dist_{c}": DISTANCIAS for c in CATEGORIAS},
 }
 NOMBRES = {"libre": "libre", "restringido": "restringido (solo identificados)", "retenido": "retenido (solo con orden)"}
+NOMBRES_SIN_ENLACE = {"regresar": "vuelven a su base", "esperar": "quedan en espera donde están",
+                      "continuar": "siguen con su tarea por su cuenta"}
 NOMBRES_EMCON = {"activo": "activos (emiten siempre)", "limitado": "limitados (se encienden con la alerta)",
                  "pasivo": "en silencio"}
 
@@ -156,6 +164,8 @@ def texto(d: dict) -> str:
          f"{d['combustible_regreso']} % de combustible" + ("; vuelve sin armamento" if d["regreso_sin_armas"] else ""))
     if d.get("emcon", "activo") != "activo":
         t += f"; radares {NOMBRES_EMCON[d['emcon']]}"
+    if d.get("sin_enlace", "regresar") != "regresar":
+        t += f"; drones sin enlace: {NOMBRES_SIN_ENLACE[d['sin_enlace']]}"
     tipos = []
     for c, nombre in CATEGORIAS.items():
         tiros, dist = d.get(f"tiros_{c}", "doctrina"), d.get(f"dist_{c}", "doctrina")

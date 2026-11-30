@@ -50,6 +50,7 @@ from app.engine import ciber as ciber_mod
 from app.engine import asistente as asistente_mod
 from app.engine import doctrina as doctrina_mod
 from app.engine import emcon as emcon_mod
+from app.engine import enlace_dron as enlace_dron_mod
 from app.engine.vision import cuadro_sensores, unidades_visibles
 from app.models.contacto import Contacto
 from app.models.escenario import Escenario
@@ -70,7 +71,7 @@ CAMPOS_OCULTOS = (
     "base_id", "espera_restante", "mision", "mision_lat", "mision_lon", "blanco_id",
     "emitiendo", "fuego_libre", "stock_combustible", "stock_municion", "dano_pista", "dano_plataforma", "dano_combustible", "refugios",
     "transporte_id", "personal_inicial", "personal_actual", "sistema_da", "pista_largo_m", "pista_util_m", "recorrido",
-    "ruta", "orden_id", "doctrina", "apresto", "velocidad_actual", "contramedidas", "enlace", "iff", "transpondedor", "emcon_silencio", "mantenimiento",
+    "ruta", "orden_id", "doctrina", "apresto", "velocidad_actual", "contramedidas", "enlace", "iff", "transpondedor", "emcon_silencio", "enlace_dron", "mantenimiento",
 )
 TURNOS_ORDENES = 3  # ordenes ya resueltas que viajan con el estado (el historial completo esta en el AAR)
 CAMPOS_SOLO_INSTRUCTOR = ("com_latencia_ms", "com_jitter_ms", "com_perdida_pct", "com_ordenes_pct", "inteligencia", "apresto")
@@ -266,8 +267,10 @@ def estado_para(
     ]
 
     unidades_out = []
-    red = {b: enlace_mod.para(escenario, unidades, b, ge_mod.contexto(db, escenario)) for b in BANDOS} \
+    ge_ctx = ge_mod.contexto(db, escenario)
+    red = {b: enlace_mod.para(escenario, unidades, b, ge_ctx) for b in BANDOS} \
         if getattr(escenario, "enlace_datos", False) else {}
+    unidades_todas_bando = {b: [x for x in unidades if x.bando == b] for b in BANDOS}  # estaciones de los drones
     for u in unidades:
         d = UnidadOut.model_validate(u).model_dump()
         d["terreno"] = terreno.clase(u.lat, u.lon)
@@ -284,6 +287,8 @@ def estado_para(
         d["iff"] = bool(u.iff) if escenario.fuego_amigo and u.tipo == "aerea" and armas_mod.aplica(u) else None
         # radar en silencio por la doctrina de emisiones (engine/emcon.py); None si no tiene radar
         d["emcon_silencio"] = emcon_mod.silenciado(u) if catalogo.obtener(u.clase, u.tipo).emisor else None
+        # enlace de datos del dron (engine/enlace_dron.py): tipo, alcance a su altura y si lo perdio
+        d["enlace_dron"] = enlace_dron_mod.publico(u, enlace_dron_mod.motivo_perdida(u, unidades_todas_bando.get(u.bando, []), ge_ctx))             if enlace_dron_mod.es_dron(u) else None
         # transpondedor (o AIS) de un avion o buque civil: solo lo ve y lo cambia el director (engine/contactos_vivo.py)
         d["transpondedor"] = (u.iff is not False) if rol == "instructor" and catalogo.obtener(u.clase, u.tipo).civil else None
         # en la red de enlace de datos (None: el director no la encendio; engine/enlace.py)

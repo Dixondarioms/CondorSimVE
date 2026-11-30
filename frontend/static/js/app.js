@@ -2241,6 +2241,13 @@
           `<button type="button" class="mini ${v === u.velocidad_actual ? "primario" : "secundario"}" data-velocidad="${v}" title="${escapar(Logica.AYUDA_VELOCIDAD[v])}">${n}</button>`).join("")}</div>`
           + `<p class="ayuda">${escapar(Logica.AYUDA_VELOCIDAD[u.velocidad_actual] || "")} Rige de inmediato.</p>`
         : "")
+      + (!oculto && u.enlace_dron && u.estado === "activa"
+        ? `<p class="ayuda enlace-dron${u.enlace_dron.perdido ? " perdido" : ""}"><b>Enlace de datos:</b> ${
+          u.enlace_dron.tipo === "satelital" ? "satelital (sin límite de alcance)"
+            : u.enlace_dron.tipo === "autonomo" ? "no usa: vuela su ruta programada"
+              : `por radio, ${u.enlace_dron.nominal_km} km${u.enlace_dron.alcance_km < u.enlace_dron.nominal_km ? ` (a su altura, ${u.enlace_dron.alcance_km} km)` : ""} desde su estación de control`}${
+          u.enlace_dron.perdido ? ` — <b>SIN ENLACE</b> (${escapar(u.enlace_dron.perdido)}): no recibe órdenes` : ""}.</p>`
+        : "")
       + (!oculto && u.iff !== null && u.iff !== undefined && u.estado === "activa" && app.porId.get(app.seleccion) && puedeDefensa(u)
         ? `<div class="perfil-vuelo" role="group" aria-label="IFF"><span>IFF (identificación amigo-enemigo)</span>`
           + `<button type="button" class="mini ${u.iff ? "primario" : "secundario"}" data-iff="1">Encendido</button>`

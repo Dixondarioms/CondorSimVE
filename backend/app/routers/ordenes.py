@@ -7,6 +7,7 @@ from app import auth, schemas, state
 from app.db import get_db
 from app.engine import mantenimiento as mant_mod
 from app.engine import aeronaves as aeronaves_mod
+from app.engine import enlace_dron as enlace_dron_mod
 from app.engine import armas as armas_mod
 from app.engine import asw as asw_mod
 from app.engine import balisticos as balisticos_mod
@@ -292,9 +293,14 @@ def _crear_orden(payload: schemas.OrdenCreate, esc: Escenario, db: Session, usua
     # Una orden directa a un grupo aereo reemplaza su mision (redireccionamiento).
     if unidad.tipo == "aerea":
         misiones_mod.cancelar_por_orden(db, unidad, payload.tipo)
-    # un dron dentro de una interferencia enemiga pierde el enlace de datos: no recibe ordenes
-    if ge_mod.enlace_perdido(unidad, ge_mod.contexto(db, esc)):
-        raise HTTPException(status_code=400, detail=ge_mod.MOTIVO_SIN_ENLACE)
+    # un dron sin enlace de datos (interferencia, fuera de alcance de su estacion; engine/enlace_dron.py) no recibe
+    # ordenes hasta recuperarlo
+    if enlace_dron_mod.es_dron(unidad):
+        propias = db.query(Unidad).filter(Unidad.escenario_id == esc.id, Unidad.bando == unidad.bando).all()
+        motivo = enlace_dron_mod.motivo_perdida(unidad, propias, ge_mod.contexto(db, esc))
+        if motivo:
+            raise HTTPException(status_code=400, detail=f"{unidad.nombre} no tiene enlace de datos "
+                                                        f"({enlace_dron_mod.MOTIVOS[motivo]}): no recibe órdenes.")
     # comunicaciones: la orden puede tardar en llegar (sigue con la que cumplia hasta que llegue la nueva)
     demora = tiempo_real.demora_de_orden(db, esc, unidad, payload.tipo)
     # Una unidad cumple una sola orden a la vez: la nueva reemplaza a la que estaba cumpliendo (al instante). El

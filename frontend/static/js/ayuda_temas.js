@@ -405,6 +405,20 @@
         AEW <b>activo</b>: si todos callan, nadie da la alerta. La ficha de la unidad muestra «Radar en silencio (EMCON)».</p>`,
     },
     {
+      id: "enlace-dron", seccion: "Aviación", titulo: "Enlace de datos de los drones",
+      claves: "dron drones enlace datos perdida de enlace lost link alcance estacion de control satelital radio interferencia regresar espera continuar",
+      texto: `<p>Un dron en vuelo recibe órdenes por su <b>enlace de datos</b>. La ficha muestra cuál tiene:</p>
+        <ul><li><b>Satelital</b> (MQ-9, Heron, Akıncı, Wing Loong II…): sin límite de alcance.</li>
+        <li><b>Por radio</b> (TB2, Hermes 450, ScanEagle, Orlan-10…): llega hasta su alcance nominal y, además, hasta el
+        horizonte de radio a su altura: alto llega lejos; <b>a ras del suelo se pierde a pocas decenas de km</b>. Se mide a
+        la estación de control propia más cercana (su base, otra base o un buque).</li>
+        <li>Los de un solo uso con ruta programada (Shahed-136) no usan enlace.</li></ul>
+        <p>Lo pierde por <b>interferencia enemiga</b>, por quedar <b>fuera de alcance</b> o si cae su estación. Entonces hace lo
+        que dice la doctrina, <b>Drones sin enlace</b>: <i>vuelven a su base</i> por su cuenta (lo habitual), <i>quedan en
+        espera</i> donde están o <i>siguen por su cuenta</i> con su tarea. Mientras no lo recupere no recibe órdenes; al
+        volver bien adentro del alcance lo recupera y llega el aviso.</p>`,
+    },
+    {
       id: "gps", seccion: "Defensa aérea y doctrina", titulo: "Interferencia de GPS",
       claves: "gps interferencia inhibidor jamming jdam jsow storm shadow scalp jassm kh-101 cj-20 precision bombas guiadas guerra electronica zona",
       texto: `<p>En la tarjeta <b>Áreas y zonas</b>, el tipo <b>Interferencia de GPS</b>: dentro de la zona, las armas guiadas

@@ -49,6 +49,8 @@ from app.engine import mar as mar_mod
 from app.engine import contactos_vivo
 from app.engine import doctrina as doctrina_mod
 from app.engine import guerra_electronica as ge_mod
+from app.engine import enlace_dron as enlace_dron_mod
+from app.engine import misiones as misiones_mod
 from app.engine import infraestructura as infra_mod
 from app.engine import interceptacion as intercep_mod
 from app.engine import inteligencia as intel_mod
@@ -179,6 +181,8 @@ class Mundo:
     # control de emisiones (engine/emcon.py): radares en silencio y ultimo segundo con alerta de cada uno
     emcon_silencio: set = field(default_factory=set)
     emcon_despierto: dict = field(default_factory=dict)
+    # drones sin enlace de datos (engine/enlace_dron.py): id -> (segundo simulado en que lo perdio, motivo)
+    drones_sin_enlace: dict = field(default_factory=dict)
     # interceptaciones en curso: orden_id -> ultima traza del blanco {lat, lon, t, ve, vn} (engine/interceptacion.py)
     intercepciones: dict = field(default_factory=dict)
     en_zona: set = field(default_factory=set)  # (zona_id, unidad_id) dentro de una zona de exclusion o de no vuelo
@@ -822,6 +826,7 @@ def _subpaso(ctx: _Ctx, h: float) -> None:
     _esperas_en_tierra(ctx)
     _ordenes_demoradas(ctx)
     _interferencias(ctx)
+    _enlace_drones(ctx)  # antes de las misiones: un dron que vuelve a su base deja su mision
     from app.engine import misiones_vivo  # importacion tardia: el modulo de misiones usa este motor
 
     misiones_vivo.activar(ctx)
@@ -1315,11 +1320,6 @@ def _atacar(ctx: _Ctx, a: Unidad, orden: Orden, h: float) -> None:
     d = ctx.unidades.get(orden.objetivo_unidad_id)
     if d is None or d.estado != "activa":
         ctx.terminar(orden, a, "El blanco ya está fuera de combate.")
-        if a.tipo == "aerea":
-            _esperar(a)
-        return
-    if ge_mod.enlace_perdido(a, ctx.ge):
-        ctx.terminar(orden, a, ge_mod.MOTIVO_SIN_ENLACE)
         if a.tipo == "aerea":
             _esperar(a)
         return
@@ -1832,6 +1832,53 @@ def _aplicar_perdidas(ctx: _Ctx) -> None:
 
 
 # ------------------------------------------------------------------------------------------- combustible
+def _enlace_drones(ctx: _Ctx) -> None:
+    """Drones que pierden o recuperan el enlace de datos (engine/enlace_dron.py): al perderlo hacen lo que dice su
+    doctrina («sin_enlace»); al recuperarlo, su bando se entera y vuelve a darle ordenes."""
+    sin = ctx.mundo.drones_sin_enlace
+    for u in ctx.lista:
+        if u.estado != "activa" or not enlace_dron_mod.es_dron(u):
+            sin.pop(u.id, None)
+            continue
+        motivo = enlace_dron_mod.motivo_perdida(
+            u, ctx.lista, ctx.ge, enlace_dron_mod.MARGEN_RECUPERO if u.id in sin else 1.0)
+        if motivo is None:
+            if u.id in sin:
+                del sin[u.id]
+                ctx.evento("logistica", u.bando, f"{u.nombre} recuperó el enlace de datos: vuelve a recibir órdenes.",
+                           u.lat, u.lon)
+                ctx.informe.cambios = True
+            continue
+        if u.id in sin:
+            continue
+        sin[u.id] = (ctx.t, motivo)
+        ctx.informe.cambios = True
+        texto = f"{u.nombre} perdió el enlace de datos ({enlace_dron_mod.MOTIVOS[motivo]})"
+        accion = ctx.doctrina(u).get("sin_enlace", "regresar")
+        orden = ctx.orden_de(u)
+        if accion == "regresar":
+            base = ctx.unidades.get(u.base_id) if u.base_id else None
+            if base is None or base.estado != "activa":
+                base = aeronaves_mod.base_mas_cercana(u, ctx.lista)
+            if base is not None:
+                misiones_mod.cancelar_por_orden(ctx.db, u, "aterrizar")
+                _regresar(ctx, u, orden, base, "sin enlace", f"{texto}: vuelve a {base.nombre} por su cuenta.")
+                ctx.alerta("perdida", u.bando, f"{texto}: vuelve a su base.", u.lat, u.lon, "aviso")
+                continue
+            accion = "esperar"  # sin base a la que volver: queda en espera
+        if accion == "esperar":
+            misiones_mod.cancelar_por_orden(ctx.db, u, "espera")
+            if orden is not None:
+                ctx.terminar(orden, u, f"{texto}: queda en espera.", "cancelada")
+            _esperar(u)
+            ctx.evento("logistica", u.bando, f"{texto}: queda en espera donde está.", u.lat, u.lon)
+            ctx.alerta("perdida", u.bando, f"{texto}: queda en espera.", u.lat, u.lon, "aviso")
+        else:
+            ctx.evento("logistica", u.bando, f"{texto}: sigue con su tarea por su cuenta y no recibe órdenes nuevas.",
+                       u.lat, u.lon)
+            ctx.alerta("perdida", u.bando, f"{texto}: sigue por su cuenta.", u.lat, u.lon, "aviso")
+
+
 def _regresar(ctx: _Ctx, u: Unidad, orden: Orden | None, base: Unidad, detalle: str, texto: str) -> None:
     """La aeronave deja lo que hacia y vuelve a la base (orden automatica de aterrizaje)."""
     if orden is not None:

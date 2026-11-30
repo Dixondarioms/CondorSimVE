@@ -11,7 +11,6 @@ from app.engine import armas as armas_mod
 from app.engine import catalogo
 from app.engine import contactos_vivo
 from app.engine import geo
-from app.engine import guerra_electronica as ge_mod
 from app.engine import interceptacion as intercep_mod
 from app.engine import relieve
 from app.engine import vision
@@ -76,9 +75,6 @@ def _intercepcion(ctx: motor._Ctx, a: Unidad, orden: Orden, h: float) -> None:
         return
     if not intercep_mod.tipo_blanco(d):
         fin(f"{d.nombre} aterrizó: interceptación terminada.")
-        return
-    if ge_mod.enlace_perdido(a, ctx.ge):
-        fin(ge_mod.MOTIVO_SIN_ENLACE, "cancelada")
         return
     if datos.get("despega") and ctx.t < datos["despega"]:  # alerta en tierra: carreteo y despegue
         return

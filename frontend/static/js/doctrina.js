@@ -12,6 +12,8 @@
     ["regreso_sin_armas", [[true, "Regresa a la base"], [false, "Sigue en su tarea"]]],
     // control de emisiones de los radares (backend/app/engine/emcon.py)
     ["emcon", [["activo", "Activos (emiten siempre)"], ["limitado", "Limitados (se encienden con la alerta)"], ["pasivo", "En silencio"]]],
+    // drones que pierden el enlace de datos (backend/app/engine/enlace_dron.py)
+    ["sin_enlace", [["regresar", "Vuelven a su base"], ["esperar", "Quedan en espera"], ["continuar", "Siguen por su cuenta"]]],
   ];
   // autorizacion de armas por tipo de blanco aereo (backend/app/engine/doctrina.py, CATEGORIAS)
   const TIPOS_BLANCO = [["caza", "Cazas y ataque"], ["helicoptero", "Helicópteros"], ["dron", "Drones"],
@@ -32,7 +34,7 @@
   function leer(campo, texto) {
     if (texto === "") return null;
     if (campo === "regreso_sin_armas") return texto === "true";
-    if (campo.startsWith("armas_") || campo === "emcon") return texto;
+    if (campo.startsWith("armas_") || campo === "emcon" || campo === "sin_enlace") return texto;
     if (texto === "doctrina" || texto === "no") return texto;  // tipos de blanco: lo general, o no tirarle
     return Number(texto);
   }

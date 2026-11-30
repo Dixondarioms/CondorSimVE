@@ -339,6 +339,7 @@
     if (operaAeronaves(u) && u.estado === "activa" && (u.dano_pista || 0) >= PISTA_INOPERATIVA) return { texto: "Pista inoperativa", clase: "fuego" };
     if (u.estado === "destruida") return { texto: "Destruida", clase: "fuego" };
     if (u.fuerza === null || u.fuerza === undefined) return { texto: "Detectada", clase: "fuego" };
+    if (u.enlace_dron && u.enlace_dron.perdido) return { texto: "Sin enlace de datos", clase: "fuego" };  // dron propio
     const orden = ordenesPendientes.find((o) => o.unidad_id === u.id);
     if (orden) {
       const t = {
