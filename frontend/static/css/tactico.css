@@ -19,7 +19,9 @@
   --ok-tac: #6fcf7f;           /* verde fósforo: en marcha, listo */
   --radio: 0px;
   --sombra: 0 2px 10px rgba(0, 0, 0, .55);
-  --fuente: "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Arial Narrow", "sans-serif-condensed", "Segoe UI", sans-serif;
+  /* Bahnschrift en su variante semicondensada: la letra angosta de la rotulación técnica y militar (DIN) */
+  --fuente: "Bahnschrift SemiCondensed", "Bahnschrift Condensed", "Bahnschrift", "DIN Alternate", "Roboto Condensed",
+    "Arial Narrow", "sans-serif-condensed", sans-serif;
   --fuente-datos: "Consolas", "Cascadia Mono", "Roboto Mono", "DejaVu Sans Mono", ui-monospace, monospace;
 }
 
@@ -210,3 +212,12 @@ dialog td.num { font-family: var(--fuente-datos); }
 .pliegue, .controles-mapa, .senal, .barra-avance, .chip, .etiqueta-ia, .capas label, .plantilla-item, dialog li,
 .oob-item .simbolo, .estado i { border-radius: 0 !important; }
 .chip, .etiqueta-ia { text-transform: uppercase; letter-spacing: .08em; }
+
+/* letra táctica en todo (también lo que antes fijaba otra fuente) y rótulos de datos en mayúsculas espaciadas */
+body, button, input, select, textarea, .leaflet-container, .leaflet-tooltip, dialog { font-family: var(--fuente); }
+body { font-size: 13.5px; }
+.det-datos dt, .datos dt, label.mini, th, .barra .fila-b, .reloj .etiqueta, .sec, .det-titulo small {
+  text-transform: uppercase; letter-spacing: .09em;
+}
+label.mini { font-size: 10.5px; color: var(--texto-sec); }
+label.mini > select, label.mini > input { text-transform: none; letter-spacing: normal; font-size: 12.5px; color: var(--texto); }
