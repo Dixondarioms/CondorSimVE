@@ -10,7 +10,16 @@
     ["distancia_pct", [[100, "100 % del alcance"], [75, "75 % del alcance"], [50, "50 % del alcance"]]],
     ["combustible_regreso", [[20, "20 %"], [25, "25 %"], [30, "30 %"], [40, "40 %"], [50, "50 %"]]],
     ["regreso_sin_armas", [[true, "Regresa a la base"], [false, "Sigue en su tarea"]]],
+    // control de emisiones de los radares (backend/app/engine/emcon.py)
+    ["emcon", [["activo", "Activos (emiten siempre)"], ["limitado", "Limitados (se encienden con la alerta)"], ["pasivo", "En silencio"]]],
   ];
+  // autorizacion de armas por tipo de blanco aereo (backend/app/engine/doctrina.py, CATEGORIAS)
+  const TIPOS_BLANCO = [["caza", "Cazas y ataque"], ["helicoptero", "Helicópteros"], ["dron", "Drones"],
+    ["misil", "Misiles de crucero"], ["apoyo", "Apoyo (AEW, cisternas, transporte)"]];
+  for (const [c] of TIPOS_BLANCO) {
+    CAMPOS.push([`tiros_${c}`, [["doctrina", "Lo general"], ["no", "No tirar (solo con orden)"], [1, "1 misil"], [2, "2 misiles"], [4, "4 misiles"]]]);
+    CAMPOS.push([`dist_${c}`, [["doctrina", "Lo general"], [100, "100 %"], [75, "75 %"], [50, "50 %"]]]);
+  }
 
   /** Texto de un valor de un campo ("Solo identificados", "2 misiles"...). */
   function etiqueta(campo, valor) {
@@ -23,7 +32,8 @@
   function leer(campo, texto) {
     if (texto === "") return null;
     if (campo === "regreso_sin_armas") return texto === "true";
-    if (campo.startsWith("armas_")) return texto;
+    if (campo.startsWith("armas_") || campo === "emcon") return texto;
+    if (texto === "doctrina" || texto === "no") return texto;  // tipos de blanco: lo general, o no tirarle
     return Number(texto);
   }
 
@@ -115,7 +125,7 @@
     return { conectar, render, refrescar: () => datos && pintar() };
   }
 
-  const api = { crear, etiqueta, leer, CAMPOS };
+  const api = { crear, etiqueta, leer, CAMPOS, TIPOS_BLANCO };
   if (typeof module !== "undefined") module.exports = api;
   raiz.Doctrina = api;
 })(typeof window !== "undefined" ? window : globalThis);

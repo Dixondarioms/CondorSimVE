@@ -51,7 +51,7 @@ def radio_efectivo(detector, objetivo, terreno: Terreno, clima: str = "despejado
     radio *= clima_mod.factor_nocturno(clase_d, getattr(clima, "periodo", "dia"))
     if ge is not None and clase_d.id == "radar":  # radar fijo: sin energia trabaja con generadores (menos alcance)
         radio *= ge.factor_energia(detector.bando)
-    if clase_d.emisor and getattr(detector, "emitiendo", True) is False:  # radar apagado: solo a ojo
+    if clase_d.emisor and not ge_mod.emite_radar(detector):  # radar apagado (o en silencio por EMCON): solo a ojo
         radio = min(radio, ge_mod.RADIO_SIN_EMISION_KM)
     if ge is not None and ge.interferido(detector):
         factor = ge_mod.FACTOR_RADAR if clase_d.solo_aereo else ge_mod.FACTOR_SENSOR
@@ -146,7 +146,7 @@ def cuadro_sensores(unidades, bando: str, terreno: Terreno, clima="despejado", g
         contactos.sort(key=lambda c: c["distancia_km"])
         cuadro.append({
             "unidad_id": s.id, "nombre": s.nombre, "clase": s.clase, "lat": s.lat, "lon": s.lon,
-            "emisor": bool(_clase(s).emisor), "emitiendo": getattr(s, "emitiendo", True) is not False,
+            "emisor": bool(_clase(s).emisor), "emitiendo": bool(ge_mod.emite_radar(s)) if _clase(s).emisor else getattr(s, "emitiendo", True) is not False,
             "interferido": bool(ge and ge.interferido(s)),
             "energia_pct": round(100 * ge.factor_energia(bando)) if ge is not None and s.clase == "radar" else None,
             "contactos": contactos,

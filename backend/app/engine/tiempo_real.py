@@ -176,6 +176,9 @@ class Mundo:
     pistas: dict = field(default_factory=dict)
     pistas_cargadas: bool = False
     pistas_en: dict = field(default_factory=dict)  # bando -> ultimo segundo simulado en que se sumaron puntos
+    # control de emisiones (engine/emcon.py): radares en silencio y ultimo segundo con alerta de cada uno
+    emcon_silencio: set = field(default_factory=set)
+    emcon_despierto: dict = field(default_factory=dict)
     # interceptaciones en curso: orden_id -> ultima traza del blanco {lat, lon, t, ve, vn} (engine/interceptacion.py)
     intercepciones: dict = field(default_factory=dict)
     en_zona: set = field(default_factory=set)  # (zona_id, unidad_id) dentro de una zona de exclusion o de no vuelo
@@ -307,6 +310,8 @@ class _Ctx:
             return p is None or p["etapa"] == "desconocido"
         if x.id in self.zona_armada.get(u.bando, ()):
             return True  # dentro de una zona propia con «armas»: se tira aunque la doctrina las restrinja
+        if dominio == "aire" and doctrina_mod.tiros_para(self.doctrina(u), x) is None:
+            return False  # la autorizacion por tipo de blanco no le tira a este tipo por su cuenta (solo con orden)
         estado = self.doctrina(u)["armas_aire" if dominio == "aire" else "armas_superficie"]
         if estado == "retenido":
             return False
@@ -1096,7 +1101,7 @@ def _resolver(ctx: _Ctx, a: Unidad, d: Unidad, fraccion: float, clave: int, part
     (perdida del atacante, perdida del defensor, municion gastada, resultado)."""
     t_a, t_d = orders.tipo_efectivo(a), orders.tipo_efectivo(d)
     clase_a, clase_d = catalogo.perfil(a), catalogo.perfil(d)
-    aaa_optica = clase_a.emisor and t_d == "aerea" and a.emitiendo is False
+    aaa_optica = clase_a.emisor and t_d == "aerea" and not ge_mod.emite_radar(a)
     aaa_interferida = clase_a.emisor and t_d == "aerea" and not aaa_optica and ctx.ge.interferido(a)
     consumo = (clase_a.municion_por_ataque or orders.MUNICION_POR_ATAQUE.get(a.tipo, 25.0)) * clase_a.cadencia_fuego
     apoyos = _apoyos(ctx)
@@ -1505,7 +1510,7 @@ def _patrullar_zona(ctx: _Ctx, u: Unidad, orden: Orden, h: float) -> None:
                 blancos.append((geo.distancia_km(u.lat, u.lon, x.lat, x.lon), x))
     if blancos:
         dist, x = min(blancos, key=lambda b: b[0])
-        alcance = (armas_mod.alcance(u, x) if u.tipo == "aerea" else u.alcance_km) * ctx.doctrina(u)["distancia_pct"] / 100.0
+        alcance = (armas_mod.alcance(u, x) if u.tipo == "aerea" else u.alcance_km) * doctrina_mod.distancia_para(ctx.doctrina(u), x) / 100.0
         if dist > alcance and u.velocidad_kmh > 0:
             ve, vn = intercep_mod.velocidad_de(x)
             plat, plon, _ = intercep_mod.punto_de_mira(u.lat, u.lon, u.velocidad_kmh, x.lat, x.lon, ve, vn)

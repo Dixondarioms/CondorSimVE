@@ -148,8 +148,8 @@
 
           <section class="bloque" id="sec-doctrina" hidden>
             <h2>Doctrina y reglas de enfrentamiento</h2>
-            <p class="ayuda">Cuándo tiran solas las unidades, cuántos misiles por blanco, a qué distancia abren fuego y cuándo
-              vuelven las aeronaves. La fijan el director, o el Comandante y el JEM para todo el bando; cada unidad puede
+            <p class="ayuda">Cuándo tiran solas las unidades, cuántos misiles por blanco, a qué distancia abren fuego, cuándo
+              vuelven las aeronaves y cuándo emiten los radares. La fijan el director, o el Comandante y el JEM para todo el bando; cada unidad puede
               tener la suya.</p>
             <label class="mini">Para<select id="doc-ambito" aria-label="A quién se aplica la doctrina"></select></label>
             <div class="grid">
@@ -159,7 +159,24 @@
               <label class="mini">Abre fuego al<select id="doc-distancia_pct"></select></label>
               <label class="mini">Aeronaves: regresan con combustible<select id="doc-combustible_regreso"></select></label>
               <label class="mini">Aeronaves sin armamento<select id="doc-regreso_sin_armas"></select></label>
+              <label class="mini" title="Activos: emiten siempre. Limitados: en silencio hasta que el bando ve una aeronave enemiga cerca (la alerta temprana los despierta). En silencio: la escucha enemiga no los encuentra ni los busca un misil antirradiación, pero solo ven a ojo. Con «Limitados», deje al menos un radar de alerta temprana o un avión AEW activo: si todos callan, nadie da la alerta.">Radares (control de emisiones)<select id="doc-emcon"></select></label>
             </div>
+            <details class="doc-tipos">
+              <summary>Autorización por tipo de blanco aéreo</summary>
+              <p class="ayuda">Cuántos misiles tira la defensa aérea a cada tipo de aeronave y a qué distancia abre fuego. «No
+                tirar» deja ese tipo solo para las órdenes de ataque (por ejemplo, no gastar misiles caros en drones baratos).
+                «Lo general» usa lo de arriba.</p>
+              <table class="tabla-doc-tipos">
+                <thead><tr><th scope="col">Blanco</th><th scope="col">Misiles por salva</th><th scope="col">Abre fuego al</th></tr></thead>
+                <tbody>
+                <tr><th scope="row">Cazas y ataque</th><td><select id="doc-tiros_caza" aria-label="Misiles por salva contra cazas y ataque"></select></td><td><select id="doc-dist_caza" aria-label="Abre fuego contra cazas y ataque al"></select></td></tr>
+                <tr><th scope="row">Helicópteros</th><td><select id="doc-tiros_helicoptero" aria-label="Misiles por salva contra helicópteros"></select></td><td><select id="doc-dist_helicoptero" aria-label="Abre fuego contra helicópteros al"></select></td></tr>
+                <tr><th scope="row">Drones</th><td><select id="doc-tiros_dron" aria-label="Misiles por salva contra drones"></select></td><td><select id="doc-dist_dron" aria-label="Abre fuego contra drones al"></select></td></tr>
+                <tr><th scope="row">Misiles de crucero</th><td><select id="doc-tiros_misil" aria-label="Misiles por salva contra misiles de crucero"></select></td><td><select id="doc-dist_misil" aria-label="Abre fuego contra misiles de crucero al"></select></td></tr>
+                <tr><th scope="row">Apoyo (AEW, cisternas, transporte)</th><td><select id="doc-tiros_apoyo" aria-label="Misiles por salva contra apoyo (aew, cisternas, transporte)"></select></td><td><select id="doc-dist_apoyo" aria-label="Abre fuego contra apoyo (aew, cisternas, transporte) al"></select></td></tr>
+                </tbody>
+              </table>
+            </details>
             <p id="doc-texto" class="ayuda"></p>
             <button id="doc-aplicar" type="button">Aplicar doctrina</button>
           </section>

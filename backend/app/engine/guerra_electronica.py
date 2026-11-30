@@ -12,7 +12,7 @@ antiaerea y enlaces de drones. Abstraccion didactica, no un modelo de propagacio
   activos) mucho mas lejos que su deteccion normal.
 """
 
-from app.engine import catalogo, geo
+from app.engine import catalogo, emcon, geo
 from app.models.interferencia import Interferencia
 
 FACTOR_SENSOR = 0.3
@@ -24,8 +24,10 @@ FACTOR_TIRO_OPTICO = 0.3  # antiaerea guiada por radar que dispara con el radar 
 
 
 def emite_radar(u) -> bool:
-    """La unidad tiene radar y lo tiene encendido (un valor sin definir cuenta como encendido)."""
-    return catalogo.obtener(getattr(u, "clase", None), u.tipo).emisor and getattr(u, "emitiendo", True) is not False
+    """La unidad tiene radar y lo tiene encendido (un valor sin definir cuenta como encendido) y su doctrina de
+    emisiones no lo tiene en silencio (engine/emcon.py)."""
+    return (catalogo.obtener(getattr(u, "clase", None), u.tipo).emisor and getattr(u, "emitiendo", True) is not False
+            and not emcon.silenciado(u))
 MOTIVO_SIN_ENLACE = (
     "Sin enlace de datos: el dron esta dentro de una zona de interferencia enemiga y no recibe ordenes."
 )

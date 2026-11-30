@@ -15,6 +15,20 @@ test("etiqueta da el texto de cada valor", () => {
 });
 
 test("los campos son los del motor (engine/doctrina.py)", () => {
+  const tipos = ["caza", "helicoptero", "dron", "misil", "apoyo"];
   assert.deepStrictEqual(Doctrina.CAMPOS.map(([k]) => k),
-    ["armas_aire", "armas_superficie", "disparos_por_blanco", "distancia_pct", "combustible_regreso", "regreso_sin_armas"]);
+    ["armas_aire", "armas_superficie", "disparos_por_blanco", "distancia_pct", "combustible_regreso", "regreso_sin_armas",
+      "emcon", ...tipos.flatMap((c) => [`tiros_${c}`, `dist_${c}`])]);
+  assert.deepStrictEqual(Doctrina.TIPOS_BLANCO.map(([c]) => c), tipos);
+});
+
+test("control de emisiones y tipos de blanco: valores del formulario", () => {
+  assert.strictEqual(Doctrina.leer("emcon", "limitado"), "limitado");
+  assert.strictEqual(Doctrina.leer("tiros_dron", "no"), "no");
+  assert.strictEqual(Doctrina.leer("tiros_caza", "doctrina"), "doctrina");
+  assert.strictEqual(Doctrina.leer("tiros_caza", "2"), 2);
+  assert.strictEqual(Doctrina.leer("dist_misil", "50"), 50);
+  assert.strictEqual(Doctrina.leer("dist_misil", ""), null);
+  assert.strictEqual(Doctrina.etiqueta("tiros_dron", "no"), "No tirar (solo con orden)");
+  assert.strictEqual(Doctrina.etiqueta("emcon", "pasivo"), "En silencio");
 });

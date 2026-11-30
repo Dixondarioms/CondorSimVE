@@ -17,6 +17,7 @@ from app.engine import relieve
 from app.engine import vision
 from app.models.orden import Orden
 from app.models.unidad import Unidad
+from app.engine import doctrina as doctrina_mod
 from app.engine import tiempo_real as motor
 
 
@@ -140,7 +141,7 @@ def _intercepcion(ctx: motor._Ctx, a: Unidad, orden: Orden, h: float) -> None:
     if accion != "seguir" and armas_mod.tiene_carga(a) and not armas_mod.utiles(a, d):
         fin(f"No le quedan armas que sirvan contra {d.nombre}: la interceptación terminó.")
         return
-    alcance = armas_mod.alcance(a, d) * ctx.doctrina(a)["distancia_pct"] / 100.0
+    alcance = armas_mod.alcance(a, d) * doctrina_mod.distancia_para(ctx.doctrina(a), d) / 100.0  # segun el tipo de blanco
     al_alcance = visto and dist <= alcance and not relieve.fuera_de_techo(a, d)
     # un buque al alcance se queda a tirar; los demas siguen el curso (en posicion de seguimiento, no se mueve)
     quieto = (a.tipo == "naval" and al_alcance and lista_para_actuar and not seguir) or (seguir and geo.distancia_km(a.lat, a.lon, *objetivo) < 1.0)

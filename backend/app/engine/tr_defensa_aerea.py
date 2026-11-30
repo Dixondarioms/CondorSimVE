@@ -25,6 +25,7 @@ from app.engine import sistemas as sistemas_mod
 from app.engine import transporte as transporte_mod
 from app.engine import vision
 from app.models.unidad import Unidad
+from app.engine import doctrina as doctrina_mod
 from app.engine import tiempo_real as motor
 
 
@@ -166,9 +167,13 @@ def _interceptar(ctx: motor._Ctx) -> None:
             continue
         if catalogo.perfil(u).ataque_vs.get("aerea", 0.0) <= 0:
             continue
-        pct = ctx.doctrina(u)["distancia_pct"] / 100.0
-        amenazas = [x for x in _amenazas_aereas(ctx, u, u.alcance_km * pct) if ctx.autoriza(u, x, "aire")
-                    and geo.distancia_km(u.lat, u.lon, x.lat, x.lon) <= armas_mod.alcance(u, x) * pct]
+        doct = ctx.doctrina(u)  # la distancia de apertura de fuego, segun el tipo de blanco (engine/doctrina.py)
+        amenazas = []
+        for x in _amenazas_aereas(ctx, u, u.alcance_km):
+            pct = doctrina_mod.distancia_para(doct, x) / 100.0
+            dist = geo.distancia_km(u.lat, u.lon, x.lat, x.lon)
+            if dist <= u.alcance_km * pct and ctx.autoriza(u, x, "aire") and dist <= armas_mod.alcance(u, x) * pct:
+                amenazas.append(x)
         if amenazas:
             motor._pasada(ctx, u, amenazas[0], None, motor.RECARGA_AIRE_AIRE_S)
 
@@ -212,9 +217,10 @@ def _antiaerea_generica(ctx: motor._Ctx, h: float) -> None:
             continue
         if clase.emisor and not ge_mod.emite_radar(u):
             continue
-        alcance = u.alcance_km * ctx.doctrina(u)["distancia_pct"] / 100.0
-        amenazas = [x for x in _amenazas_aereas(ctx, u, alcance, linea_de_vista=True)
-                    if not relieve.fuera_de_techo(u, x) and ctx.autoriza(u, x, "aire")]
+        doct = ctx.doctrina(u)  # la distancia de apertura de fuego, segun el tipo de blanco (engine/doctrina.py)
+        amenazas = [x for x in _amenazas_aereas(ctx, u, u.alcance_km, linea_de_vista=True)
+                    if geo.distancia_km(u.lat, u.lon, x.lat, x.lon) <= u.alcance_km * doctrina_mod.distancia_para(doct, x) / 100.0
+                    and not relieve.fuera_de_techo(u, x) and ctx.autoriza(u, x, "aire")]
         if amenazas:
             motor._fuego_continuo(ctx, u, amenazas[0], None, h)
 
@@ -330,7 +336,7 @@ def _defensa_aerea(ctx: motor._Ctx) -> None:
                     if arma is None:
                         continue
                     f_asp, aspecto = da_mod.factor_aspecto(bat, ctx.mundo.pos_previa.get(d.id), (d.lat, d.lon))
-                    if dist > arma.alcance_max_km * f_asp * doct["distancia_pct"] / 100.0:
+                    if dist > arma.alcance_max_km * f_asp * doctrina_mod.distancia_para(doct, d) / 100.0:
                         continue
                     cx = catalogo.obtener(d.clase, d.tipo)
                     tripulada = not (cx.dron or cx.misil or cx.se_consume)
@@ -339,8 +345,9 @@ def _defensa_aerea(ctx: motor._Ctx) -> None:
                     pk *= sistemas_mod.factor(bat, "armas")  # armas dañadas (engine/sistemas.py)
                     cercano = dist <= arma.alcance_max_km * da_mod.ZONA_CERCANA
                     por_salva = min(listos[arma.id], arma.por_blanco if cercano or arma.tipo == "canon" else 1)
-                    if doct["disparos_por_blanco"] and arma.tipo != "canon":  # la doctrina fija los misiles por salva
-                        por_salva = min(listos[arma.id], doct["disparos_por_blanco"])
+                    tiros = doctrina_mod.tiros_para(doct, d)  # por tipo de blanco, o lo general (engine/doctrina.py)
+                    if tiros and arma.tipo != "canon":  # la doctrina fija los misiles por salva
+                        por_salva = min(listos[arma.id], tiros)
                     if por_salva <= 0:
                         continue
                     traza_propia = vision.detecta(bat, d, ctx.terreno, ctx.clima, ctx.ge)

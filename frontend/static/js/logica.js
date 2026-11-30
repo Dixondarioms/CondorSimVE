@@ -371,6 +371,7 @@
     // el trafico civil (neutral) no lleva armas: "sin municion" no le corresponde
     if (u.municion !== null && u.municion <= 0 && u.bando !== "neutral") return { texto: "Sin munición", clase: "fuego" };
     if (u.emitiendo === false) return { texto: "Radar apagado", clase: "mov" };
+    if (u.emcon_silencio) return { texto: "Radar en silencio (EMCON)", clase: "mov" };
     if (u.fuego_libre === false) return { texto: "Fuego retenido", clase: "mov" };
     return { texto: "Operativa", clase: "ok" };
   }

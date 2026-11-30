@@ -12,13 +12,44 @@ Cada bando tiene su doctrina y cada unidad puede tener la suya; lo que la unidad
 - distancia_pct: a que fraccion de su alcance maximo abre fuego (100, 75 o 50 %): mas cerca, mas probable el impacto.
 - combustible_regreso: % de combustible con el que una aeronave deja lo que hace y vuelve a la base (bingo).
 - regreso_sin_armas: una aeronave que agoto su armamento vuelve sola a la base (winchester).
+- emcon (control de emisiones de los radares, engine/emcon.py):
+    activo    los radares emiten siempre;
+    limitado  el radar se enciende solo cuando el bando ya ve una aeronave enemiga (o desconocida) cerca de su
+              alcance (la alerta temprana u otro sensor le avisa); si no, queda en silencio;
+    pasivo    radares apagados (solo se ve a ojo y por enlace de datos).
+  Un radar en silencio no lo localiza la escucha enemiga ni lo puede buscar un misil antirradiacion.
+- autorizacion por tipo de blanco aereo (CATEGORIAS: cazas y ataque, helicopteros, drones, misiles, apoyo):
+    tiros_<tipo>  misiles por salva contra ese tipo (1, 2 o 4), "no" (no le tira por su cuenta: solo con orden) o
+                  "doctrina" (lo general: disparos_por_blanco);
+    dist_<tipo>   a que fraccion del alcance abre fuego contra ese tipo (50, 75, 100) o "doctrina" (distancia_pct).
 """
 
 import json
 
+from app.engine import catalogo
+
 ESTADOS_ARMAS = ("libre", "restringido", "retenido")
+MODOS_EMCON = ("activo", "limitado", "pasivo")
+# tipos de blanco aereo para la autorizacion de armas (como la «WRA» de los simuladores de mando)
+CATEGORIAS = {
+    "caza": "cazas y aviones de ataque",
+    "helicoptero": "helicópteros",
+    "dron": "drones y municiones merodeadoras",
+    "misil": "misiles de crucero",
+    "apoyo": "aviones de apoyo (alerta temprana, cisternas, transporte, guerra electrónica)",
+}
+_CLASES_CATEGORIA = {
+    "caza": "caza", "ataque": "caza",
+    "helicoptero": "helicoptero", "helicoptero_artillado": "helicoptero",
+    "dron_reconocimiento": "dron", "dron_ataque": "dron", "municion_merodeadora": "dron",
+    "misil_crucero": "misil", "misil_balistico": "misil",
+    "avion_ge": "apoyo", "alerta_temprana": "apoyo", "avion_transporte": "apoyo", "cisterna": "apoyo",
+}
+TIROS = ("doctrina", "no", 1, 2, 4)
+DISTANCIAS = ("doctrina", 50, 75, 100)
 DEFECTO = {"armas_aire": "libre", "armas_superficie": "retenido", "disparos_por_blanco": 0, "distancia_pct": 100,
-           "combustible_regreso": 25, "regreso_sin_armas": True}
+           "combustible_regreso": 25, "regreso_sin_armas": True, "emcon": "activo",
+           **{f"tiros_{c}": "doctrina" for c in CATEGORIAS}, **{f"dist_{c}": "doctrina" for c in CATEGORIAS}}
 VALORES = {
     "armas_aire": ESTADOS_ARMAS,
     "armas_superficie": ESTADOS_ARMAS,
@@ -26,8 +57,36 @@ VALORES = {
     "distancia_pct": (50, 75, 100),
     "combustible_regreso": (20, 25, 30, 40, 50),
     "regreso_sin_armas": (True, False),
+    "emcon": MODOS_EMCON,
+    **{f"tiros_{c}": TIROS for c in CATEGORIAS},
+    **{f"dist_{c}": DISTANCIAS for c in CATEGORIAS},
 }
 NOMBRES = {"libre": "libre", "restringido": "restringido (solo identificados)", "retenido": "retenido (solo con orden)"}
+NOMBRES_EMCON = {"activo": "activos (emiten siempre)", "limitado": "limitados (se encienden con la alerta)",
+                 "pasivo": "en silencio"}
+
+
+def categoria(x) -> str | None:
+    """Tipo de blanco aereo de `x` para la autorizacion de armas (None si no es una aeronave o un misil)."""
+    if getattr(x, "tipo", None) != "aerea":
+        return None
+    return _CLASES_CATEGORIA.get(catalogo.obtener(x.clase, x.tipo).id)
+
+
+def tiros_para(d: dict, x) -> int | None:
+    """Misiles por salva contra `x` segun la doctrina: n, 0 (segun el arma) o None (no le tira por su cuenta)."""
+    c = categoria(x)
+    v = d.get(f"tiros_{c}", "doctrina") if c else "doctrina"
+    if v == "no":
+        return None
+    return d["disparos_por_blanco"] if v == "doctrina" else int(v)
+
+
+def distancia_para(d: dict, x) -> int:
+    """A que % del alcance abre fuego contra `x` (lo de su tipo de blanco, o lo general)."""
+    c = categoria(x)
+    v = d.get(f"dist_{c}", "doctrina") if c else "doctrina"
+    return d["distancia_pct"] if v == "doctrina" else int(v)
 
 
 def _cargar(texto) -> dict:
@@ -92,6 +151,20 @@ def fijar_unidad(u, cambios: dict) -> dict:
 def texto(d: dict) -> str:
     """Resumen legible de una doctrina."""
     disparos = "según el arma" if not d["disparos_por_blanco"] else f"{d['disparos_por_blanco']} por blanco"
-    return (f"Contra aeronaves: {NOMBRES[d['armas_aire']]}; contra superficie: {NOMBRES[d['armas_superficie']]}; "
-            f"misiles: {disparos}; abre fuego al {d['distancia_pct']} % del alcance; regresa con "
-            f"{d['combustible_regreso']} % de combustible" + ("; vuelve sin armamento." if d["regreso_sin_armas"] else "."))
+    t = (f"Contra aeronaves: {NOMBRES[d['armas_aire']]}; contra superficie: {NOMBRES[d['armas_superficie']]}; "
+         f"misiles: {disparos}; abre fuego al {d['distancia_pct']} % del alcance; regresa con "
+         f"{d['combustible_regreso']} % de combustible" + ("; vuelve sin armamento" if d["regreso_sin_armas"] else ""))
+    if d.get("emcon", "activo") != "activo":
+        t += f"; radares {NOMBRES_EMCON[d['emcon']]}"
+    tipos = []
+    for c, nombre in CATEGORIAS.items():
+        tiros, dist = d.get(f"tiros_{c}", "doctrina"), d.get(f"dist_{c}", "doctrina")
+        if tiros == "no":
+            tipos.append(f"a {nombre.split(' (')[0]}: solo con orden")
+        elif tiros != "doctrina" or dist != "doctrina":
+            partes = ([f"{tiros} misil{'es' if tiros != 1 else ''}"] if tiros != "doctrina" else []) + (
+                [f"al {dist} %"] if dist != "doctrina" else [])
+            tipos.append(f"a {nombre.split(' (')[0]}: " + ", ".join(partes))
+    if tipos:
+        t += "; " + "; ".join(tipos)
+    return t + "."

@@ -865,7 +865,7 @@ def procesar_ordenes(
             return
         # la antiaerea guiada por radar pierde efecto contra aeronaves si esta interferida, y mas aun si tira a ojo
         # con el radar apagado (solo por orden: sola no dispara)
-        aaa_optica = clase_a.emisor and t_d == "aerea" and a.emitiendo is False
+        aaa_optica = clase_a.emisor and t_d == "aerea" and not ge_mod.emite_radar(a)
         aaa_interferida = clase_a.emisor and t_d == "aerea" and not aaa_optica and ge.interferido(a)
         if clase_a.ataque_vs.get(t_d, 0.0) <= 0:
             rechazar(orden, f"{clase_a.nombre} no puede atacar objetivos de tipo {t_d}.")

@@ -392,6 +392,28 @@
         bando» lo toma de la doctrina del bando. Por defecto: contra aeronaves libre, contra superficie solo con orden.</p>`,
     },
     {
+      id: "emcon", seccion: "Defensa aérea y doctrina", titulo: "Control de emisiones de los radares (EMCON)",
+      claves: "emcon control de emisiones silencio radar radares apagados limitado pasivo activo escucha antirradiacion sead supresion alerta temprana",
+      texto: `<p>En la doctrina, <b>Radares (control de emisiones)</b> decide cuándo emiten los radares del bando o de una unidad:</p>
+        <ul><li><b>Activos</b>: emiten siempre (lo de siempre).</li>
+        <li><b>Limitados</b>: quedan en silencio hasta que el bando ve una aeronave enemiga (o una desconocida) cerca de su
+        alcance; entonces se encienden y siguen emitiendo 5 minutos después de la última alerta.</li>
+        <li><b>En silencio</b>: apagados.</li></ul>
+        <p>Un radar en silencio <b>no lo encuentra la escucha enemiga ni lo puede buscar un misil antirradiación</b>, pero él
+        mismo solo ve a ojo. Es la decisión de la defensa aérea frente a la supresión de defensas: esconder las baterías y
+        encenderlas cuando la alerta temprana avisa. Con «Limitados», deje al menos un radar de alerta temprana o un avión
+        AEW <b>activo</b>: si todos callan, nadie da la alerta. La ficha de la unidad muestra «Radar en silencio (EMCON)».</p>`,
+    },
+    {
+      id: "wra", seccion: "Defensa aérea y doctrina", titulo: "Autorización de armas por tipo de blanco",
+      claves: "autorizacion de armas tipo de blanco wra misiles por salva drones helicopteros misiles de crucero apoyo no tirar distancia abre fuego",
+      texto: `<p>En la doctrina, <b>Autorización por tipo de blanco aéreo</b> fija, para cada tipo (cazas y ataque, helicópteros,
+        drones, misiles de crucero y aviones de apoyo), <b>cuántos misiles por salva</b> tira la defensa aérea y <b>a qué
+        distancia abre fuego</b>.</p>
+        <p>«<b>No tirar</b>» deja ese tipo solo para las órdenes de ataque: por ejemplo, no gastar misiles caros en drones
+        baratos y guardarlos para los cazas. «<b>Lo general</b>» usa los misiles por blanco y la distancia de la doctrina.</p>`,
+    },
+    {
       id: "balisticos", seccion: "Defensa aérea y doctrina", titulo: "Misiles balísticos y defensa antimisil",
       claves: "balistico balisticos iskander misil balistico antimisil defensa antimisil interceptor s-300 s-400 patriot hq-9 sm-3 alerta temprana trayectoria apogeo",
       texto: `<p>El <b>lanzador de misiles balísticos</b> (tipo Iskander) usa la orden <b>Lanzar misiles</b> contra un blanco de

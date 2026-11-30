@@ -8,6 +8,7 @@ from __future__ import annotations
 from app.engine import aeronaves as aeronaves_mod
 from app.engine import catalogo
 from app.engine import contactos_vivo
+from app.engine import emcon as emcon_mod
 from app.engine import enlace as enlace_mod
 from app.engine import vision
 from app.models.aar import Deteccion
@@ -18,6 +19,8 @@ from app.engine import tiempo_real as motor
 
 # ------------------------------------------------------------------------------------------- deteccion
 def _detectar(ctx: motor._Ctx, avisar: bool = False) -> None:
+    # control de emisiones (engine/emcon.py): con lo que el bando veia, que radares se encienden o quedan en silencio
+    emcon_mod.calcular(ctx)
     anteriores = {b: set(v) for b, v in ctx.mundo.visibles.items()}
     if not ctx.mundo.detectado:  # recien arrancado el servidor: lo ya registrado como contacto no es nuevo
         for bando, uid in ctx.db.query(Contacto.bando, Contacto.unidad_id).filter(Contacto.escenario_id == ctx.esc.id):
