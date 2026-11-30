@@ -3,7 +3,7 @@ import json
 from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect
 from sqlalchemy.orm import Session
 
-from app import auth, candado, comunicaciones
+from app import auth, candado, comunicaciones, state
 from app.db import get_db
 from app.models.escenario import Escenario
 from app.models.usuario import Usuario
@@ -51,7 +51,10 @@ async def websocket_escenario(
             if not isinstance(datos, dict):
                 continue
             async with candado.motor():  # el chat escribe en el ejercicio: espera el paso del reloj en curso
-                await _atender(websocket, db, conexion, escenario_id, datos)
+                try:
+                    await _atender(websocket, db, conexion, escenario_id, datos)
+                finally:
+                    state.hubo_escritura()
     except (WebSocketDisconnect, _Cerrar):
         pass
     finally:

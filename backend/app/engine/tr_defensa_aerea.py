@@ -129,9 +129,20 @@ def _defensa_antimisil(ctx: motor._Ctx, h: float) -> None:
             ctx.informe.cambios = True
 
 
+def _en_vuelo_ahora(ctx: motor._Ctx) -> list:
+    """Lo que esta en vuelo, en el orden de ctx.lista. Cada bateria y cada patrulla revisaba todo el ejercicio: con
+    cientos de unidades eran millones de revisiones por hora simulada. Se arma una vez por paso (y de nuevo si aparece
+    una unidad); quien la usa vuelve a mirar que siga en vuelo (pudo caer o aterrizar en este mismo paso)."""
+    clave = (ctx.t, id(ctx.lista), len(ctx.lista))
+    guardada = ctx.__dict__.get("_en_vuelo")
+    if guardada is None or guardada[0] != clave:
+        guardada = ctx._en_vuelo = (clave, [x for x in ctx.lista if aeronaves_mod.en_vuelo(x)])
+    return guardada[1]
+
+
 def _amenazas_aereas(ctx: motor._Ctx, u: Unidad, alcance_km: float, linea_de_vista: bool = False) -> list:
     lista = []
-    for x in ctx.lista:
+    for x in _en_vuelo_ahora(ctx):
         propia = x.bando == u.bando
         if (propia and not iff_mod.sin_iff(x)) or not aeronaves_mod.en_vuelo(x) or not (propia or ctx.ve(u, x)):
             continue

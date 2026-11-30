@@ -45,11 +45,15 @@ def _simplificar(puntos, tol, transitable=None):
     return _simplificar(puntos[:i_max + 1], tol, transitable)[:-1] + _simplificar(puntos[i_max:], tol, transitable)
 
 
-def ruta(unidad, destino, terreno, obras=()) -> dict:
-    """{"waypoints": [[lat, lon], ...], "km": float, "nota": str}. Sin camino: ruta directa con una nota."""
+def ruta(unidad, destino, terreno, obras=(), peso: float = 1.0) -> dict:
+    """{"waypoints": [[lat, lon], ...], "km": float, "nota": str}. Sin camino: ruta directa con una nota.
+
+    Con `peso` > 1 la busqueda va mas directo hacia el destino (A* ponderado): explora muchas menos celdas y la ruta
+    tarda a lo sumo `peso` veces lo que la mejor (en la practica, casi lo mismo). La usa el adversario automatico, que
+    traza decenas de rutas cada pocos minutos simulados; el boton de los alumnos busca la mejor (peso 1)."""
     resultado = None
     for intento in range(INTENTOS):
-        resultado = _buscar(unidad, destino, terreno, obras, 2 ** intento)
+        resultado = _buscar(unidad, destino, terreno, obras, 2 ** intento, peso)
         if resultado.get("encontrada", True):
             break
     resultado.pop("encontrada", None)
@@ -63,7 +67,7 @@ def _transitable(unidad, terreno, obras, a, b) -> bool:
                for k in range(1, n + 1))
 
 
-def _camino(unidad, origen, destino, terreno, obras, margen_km, paso_min) -> tuple[list | None, bool]:
+def _camino(unidad, origen, destino, terreno, obras, margen_km, paso_min, peso: float = 1.0) -> tuple[list | None, bool]:
     """A* de origen a destino en una grilla de pasos >= paso_min: (puntos del camino o None, destino_ajustado). Si el
     destino cae en algo intransitable (un rio, el agua), se va a la celda transitable mas cercana."""
     (lat0, lon0), (lat1, lon1) = origen, destino
@@ -103,7 +107,7 @@ def _camino(unidad, origen, destino, terreno, obras, margen_km, paso_min) -> tup
         ajustado = True
 
     def h(c):
-        return math.hypot(c[0] - fin[0], c[1] - fin[1]) * paso / FACTOR_MAXIMO
+        return math.hypot(c[0] - fin[0], c[1] - fin[1]) * paso / FACTOR_MAXIMO * peso
 
     vecinos = [(-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)]
     abiertos = [(h(inicio), 0.0, inicio)]
@@ -139,7 +143,7 @@ def _camino(unidad, origen, destino, terreno, obras, margen_km, paso_min) -> tup
     return puntos, ajustado
 
 
-def _refinar(unidad, terreno, obras, puntos) -> list:
+def _refinar(unidad, terreno, obras, puntos, peso: float = 1.0) -> list:
     """En una grilla gruesa el camino puede "saltar" un rio angosto entre dos celdas: cada tramo que pisa algo
     intransitable se vuelve a trazar de cerca, con una grilla fina alrededor de ese tramo. Si no se encuentra otro paso
     el tramo queda como estaba (en marcha, la unidad que se tope con el rio busca otro camino)."""
@@ -147,7 +151,7 @@ def _refinar(unidad, terreno, obras, puntos) -> list:
     for a, b in zip(puntos, puntos[1:]):
         if not _transitable(unidad, terreno, obras, a, b):
             for margen in MARGENES_REFINO_KM:  # el puente puede estar lejos: se busca cada vez en una franja mas ancha
-                local, _ = _camino(unidad, a, b, terreno, obras, margen, PASO_REFINO_KM)
+                local, _ = _camino(unidad, a, b, terreno, obras, margen, PASO_REFINO_KM, peso)
                 if local:
                     salida.extend(local[1:])
                     break
@@ -158,7 +162,7 @@ def _refinar(unidad, terreno, obras, puntos) -> list:
     return salida
 
 
-def _buscar(unidad, destino, terreno, obras, ampliacion) -> dict:
+def _buscar(unidad, destino, terreno, obras, ampliacion, peso: float = 1.0) -> dict:
     lat0, lon0 = unidad.lat, unidad.lon
     lat1, lon1 = destino
     directa = {"waypoints": [[lat1, lon1]], "km": geo.distancia_km(lat0, lon0, lat1, lon1), "nota": ""}
@@ -170,7 +174,7 @@ def _buscar(unidad, destino, terreno, obras, ampliacion) -> dict:
         return directa
     margen_km = max(MARGEN_MIN_KM, dist * MARGEN) * ampliacion
     paso = max(PASO_MIN_KM, (dist + 2 * margen_km) / CELDAS_POR_LADO)
-    puntos, ajustado = _camino(unidad, (lat0, lon0), (lat1, lon1), terreno, obras, margen_km, PASO_MIN_KM)
+    puntos, ajustado = _camino(unidad, (lat0, lon0), (lat1, lon1), terreno, obras, margen_km, PASO_MIN_KM, peso)
     if puntos is None:
         if ajustado is False and movimiento.factor_en(unidad, terreno, obras, lat1, lon1) <= 0:
             directa["nota"] = "El destino es intransitable para esta unidad: ruta directa."
@@ -179,7 +183,7 @@ def _buscar(unidad, destino, terreno, obras, ampliacion) -> dict:
         directa["encontrada"] = False
         return directa
     if paso > PASO_REFINO_KM * 2:
-        puntos = _refinar(unidad, terreno, obras, puntos)
+        puntos = _refinar(unidad, terreno, obras, puntos, peso)
 
     def transitable(a, b) -> bool:
         return _transitable(unidad, terreno, obras, a, b)

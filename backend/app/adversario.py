@@ -68,6 +68,10 @@ SEAD_BATERIAS = 2  # baterias que se atacan a la vez (las que mas bloquean)
 # reinicia, se vuelve a esperar desde cero: no hace falta guardarlo)
 _ULTIMO_DESPEGUE: dict[tuple[int, int], float] = {}
 IA_CADA_S = 300.0  # segundos simulados entre dos decisiones del adversario (5 min: a 60x, cada 5 s reales)
+# las rutas del adversario: busqueda dirigida (engine/rutas.py, A* ponderado). Medido en 20 rutas de Venezuela: 1,6
+# veces mas rapida que la exacta y el mismo tiempo de viaje (la peor, 0,7 % mas lenta). Con 200 unidades el adversario
+# traza decenas de rutas cada 5 minutos simulados y eso era la mitad del trabajo del reloj.
+PESO_RUTAS = 1.5
 MISMO_DESTINO_KM = 3.0  # un destino nuevo a menos de esto (o del 10 % de lo que falta) es la misma orden
 VARADA_RECUERDA_S = 3 * 3600.0  # tiempo simulado que recuerda que una unidad no pudo llegar a un destino...
 VARADA_RADIO_KM = 10.0  # ...ni a sus alrededores
@@ -206,7 +210,7 @@ class _Turno:
         if u.tipo == "terrestre" and self.terreno is not None:
             # por el camino mas rapido (carreteras y puentes), como el boton "Ruta por carretera" de los alumnos
             from app.routers.ordenes import _obras_y_cortes  # importacion tardia: evita ciclos entre routers
-            ruta = rutas_mod.ruta(u, [lat, lon], self.terreno, _obras_y_cortes(self.db, self.esc))
+            ruta = rutas_mod.ruta(u, [lat, lon], self.terreno, _obras_y_cortes(self.db, self.esc), peso=PESO_RUTAS)
             if ruta["nota"].startswith(("No hay camino", "El destino es intransitable")):
                 return False  # no hay como llegar (rio sin puente): no se la manda a quedar varada
             return self.ordenar(u, tipo="mover", waypoints=[tuple(w) for w in ruta["waypoints"]])

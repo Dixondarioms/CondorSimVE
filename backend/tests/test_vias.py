@@ -79,6 +79,16 @@ def test_la_ruta_rodea_el_rio_por_el_puente_de_la_carretera():
     assert "rio sin puente" not in m.nota
 
 
+def test_la_busqueda_dirigida_del_adversario_tambien_cruza_por_el_puente():
+    """El adversario busca con peso 1,5 (mas rapido): la ruta sigue siendo transitable y usa el puente."""
+    t = TerrenoConVia()
+    u = _unidad(lon=0.2)
+    r = rutas.ruta(u, [0.3, 0.2], t, peso=1.5)
+    assert r["waypoints"][-1] == [0.3, 0.2]
+    m = movimiento.simular(u, r["waypoints"], t)
+    assert "rio sin puente" not in m.nota
+
+
 def test_sin_camino_o_si_no_es_terrestre_la_ruta_es_directa():
     agua = TerrenoFalso(lambda lat, lon: "agua" if lat > 0.1 else "llano")
     r = rutas.ruta(_unidad(), [0.5, 0.0], agua)

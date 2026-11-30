@@ -76,7 +76,8 @@ def obtener_escenario(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(auth.usuario_actual),
 ):
-    return state.estado_compartido(db, esc, _rol_vista(usuario, vista))
+    # quien solo mira recibe el ultimo estado armado si es reciente y nadie escribio desde entonces (app/state.py)
+    return state.estado_compartido(db, esc, _rol_vista(usuario, vista), tolerancia_s=reloj.intervalo_estado(esc.id))
 
 
 MAX_TURNOS_DE_UNA_VEZ = 24

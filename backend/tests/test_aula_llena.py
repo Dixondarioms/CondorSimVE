@@ -139,3 +139,38 @@ def test_la_orden_de_un_alumno_llega_al_instante_a_su_bando_y_al_resto_con_el_re
     assert esc.id in reloj._pendiente  # el reloj se lo manda a los demas
     asyncio.run(accion("instructor"))
     assert len(azul.recibido) == 2 and len(rojo.recibido) == 1 and len(director.recibido) == 1
+
+
+def test_quien_solo_mira_recibe_el_ultimo_estado_hasta_que_alguien_escribe(db_session, monkeypatch):
+    """Con un ejercicio grande el reloj guarda cada segundo y cada refresco recalculaba todo el mapa: quien solo mira
+    recibe el ultimo estado armado (si es reciente) hasta que alguien escriba algo."""
+    esc = _escenario(db_session)
+    u = _unidad(db_session, esc, nombre="Original")
+    db_session.commit()
+    calculos = []
+    original = state.estado_para
+    monkeypatch.setattr(state, "estado_para", lambda *a, **k: calculos.append(1) or original(*a, **k))
+    state.estado_compartido(db_session, esc, "azul", tolerancia_s=5)
+    u.lat += 0.01
+    db_session.commit()  # el reloj guardo (no es una escritura de un usuario)
+    state.estado_compartido(db_session, esc, "azul", tolerancia_s=5)
+    assert len(calculos) == 1  # se reuso
+    state.estado_compartido(db_session, esc, "azul")  # sin tolerancia (el reenvio del reloj): se recalcula
+    assert len(calculos) == 2
+    u.lat += 0.01
+    db_session.commit()
+    state.hubo_escritura()  # una orden, un mensaje...
+    state.estado_compartido(db_session, esc, "azul", tolerancia_s=5)
+    assert len(calculos) == 3
+
+
+def test_el_reenvio_del_estado_completo_se_espacia_si_armarlo_cuesta():
+    from app import reloj
+
+    reloj._costo_estado.pop(999, None)
+    assert reloj.intervalo_estado(999) == reloj.ESTADO_MIN_S
+    reloj._costo_estado[999] = 0.2  # barato: cada 2 s como siempre
+    assert reloj.intervalo_estado(999) == reloj.ESTADO_MIN_S
+    reloj._costo_estado[999] = 1.5  # caro (cientos de unidades): a lo sumo un cuarto del tiempo armando estados
+    assert reloj.intervalo_estado(999) == 6.0
+    reloj._costo_estado.pop(999)

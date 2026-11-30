@@ -74,6 +74,18 @@ class TerrenoFalso(Terreno):
 
 
 @pytest.fixture(autouse=True)
+def estados_compartidos_limpios():
+    """Cada prueba arma sus propios estados: las bases de prueba repiten los numeros de escenario y el estado guardado
+    de una prueba anterior (app/state.py, estado_compartido) no debe servirle a la siguiente."""
+    from app import reloj
+
+    state_mod._compartido.clear()
+    reloj._costo_estado.clear()
+    yield
+    state_mod._compartido.clear()
+
+
+@pytest.fixture(autouse=True)
 def terreno_llano(monkeypatch):
     """Por defecto los tests no dependen de los datos de terreno reales."""
     monkeypatch.setattr(orders, "get_terreno", lambda: TerrenoFalso())

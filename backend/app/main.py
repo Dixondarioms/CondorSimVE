@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import auth as auth_mod
-from app import candado, reloj, respaldo
+from app import candado, reloj, respaldo, state
 from app.db import SessionLocal, init_db
 from app.engine import plataformas
 from app.routers import auth, banco, catalogo, ciber, clima, escenarios, evaluacion, graficos, grupos, misiones, naciones, objetivos, ordenes, plantillas, pmi, pmo, tiem, terreno, unidades, usuarios, ws, zonas
@@ -89,7 +89,10 @@ async def turno_del_motor(request: Request, call_next):
     if request.method in _METODOS_DE_LECTURA or not request.url.path.startswith("/api/escenarios/"):
         return await call_next(request)
     async with candado.motor():
-        return await call_next(request)
+        try:
+            return await call_next(request)
+        finally:
+            state.hubo_escritura()  # el estado guardado de cada bando ya no sirve a quien solo mira
 
 
 @app.middleware("http")

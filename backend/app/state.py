@@ -10,6 +10,7 @@
 
 import json
 import threading
+import time
 from datetime import datetime, timezone
 
 from sqlalchemy import event, or_
@@ -166,7 +167,14 @@ def _etiqueta_sensor(c: dict, x: Unidad, p: dict | None) -> None:
 # vez y se reparte hasta que algo se guarde en la base (cualquier confirmacion la invalida; el reloj confirma cada
 # segundo mientras corre). Con 4 o 5 alumnos por bando el estado tardaba varios segundos por calcularse para cada uno.
 _confirmaciones = [0]
-_compartido: dict[tuple[int, str], tuple[int, dict]] = {}
+# lo que escriben los usuarios (ordenes, chat, configuracion...; app/main.py y routers/ws.py lo cuentan): un estado
+# guardado sigue sirviendo a quien solo mira mientras nadie haya escrito (las confirmaciones del reloj no cuentan)
+_escrituras = [0]
+_compartido: dict[tuple[int, str], tuple[int, int, float, dict]] = {}
+
+
+def hubo_escritura() -> None:
+    _escrituras[0] += 1
 
 
 @event.listens_for(Session, "after_commit")
@@ -177,16 +185,24 @@ def _algo_cambio(_sesion) -> None:
 _turnos: dict[tuple[int, str], threading.Lock] = {}
 
 
-def estado_compartido(db: Session, escenario: Escenario, rol: str) -> dict:
+def estado_compartido(db: Session, escenario: Escenario, rol: str, tolerancia_s: float = 0.0) -> dict:
     """estado_para, reutilizado mientras nada nuevo se haya guardado. No modificar el resultado (es compartido).
-    Si varios lo piden a la vez, uno lo calcula y los demas esperan ese resultado (no lo calculan todos)."""
+    Si varios lo piden a la vez, uno lo calcula y los demas esperan ese resultado (no lo calculan todos).
+
+    Con `tolerancia_s` (quien solo mira: un alumno que refresca la pantalla) sirve tambien el ultimo estado calculado
+    aunque el reloj haya avanzado, si tiene menos de esos segundos y nadie escribio nada desde entonces: con un
+    ejercicio grande y el reloj guardando cada segundo, cada refresco recalculaba todo el mapa."""
     clave = (escenario.id, rol)
 
     def vigente():
         guardado = _compartido.get(clave)
-        if guardado is not None and guardado[0] == _confirmaciones[0]:
+        if guardado is None:
+            return None
+        version, escrituras, cuando, estado = guardado
+        if version == _confirmaciones[0] or (
+                tolerancia_s > 0 and escrituras == _escrituras[0] and time.monotonic() - cuando <= tolerancia_s):
             # la hora del servidor (cuenta regresiva del cliente) se pone al dia; lo demas no cambio
-            return {**guardado[1], "ahora": datetime.now(timezone.utc).replace(tzinfo=None).isoformat()}
+            return {**estado, "ahora": datetime.now(timezone.utc).replace(tzinfo=None).isoformat()}
         return None
 
     estado = vigente()
@@ -196,10 +212,10 @@ def estado_compartido(db: Session, escenario: Escenario, rol: str) -> dict:
         estado = vigente()  # quizas otro lo termino de calcular mientras se esperaba
         if estado is not None:
             return estado
-        version = _confirmaciones[0]
+        version, escrituras, cuando = _confirmaciones[0], _escrituras[0], time.monotonic()
         db.expire_all()  # todo lo que se lee de aqui en mas es al menos tan nuevo como `version`
         estado = estado_para(db, escenario, rol)
-        _compartido[clave] = (version, estado)
+        _compartido[clave] = (version, escrituras, cuando, estado)
         return estado
 
 

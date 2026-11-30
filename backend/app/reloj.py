@@ -28,6 +28,16 @@ MAX_ATRASO_S = 5.0  # si el servidor se demoro (suspension, depurador), no se si
 
 _ultimo_estado: dict[int, float] = {}
 _pendiente: set[int] = set()
+# cuanto tardo el ultimo reenvio del estado completo de cada escenario: el intervalo se adapta para no pasar de
+# FRACCION_ESTADO del tiempo armando estados (con cientos de unidades, cada 2 s saturaba el servidor; en la tablet,
+# mas lenta, se adapta solo)
+_costo_estado: dict[int, float] = {}
+FRACCION_ESTADO = 0.25
+
+
+def intervalo_estado(escenario_id: int) -> float:
+    """Cada cuanto se reenvia como minimo el estado completo (segundos reales): ESTADO_MIN_S, o mas si armarlo cuesta."""
+    return max(ESTADO_MIN_S, _costo_estado.get(escenario_id, 0.0) / FRACCION_ESTADO)
 
 
 def marcar_cambios(escenario_id: int) -> None:
@@ -66,11 +76,13 @@ async def vuelta(db, real_s: float) -> list[int]:
         await manager.difundir_posiciones(db, esc)
         ahora = time.monotonic()
         ultimo = _ultimo_estado.get(esc.id, 0.0)
-        if (esc.id in _pendiente and ahora - ultimo >= ESTADO_MIN_S) or (
-                esc.estado == "activo" and ahora - ultimo >= ESTADO_MAX_S):
+        minimo = intervalo_estado(esc.id)
+        if (esc.id in _pendiente and ahora - ultimo >= minimo) or (
+                esc.estado == "activo" and ahora - ultimo >= max(ESTADO_MAX_S, minimo)):
             _pendiente.discard(esc.id)
             _ultimo_estado[esc.id] = ahora
             await manager.difundir_estado(db, esc)
+            _costo_estado[esc.id] = time.monotonic() - ahora
     return avanzados
 
 
