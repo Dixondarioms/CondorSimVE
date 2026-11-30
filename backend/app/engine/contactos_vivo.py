@@ -9,8 +9,10 @@ cerca, rapido; de lejos, lento; solo por escucha electronica, mas lento todavia 
 La etapa no se pierde al perder el contacto. A menos de IDENTIFICACION_VISUAL_KM se identifica a ojo, en el acto; las
 bases y la infraestructura fija se conocen de antemano.
 
-El trafico civil (engine/trafico.py) emite su transpondedor (o el AIS de los buques): seguido por radar se clasifica
-como civil en unos minutos (TASA_TRANSPONDEDOR).
+El trafico civil (engine/trafico.py) emite su transpondedor (o el AIS de los buques): en cuanto un radar propio lo
+tiene, se clasifica como civil (el radar secundario lee el codigo en la primera vuelta de la antena) y la defensa aerea
+con armas libres ya no le tira. Sin transpondedor (Unidad.iff apagado: un vuelo ilicito, un pesquero con el AIS
+apagado) es un contacto desconocido como cualquier otro, y con armas libres se le puede tirar por error.
 
 La posicion que ve el bando cae dentro de un circulo de incertidumbre: chico con radar de cerca, grande de lejos o solo
 por escucha. Si se pierde el contacto, el circulo crece con lo que la unidad pudo moverse desde que se la vio.
@@ -32,7 +34,7 @@ TASA_ESCUCHA = 0.15  # puntos por minuto solo por escucha electronica
 INCERTIDUMBRE_MIN_KM = 0.2
 INCERTIDUMBRE_ESCUCHA_MIN_KM = 3.0
 INCERTIDUMBRE_MAX_KM = 100.0
-TASA_TRANSPONDEDOR = 1.2  # puntos por minuto de un avion o buque civil seguido por radar: se clasifica en ~2,5 min
+TASA_TRANSPONDEDOR = 1.2  # puntos por minuto de un civil con transpondedor seguido por radar (de clasificado a identificado)
 ACTUALIZAR_CADA_S = 30.0  # cada cuanto tiempo simulado se suman puntos (el seguimiento es lento: no hace falta mas)
 DESPLAZAR_CADA_S = 120.0  # cada cuanto cambia la posicion aproximada dentro del circulo
 
@@ -85,6 +87,11 @@ def _medicion(detectores, x, terreno, clima, ge):
     return tasa, min(inc, INCERTIDUMBRE_MAX_KM), visual, not radar
 
 
+def transpondedor_civil(u) -> bool:
+    """Un avion o buque civil con el transpondedor (o el AIS) encendido."""
+    return bool(catalogo.obtener(u.clase, u.tipo).civil) and getattr(u, "iff", True) is not False
+
+
 def _etapa_por_puntos(puntos: float) -> str:
     return "identificado" if puntos >= PUNTOS_IDENTIFICADO else "clasificado" if puntos >= PUNTOS_CLASIFICADO else "desconocido"
 
@@ -112,10 +119,13 @@ def actualizar(ctx, bando: str, ids: set) -> None:
             p.update(etapa="identificado", inc=0.0, visto=ctx.t)
             continue
         tasa, inc, visual, solo_escucha = _medicion(detectores, x, ctx.terreno, ctx.clima, ctx.ge)
-        if not solo_escucha and catalogo.obtener(x.clase, x.tipo).civil:
+        transpondedor = not solo_escucha and transpondedor_civil(x)
+        if transpondedor:
             tasa = max(tasa, TASA_TRANSPONDEDOR)  # el transpondedor (o el AIS de un buque) lo delata como civil
         if not nueva:
             p["puntos"] = min(PUNTOS_IDENTIFICADO, p["puntos"] + tasa * minutos)
+        if transpondedor:
+            p["puntos"] = max(p["puntos"], PUNTOS_CLASIFICADO)  # civil desde la primera vuelta del radar
         etapa = _etapa_por_puntos(p["puntos"])
         if solo_escucha and etapa == "identificado":
             etapa = "clasificado"  # la escucha dice que emisor es, no que unidad lo lleva

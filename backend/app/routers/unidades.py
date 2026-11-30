@@ -384,11 +384,14 @@ async def cambiar_iff(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(auth.requiere_roles("azul", "rojo", "instructor")),
 ):
-    """Enciende o apaga el IFF de una aeronave propia (engine/iff.py; cuenta solo con el fuego amigo encendido)."""
+    """Enciende o apaga el IFF de una aeronave propia (engine/iff.py; cuenta solo con el fuego amigo encendido). El
+    director tambien apaga el transpondedor de un avion civil o el AIS de un buque civil (un vuelo ilicito, un pesquero
+    que no quiere ser visto): sin el, el radar no lo reconoce como civil (engine/contactos_vivo.py)."""
     unidad = db.get(Unidad, unidad_id)
     if unidad is None or unidad.escenario_id != esc.id or (usuario.rol != "instructor" and unidad.bando != usuario.rol):
         raise HTTPException(status_code=404, detail="Unidad no encontrada")
-    if unidad.tipo != "aerea" or catalogo.es_misil(unidad) or not isinstance(payload.get("iff"), bool):
+    civil = usuario.rol == "instructor" and catalogo.obtener(unidad.clase, unidad.tipo).civil
+    if not isinstance(payload.get("iff"), bool) or (not civil and (unidad.tipo != "aerea" or catalogo.es_misil(unidad))):
         raise HTTPException(status_code=400, detail="Solo las aeronaves tienen IFF (encendido o apagado)")
     unidad.iff = payload["iff"]
     db.commit()

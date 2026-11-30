@@ -53,12 +53,13 @@ def test_el_que_sale_de_la_zona_se_retira_y_entra_otro(db_session):
     assert not {f[0] for f in est["unidades"]} & {u.id for u in db_session.query(Unidad).filter(Unidad.estado == "retirada")}
 
 
-def test_con_armas_libres_se_tira_al_desconocido_y_es_colateral(db_session):
+def test_con_armas_libres_se_tira_al_desconocido_sin_transpondedor_y_es_colateral(db_session):
     esc = _escenario(db_session)
     c = _unidad(db_session, esc, nombre="Caza", **CAZA)
     _orden(db_session, esc, c, "patrullar", waypoints=[[0.0, 0.0]])
     avion = Unidad(escenario_id=esc.id, nombre="Vuelo AVA123", bando="neutral", tipo="aerea", clase="avion_comercial",
-                   lat=0.4, lon=0.0, fuerza=100, velocidad_kmh=0, alcance_km=0, deteccion_km=0, autonomia_km=12000)
+                   lat=0.4, lon=0.0, fuerza=100, velocidad_kmh=0, alcance_km=0, deteccion_km=0, autonomia_km=12000,
+                   iff=False)  # vuela con el transpondedor apagado
     db_session.add(avion)
     db_session.commit()
     _correr(db_session, esc, 30)  # recien detectado: desconocido, y las armas aire estan libres por defecto
@@ -68,6 +69,23 @@ def test_con_armas_libres_se_tira_al_desconocido_y_es_colateral(db_session):
     m = objetivos.marcador(db_session, esc)
     assert m["azul"]["colateral"] >= trafico.PENALIDAD_ATAQUE and m["azul"]["bajas"] == 0
     assert m["azul"]["total"] == -m["azul"]["colateral"]
+
+
+def test_con_transpondedor_el_radar_lo_clasifica_como_civil_y_no_se_le_tira(db_session):
+    """El radar secundario lee el codigo del transpondedor en la primera vuelta de la antena: aunque las armas aire
+    esten libres, la defensa no le tira a un avion de linea que se identifica como tal."""
+    esc = _escenario(db_session)
+    c = _unidad(db_session, esc, nombre="Caza", **CAZA)
+    _orden(db_session, esc, c, "patrullar", waypoints=[[0.0, 0.0]])
+    avion = Unidad(escenario_id=esc.id, nombre="Vuelo AVA123", bando="neutral", tipo="aerea", clase="avion_comercial",
+                   lat=0.4, lon=0.0, fuerza=100, velocidad_kmh=0, alcance_km=0, deteccion_km=0, autonomia_km=12000)
+    db_session.add(avion)
+    db_session.commit()
+    _correr(db_session, esc, 30)
+    assert tiempo_real.mundo_de(esc.id).pistas[("azul", avion.id)]["etapa"] == "clasificado"
+    _correr(db_session, esc, 600)
+    assert avion.fuerza == 100
+    assert not db_session.query(Evento).filter(Evento.tipo == "colateral").count()
 
 
 def test_con_armas_restringidas_o_ya_clasificado_no_se_le_tira(db_session):
@@ -110,3 +128,23 @@ def test_api_el_director_genera_y_quita_el_trafico(api):
     assert prof.delete(f"{base}/trafico").status_code == 200
     assert prof.get(base).json()["escenario"]["trafico"] is None
     assert json.loads(json.dumps(esc))  # serializable
+
+
+def test_api_el_director_apaga_el_transpondedor_de_un_civil(api, db_engine):
+    from sqlalchemy.orm import sessionmaker
+
+    prof, base, *_ = _preparar(api)
+    eid = int(base.rsplit("/", 1)[1])
+    with sessionmaker(bind=db_engine)() as db:
+        pesquero = Unidad(escenario_id=eid, nombre="Pesquero Rosa", bando="neutral", tipo="naval", clase="pesquero",
+                          lat=0.1, lon=0.1, fuerza=100, velocidad_kmh=0, alcance_km=0, deteccion_km=0, autonomia_km=100)
+        db.add(pesquero)
+        db.commit()
+        pid = pesquero.id
+    ficha = lambda c: next(u for u in c.get(base).json()["unidades"] if u["id"] == pid)  # noqa: E731
+    assert ficha(prof)["transpondedor"] is True
+    assert api("alfa").post(f"{base}/unidades/{pid}/iff", json={"iff": False}).status_code == 404  # no es suyo
+    assert prof.post(f"{base}/unidades/{pid}/iff", json={"iff": False}).json() == {"iff": False}
+    assert ficha(prof)["transpondedor"] is False
+    vistos = [u for u in api("alfa").get(base).json()["unidades"] if u["id"] == pid]
+    assert all(u.get("transpondedor") is None for u in vistos)  # el alumno no sabe si lo tiene apagado

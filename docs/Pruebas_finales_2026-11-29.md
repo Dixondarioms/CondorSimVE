@@ -7,7 +7,7 @@ probó, qué fallas aparecieron, cuáles se corrigieron y qué conviene mejorar 
 
 | Prueba | Cómo | Resultado final |
 |---|---|---|
-| Pruebas automáticas del servidor (SQLite) | 881 pruebas (13 más, del modo por turnos, se omiten) | Todas aprobadas |
+| Pruebas automáticas del servidor (SQLite) | 883 pruebas (13 más, del modo por turnos, se omiten) | Todas aprobadas |
 | Las mismas pruebas en PostgreSQL | 881 pruebas en un servidor PostgreSQL real | Todas aprobadas |
 | Pruebas de la pantalla (navegador) | 283 pruebas | Todas aprobadas |
 | Clase simulada completa | Servidor real, director + 9 alumnos + observador, 427 pasos | 0 fallas, 0 errores del servidor |
@@ -77,10 +77,12 @@ alturas). La memoria no crece con el uso.
 
 ## 5. Lo que conviene mejorar (no se cambió: necesita su decisión)
 
-1. **Aviones comerciales.** Con armas "libres" y niebla de guerra, la antiaérea dispara a los aviones comerciales
-   que todavía no clasificó. Es una enseñanza válida (reglas de enfrentamiento), pero en la realidad un avión de línea
-   con su transpondedor se reconoce como civil en cuanto entra en la cobertura del radar. Propuesta: que el tráfico
-   civil con transpondedor quede clasificado como civil al ser detectado por radar.
+1. ~~**Aviones comerciales.**~~ **Hecho (29-11-2026).** El avión civil con transpondedor (o el buque con AIS) se
+   reconoce como civil en cuanto un radar propio lo detecta, y la defensa con armas libres ya no le dispara. En el
+   Tutorial con armas libres durante 2 horas: 0 disparos a 23 aviones comerciales (antes, 9 en 18 minutos). Para
+   conservar la enseñanza de las reglas de enfrentamiento, el director puede apagar el transpondedor de un avión o el
+   AIS de un buque civil (un vuelo ilícito, un pesquero que no quiere ser visto) desde su ficha: así vuelve a ser un
+   contacto desconocido al que se le puede disparar por error.
 2. **Ejercicios de práctica (como el Tutorial).** Cualquier alumno puede pausar o adelantar el reloj para todos. Si
    se usa el Tutorial con toda la clase, conviene que solo el Comandante (o el director) maneje el reloj.
 3. **Memoria (tablet).** 850 MB está bien en una PC, pero es mucho para la tablet. Se puede leer el terreno por

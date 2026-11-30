@@ -68,7 +68,7 @@ CAMPOS_OCULTOS = (
     "base_id", "espera_restante", "mision", "mision_lat", "mision_lon", "blanco_id",
     "emitiendo", "fuego_libre", "stock_combustible", "stock_municion", "dano_pista", "dano_plataforma", "dano_combustible", "refugios",
     "transporte_id", "personal_inicial", "personal_actual", "sistema_da", "pista_largo_m", "pista_util_m", "recorrido",
-    "ruta", "orden_id", "doctrina", "apresto", "velocidad_actual", "contramedidas", "enlace", "iff", "mantenimiento",
+    "ruta", "orden_id", "doctrina", "apresto", "velocidad_actual", "contramedidas", "enlace", "iff", "transpondedor", "mantenimiento",
 )
 TURNOS_ORDENES = 3  # ordenes ya resueltas que viajan con el estado (el historial completo esta en el AAR)
 CAMPOS_SOLO_INSTRUCTOR = ("com_latencia_ms", "com_jitter_ms", "com_perdida_pct", "com_ordenes_pct", "inteligencia", "apresto")
@@ -265,6 +265,8 @@ def estado_para(
         d["contramedidas"] = contramedidas_mod.publico(u)  # bengalas y chaff o señuelos (engine/contramedidas.py)
         # IFF de la aeronave, solo con el fuego amigo encendido (engine/iff.py)
         d["iff"] = bool(u.iff) if escenario.fuego_amigo and u.tipo == "aerea" and armas_mod.aplica(u) else None
+        # transpondedor (o AIS) de un avion o buque civil: solo lo ve y lo cambia el director (engine/contactos_vivo.py)
+        d["transpondedor"] = (u.iff is not False) if rol == "instructor" and catalogo.obtener(u.clase, u.tipo).civil else None
         # en la red de enlace de datos (None: el director no la encendio; engine/enlace.py)
         d["enlace"] = (u.id in red[u.bando]) if red.get(u.bando) is not None and u.estado == "activa" else None
         if u.tipo == "aerea" and armas_mod.aplica(u):  # apresto de la aeronave (engine/aeronaves.py)

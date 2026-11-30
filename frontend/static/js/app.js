@@ -2238,6 +2238,12 @@
           + `<button type="button" class="mini ${u.iff ? "secundario" : "primario"}" data-iff="0">Apagado</button></div>`
           + `<p class="ayuda">${u.iff ? "Encendido: la escucha enemiga la oye de lejos." : "Apagado: el enemigo no la oye, pero la antiaérea propia con armas libres le tira. Avise a su defensa aérea."}</p>`
         : "")
+      + (esInstructor() && u.transpondedor !== null && u.transpondedor !== undefined && u.estado === "activa"
+        ? `<div class="perfil-vuelo" role="group" aria-label="Transpondedor"><span>${u.tipo === "naval" ? "AIS (identificación del buque)" : "Transpondedor"}</span>`
+          + `<button type="button" class="mini ${u.transpondedor ? "primario" : "secundario"}" data-transpondedor="1">Encendido</button>`
+          + `<button type="button" class="mini ${u.transpondedor ? "secundario" : "primario"}" data-transpondedor="0">Apagado</button></div>`
+          + `<p class="ayuda">${u.transpondedor ? "Encendido: el radar lo reconoce como civil apenas lo detecta." : "Apagado (vuelo ilícito, pesquero que no quiere ser visto): es un contacto desconocido y, con armas libres, la defensa le puede tirar."}</p>`
+        : "")
       + (!oculto && u.apresto && u.estado === "activa" && app.porId.get(app.seleccion) && puedeDefensa(u)
         ? `<div class="perfil-vuelo" role="group" aria-label="Apresto"><span>Apresto</span>${Logica.APRESTOS.map(([m, n]) =>
           `<button type="button" class="mini ${m === u.apresto.minutos ? "primario" : "secundario"}" data-apresto="${m}">${n}</button>`).join("")}</div>`
@@ -2280,6 +2286,10 @@
     cont.querySelectorAll("[data-iff]").forEach((b) => b.addEventListener("click", () => {
       const iff = b.dataset.iff === "1";
       if (iff !== u.iff) enSilencio(api("POST", rutaEsc(`/unidades/${u.id}/iff`), { iff }));
+    }));
+    cont.querySelectorAll("[data-transpondedor]").forEach((b) => b.addEventListener("click", () => {
+      const iff = b.dataset.transpondedor === "1";
+      if (iff !== u.transpondedor) enSilencio(api("POST", rutaEsc(`/unidades/${u.id}/iff`), { iff }));
     }));
     cont.querySelectorAll("[data-velocidad]").forEach((b) => b.addEventListener("click", () => {
       if (b.dataset.velocidad !== u.velocidad_actual) enSilencio(api("POST", rutaEsc(`/unidades/${u.id}/velocidad`), { velocidad: b.dataset.velocidad }));
