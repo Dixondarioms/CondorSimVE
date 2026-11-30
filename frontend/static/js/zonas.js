@@ -4,11 +4,14 @@
 (function (raiz) {
   "use strict";
 
-  const TIPOS = { patrulla: "Área de patrulla", exclusion: "Zona de exclusión", no_vuelo: "Zona de no vuelo" };
+  const TIPOS = { patrulla: "Área de patrulla", exclusion: "Zona de exclusión", no_vuelo: "Zona de no vuelo",
+    gps: "Interferencia de GPS" };
+  const CON_ARMAS = ["exclusion", "no_vuelo"];  // las unicas con «armas» (tiran contra quien entra)
   const ESTILO = {
     patrulla: { color: "#06d6a0", weight: 2, dashArray: "10 6", fillOpacity: 0.05 },
     exclusion: { color: "#f77f00", weight: 2.5, dashArray: "4 4", fillOpacity: 0.1 },
     no_vuelo: { color: "#ef233c", weight: 2.5, fillOpacity: 0.12 },
+    gps: { color: "#c77dff", weight: 2, dashArray: "2 6", fillOpacity: 0.08 },
   };
 
   /** ctx: { api, toast, rutaEsc, datos(), map(), rol(), alDibujar(bool), seleccion() } */
@@ -61,7 +64,7 @@
         if (propia(z)) {
           const fila = document.createElement("div");
           fila.className = "fila";
-          if (z.tipo !== "patrulla" && z.bando !== "todos") {
+          if (CON_ARMAS.includes(z.tipo) && z.bando !== "todos") {
             const l = document.createElement("label");
             l.className = "chk";
             const c = document.createElement("input");
@@ -89,7 +92,7 @@
       const nueva = JSON.stringify(zonas);
       $("zona-form").hidden = !(director() || ["azul", "rojo"].includes(ctx.rol()));
       $("zona-bando-fila").hidden = !director();
-      $("zona-armas-fila").hidden = director() || $("zona-tipo").value === "patrulla";
+      ajustarFormulario();
       if (nueva === firma) return;
       firma = nueva;
       dibujarMapa(zonas);
@@ -130,9 +133,19 @@
       return u && u.estado === "activa" && (director() || u.bando === ctx.rol()) ? u : null;
     }
 
+    /** Lo que el formulario muestra segun el tipo: «armas» solo en exclusion y no vuelo; la interferencia de GPS de
+     *  un bando va en un circulo alrededor de su unidad de guerra electronica (no se dibuja a mano). */
+    function ajustarFormulario() {
+      const tipo = $("zona-tipo").value;
+      $("zona-armas-fila").hidden = director() || !CON_ARMAS.includes(tipo);
+      const gpsBando = tipo === "gps" && !director();
+      $("zona-dibujar").hidden = gpsBando;
+      $("zona-gps-ayuda").hidden = tipo !== "gps";
+    }
+
     async function enviar(cuerpo) {
       if (director()) cuerpo.bando = $("zona-bando").value;
-      else if (cuerpo.tipo !== "patrulla") cuerpo.armas = $("zona-armas").checked;
+      else if (CON_ARMAS.includes(cuerpo.tipo)) cuerpo.armas = $("zona-armas").checked;
       try {
         await ctx.api("POST", ctx.rutaEsc("/zonas"), cuerpo);
         $("zona-nombre").value = "";
@@ -143,9 +156,14 @@
     function circulo() {
       const u = unidadAncla();
       if (!u) return ctx.toast("Seleccione antes una unidad propia: el círculo va alrededor de ella.");
-      const radio = Math.max(1, Math.min(300, parseFloat($("zona-radio").value) || 20));
-      enviar({ tipo: $("zona-tipo").value, nombre: $("zona-nombre").value.trim(), unidad_id: u.id, radio_km: radio,
-        acompana: $("zona-acompana").checked });
+      const tipo = $("zona-tipo").value;
+      const gpsBando = tipo === "gps" && !director();
+      if (gpsBando && !["guerra_electronica", "avion_ge"].includes(u.clase)) {
+        return ctx.toast("La interferencia de GPS la emite una unidad de guerra electrónica: seleccione una.");
+      }
+      const radio = Math.max(1, Math.min(gpsBando ? 150 : 300, parseFloat($("zona-radio").value) || 20));
+      enviar({ tipo, nombre: $("zona-nombre").value.trim(), unidad_id: u.id, radio_km: radio,
+        acompana: gpsBando || $("zona-acompana").checked });
     }
 
     async function alCrearse(e) {
@@ -168,7 +186,7 @@
       $("zona-dibujar").addEventListener("click", iniciar);
       $("zona-cancelar").addEventListener("click", cancelar);
       $("zona-circulo").addEventListener("click", circulo);
-      $("zona-tipo").addEventListener("change", () => { $("zona-armas-fila").hidden = director() || $("zona-tipo").value === "patrulla"; });
+      $("zona-tipo").addEventListener("change", ajustarFormulario);
       document.addEventListener("keydown", (e) => { if (e.key === "Escape" && herramienta) cancelar(); });
     }
 
@@ -180,5 +198,5 @@
     return { conectar, render, cancelar, areasDePatrulla, capa: grupo };
   }
 
-  raiz.Zonas = { crear, TIPOS };
+  raiz.Zonas = { crear, TIPOS, CON_ARMAS };
 })(window);

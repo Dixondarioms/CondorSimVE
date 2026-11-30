@@ -1235,6 +1235,7 @@
                   <option value="patrulla">Área de patrulla</option>
                   <option value="exclusion">Zona de exclusión</option>
                   <option value="no_vuelo">Zona de no vuelo</option>
+                  <option value="gps">Interferencia de GPS</option>
                 </select></label>
                 <label class="mini">Nombre<input id="zona-nombre" maxlength="60" placeholder="ej. Sector Norte"></label>
               </div>
@@ -1243,6 +1244,11 @@
                 <option value="azul">Bando Azul</option>
                 <option value="rojo">Bando Rojo</option>
               </select></label>
+              <p class="ayuda" id="zona-gps-ayuda" hidden>Dentro de la zona, las armas guiadas por GPS del enemigo pierden
+                precisión: las bombas JDAM y JSOW (solo GPS) quedan al 30 %; los misiles con buscador final (Storm Shadow,
+                JASSM, Kh-101, CJ-20), al 70 %. Láser, TV y radar no se afectan. Un bando la emite con una unidad de guerra
+                electrónica propia: selecciónela y use «Círculo alrededor de la unidad» (hasta 150 km); la zona la
+                acompaña y se apaga si la unidad cae.</p>
               <label class="chk" id="zona-armas-fila" hidden><input type="checkbox" id="zona-armas"><span>Las armas propias tiran contra quien entre</span></label>
               <label class="chk" title="La zona se mueve con la unidad seleccionada (por ejemplo, alrededor de una fragata o sobre un grupo naval)"><input type="checkbox" id="zona-acompana"><span>Que acompañe a la unidad seleccionada</span></label>
               <div class="fila">

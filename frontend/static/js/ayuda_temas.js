@@ -405,6 +405,19 @@
         AEW <b>activo</b>: si todos callan, nadie da la alerta. La ficha de la unidad muestra «Radar en silencio (EMCON)».</p>`,
     },
     {
+      id: "gps", seccion: "Defensa aérea y doctrina", titulo: "Interferencia de GPS",
+      claves: "gps interferencia inhibidor jamming jdam jsow storm shadow scalp jassm kh-101 cj-20 precision bombas guiadas guerra electronica zona",
+      texto: `<p>En la tarjeta <b>Áreas y zonas</b>, el tipo <b>Interferencia de GPS</b>: dentro de la zona, las armas guiadas
+        por GPS <b>del enemigo</b> pierden precisión.</p>
+        <ul><li><b>Solo GPS</b> (bombas JDAM y JSOW): quedan al 30 % de su probabilidad de impacto.</li>
+        <li><b>GPS con buscador final</b> (Storm Shadow/SCALP, JASSM, Kh-101, CJ-20): al 70 %; el buscador corrige al final.</li>
+        <li>Las guiadas por láser, TV o radar y los antirradiación no se afectan.</li></ul>
+        <p>Un bando la emite con una <b>unidad propia de guerra electrónica</b> (terrestre o avión): selecciónela y use
+        «Círculo alrededor de la unidad» (hasta 150 km). La zona acompaña a esa unidad y se apaga si la unidad cae. El
+        director la dibuja donde quiera. El bando atacado no ve la zona: lo nota en el registro del ataque («GPS
+        interferido»).</p>`,
+    },
+    {
       id: "wra", seccion: "Defensa aérea y doctrina", titulo: "Autorización de armas por tipo de blanco",
       claves: "autorizacion de armas tipo de blanco wra misiles por salva drones helicopteros misiles de crucero apoyo no tirar distancia abre fuego",
       texto: `<p>En la doctrina, <b>Autorización por tipo de blanco aéreo</b> fija, para cada tipo (cazas y ataque, helicópteros,

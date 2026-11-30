@@ -20,6 +20,7 @@ from app.engine import geo
 from app.engine import ota as ota_mod
 from app.engine import relieve
 from app.engine import sistemas as sistemas_mod
+from app.engine import zonas as zonas_mod
 from app.models.orden import Orden
 from app.models.unidad import Unidad
 from app.terreno import FACTOR_DEFENSA
@@ -76,6 +77,10 @@ def _pasada_superficie(ctx: motor._Ctx, a: Unidad, d: Unidad, orden: Orden | Non
         if clima < 1.0:
             pk *= clima
             efectos.append(f"mal tiempo x{clima:.2f}")
+    gps = armas_mod.guia_gps(arma)  # el blanco dentro de una zona de interferencia de GPS (engine/zonas.py)
+    if gps and zonas_mod.interfiere_gps(ctx.zonas, ctx.unidades, a, d.lat, d.lon) is not None:
+        pk *= armas_mod.FACTOR_GPS[gps]
+        efectos.append(f"GPS interferido x{armas_mod.FACTOR_GPS[gps]:.2f}")
     pk *= sistemas_mod.factor(a, "armas") * apresto_mod.factor_adiestramiento(ctx.esc, a.bando)
     pk = max(0.0, min(0.95, pk))
     if ctx.esc.azar:

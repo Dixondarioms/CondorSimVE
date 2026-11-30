@@ -4,7 +4,10 @@ El director y cada bando dibujan poligonos con nombre:
 - area de patrulla: una unidad con la orden «patrullar» sobre el area la recorre de vertice en vertice y reacciona a
   lo que entra en ella segun la doctrina (lo ataca si sus armas lo autorizan; si no, lo deja pasar);
 - zona de exclusion: nadie ajeno debe entrar (aeronaves en vuelo, buques ni tropas);
-- zona de no vuelo: ninguna aeronave ajena debe volar sobre ella.
+- zona de no vuelo: ninguna aeronave ajena debe volar sobre ella;
+- zona de interferencia de GPS: dentro de ella las armas guiadas por GPS de los demas pierden precision (armas.GUIA_GPS):
+  la dibuja el director donde quiera, o un bando alrededor de una unidad propia de guerra electronica (el inhibidor), que
+  la acompaña; si esa unidad cae, la interferencia se apaga.
 Quien cruza una zona de exclusion o de no vuelo dispara una alerta (y la pausa automatica, si el director la eligio):
 al bando dueno de la zona, si ve al intruso; en las del director, al bando del intruso. Con «armas» marcado, las armas
 propias tiran contra quien este dentro aunque la doctrina las tenga restringidas o retenidas (solo zonas de un bando).
@@ -18,7 +21,11 @@ import math
 from app.engine import catalogo, geo
 from app.models.zona import Zona
 
-TIPOS = {"patrulla": "área de patrulla", "exclusion": "zona de exclusión", "no_vuelo": "zona de no vuelo"}
+TIPOS = {"patrulla": "área de patrulla", "exclusion": "zona de exclusión", "no_vuelo": "zona de no vuelo",
+         "gps": "zona de interferencia de GPS"}
+CON_ARMAS = ("exclusion", "no_vuelo")  # las unicas con «armas» (tiran contra quien entra)
+INHIBIDORES_GPS = ("guerra_electronica", "avion_ge")  # unidades que pueden interferir el GPS
+RADIO_MAX_GPS_KM = 150.0
 MAX_VERTICES = 60
 MAX_POR_BANDO = 40
 LLEGADA_VERTICE_KM = 2.0
@@ -99,9 +106,26 @@ def afecta(z, u) -> bool:
     if u.estado != "activa" or u.tipo == "base" or getattr(u, "transporte_id", None) or catalogo.es_misil(u):
         return False
     en_vuelo = u.tipo == "aerea" and not u.en_tierra
+    if z.tipo == "gps":
+        return False  # no es una zona prohibida: no hay intrusos (afecta a las armas, interfiere_gps)
     if z.tipo == "no_vuelo":
         return en_vuelo
     return z.tipo == "exclusion" and (en_vuelo or u.tipo in ("naval", "terrestre"))
+
+
+def interfiere_gps(zonas, unidades: dict, atacante, lat: float, lon: float):
+    """La zona de interferencia de GPS (de otro bando, o del director) que cubre el punto (lat, lon) y afecta a las armas
+    de `atacante`, o None. Una zona que acompaña a su inhibidor solo rige mientras el inhibidor siga activo."""
+    for z in (zonas.values() if isinstance(zonas, dict) else zonas):
+        if z.tipo != "gps" or not ajena(z, atacante):
+            continue
+        if z.unidad_id is not None:
+            emisor = unidades.get(z.unidad_id)
+            if emisor is None or emisor.estado != "activa":
+                continue
+        if dentro(lat, lon, puntos(z)):
+            return z
+    return None
 
 
 def ajena(z, u) -> bool:

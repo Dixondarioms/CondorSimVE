@@ -462,7 +462,7 @@ class TraficoIn(BaseModel):
 
 
 class ZonaIn(BaseModel):
-    tipo: Literal["patrulla", "exclusion", "no_vuelo"]
+    tipo: Literal["patrulla", "exclusion", "no_vuelo", "gps"]
     nombre: str = Field(default="", max_length=60)
     puntos: list[tuple[float, float]] = Field(default_factory=list, max_length=61)  # [[lat, lon], ...]
     armas: bool = False

@@ -161,3 +161,61 @@ def test_elementos_de_una_unidad_de_tierra_por_escalon_clase_o_bateria():
     assert tiempo_real.elementos(bat) == defensa_aerea.sistema(bat).total_vehiculos > 0
     assert tiempo_real.blanco_por_elementos(u(clase="infanteria"))
     assert not tiempo_real.blanco_por_elementos(Unidad(nombre="B", bando="rojo", tipo="base", clase="base_aerea", lat=0, lon=0))
+
+
+# ---------------------------------------------------------------- interferencia de GPS (engine/zonas.py)
+def test_que_armas_dependen_del_gps():
+    assert armas.guia_gps("JDM") == "solo" and armas.guia_gps("JAS") == "buscador"
+    assert armas.guia_gps("BBU") is None and armas.guia_gps("HRM") is None  # laser y antirradiacion, no
+    assert armas.FACTOR_GPS["solo"] < armas.FACTOR_GPS["buscador"] < 1
+    assert armas.publico()["JDM"]["gps"] == "solo"
+
+
+def _ataque_jdam(db_session, zona_de=None, inhibidor_cae=False):
+    """Un F-15E con JDAM ataca un deposito rojo; con `zona_de`, ese bando interfiere el GPS sobre el blanco."""
+    from app.engine import zonas
+    from app.models.aar import Combate
+    from app.models.zona import Zona
+
+    tiempo_real.MUNDOS.clear()
+    esc = _escenario(db_session)
+    c = _unidad(db_session, esc, nombre="Strike", modelo="f15e", aeronaves=2, **CAZA)
+    armas.armar(c, "ataque")
+    blanco = _unidad(db_session, esc, nombre="Deposito", bando="rojo", lat=0.15, lon=0.0, velocidad_kmh=0)
+    if zona_de:
+        inhibidor = _unidad(db_session, esc, nombre="Inhibidor", bando=zona_de, clase="guerra_electronica",
+                            lat=0.2, lon=0.0, velocidad_kmh=0)
+        z = Zona(escenario_id=esc.id, bando=zona_de, tipo="gps", puntos_json=json.dumps(zonas.circulo(0.2, 0.0, 30)))
+        zonas.anclar(z, inhibidor)
+        db_session.add(z)
+        if inhibidor_cae:
+            inhibidor.estado = "destruida"
+    db_session.commit()
+    _orden(db_session, esc, c, "atacar", objetivo=blanco)
+    _correr(db_session, esc, 60)
+    return [cb.efectos or "" for cb in db_session.query(Combate).filter(Combate.escenario_id == esc.id)]
+
+
+def test_la_interferencia_de_gps_del_enemigo_le_quita_precision_a_las_jdam(db_session):
+    assert any("JDAM" in d or "GBU-31" in d for d in _ataque_jdam(db_session))  # sin interferencia ataca normal
+    assert not any("GPS interferido" in d for d in _ataque_jdam(db_session))
+    assert any("GPS interferido x0.30" in d for d in _ataque_jdam(db_session, zona_de="rojo"))
+    assert not any("GPS interferido" in d for d in _ataque_jdam(db_session, zona_de="azul"))  # la propia no afecta
+    assert not any("GPS interferido" in d for d in _ataque_jdam(db_session, zona_de="rojo", inhibidor_cae=True))
+
+
+def test_api_zona_de_interferencia_de_gps(api):
+    prof, base, a, r1, r2 = _preparar(api)
+    alfa = api("alfa")
+    ge = prof.post(f"{base}/unidades", json=dict(nombre="Inhibidor", bando="azul", clase="guerra_electronica",
+                                                 lat=0.1, lon=0.1)).json()
+    # el bando: alrededor de su unidad de guerra electronica, hasta 150 km
+    assert alfa.post(f"{base}/zonas", json={"tipo": "gps", "puntos": [[0, 0], [0, 1], [1, 1]]}).status_code == 400
+    assert alfa.post(f"{base}/zonas", json={"tipo": "gps", "unidad_id": a["id"], "radio_km": 50}).status_code == 400
+    assert alfa.post(f"{base}/zonas", json={"tipo": "gps", "unidad_id": ge["id"], "radio_km": 200}).status_code == 400
+    r = alfa.post(f"{base}/zonas", json={"tipo": "gps", "unidad_id": ge["id"], "radio_km": 80, "armas": True})
+    assert r.status_code == 200, r.text
+    assert r.json()["tipo"] == "gps" and r.json()["armas"] is False and r.json()["unidad_id"] == ge["id"]
+    assert alfa.patch(f"{base}/zonas/{r.json()['id']}", json={"armas": True}).status_code == 400
+    # el director, donde quiera
+    assert prof.post(f"{base}/zonas", json={"tipo": "gps", "puntos": [[0, 0], [0, 1], [1, 1]]}).status_code == 200

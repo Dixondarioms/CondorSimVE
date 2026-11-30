@@ -59,11 +59,19 @@ async def crear(payload: schemas.ZonaIn, esc: Escenario = Depends(auth.escenario
     if motivo:
         raise HTTPException(status_code=400, detail=motivo)
     bando = (payload.bando or "todos") if usuario.rol == "instructor" else usuario.rol
+    if payload.tipo == "gps" and usuario.rol != "instructor":  # el bando la emite con una unidad de guerra electronica
+        if unidad is None or payload.radio_km is None or unidad.clase not in zonas_mod.INHIBIDORES_GPS:
+            raise HTTPException(status_code=400, detail="La interferencia de GPS la emite una unidad propia de guerra "
+                                                        "electrónica: elíjala y fije el radio")
+        if payload.radio_km > zonas_mod.RADIO_MAX_GPS_KM:
+            raise HTTPException(status_code=400, detail=f"Un inhibidor de GPS alcanza a lo sumo {zonas_mod.RADIO_MAX_GPS_KM:.0f} km")
+        if not payload.acompana:
+            raise HTTPException(status_code=400, detail="La interferencia de GPS acompaña a la unidad que la emite")
     if db.query(Zona).filter(Zona.escenario_id == esc.id, Zona.bando == bando).count() >= zonas_mod.MAX_POR_BANDO:
         raise HTTPException(status_code=400, detail="Se alcanzó el máximo de zonas: borre alguna")
     z = Zona(escenario_id=esc.id, bando=bando, tipo=payload.tipo, nombre=payload.nombre.strip(),
              puntos_json=json.dumps([[round(a, 5), round(b, 5)] for a, b in vertices]),
-             armas=bool(payload.armas) and payload.tipo != "patrulla" and bando != "todos",
+             armas=bool(payload.armas) and payload.tipo in zonas_mod.CON_ARMAS and bando != "todos",
              autor=usuario.username, creada_seg=esc.sim_segundos)
     if unidad is not None and payload.acompana:
         zonas_mod.anclar(z, unidad)
@@ -86,7 +94,7 @@ async def cambiar(zona_id: int, payload: schemas.ZonaCambio, esc: Escenario = De
     if payload.nombre is not None:
         z.nombre = payload.nombre.strip()
     if payload.armas is not None:
-        if payload.armas and (z.tipo == "patrulla" or z.bando == "todos"):
+        if payload.armas and (z.tipo not in zonas_mod.CON_ARMAS or z.bando == "todos"):
             raise HTTPException(status_code=400, detail="Solo las zonas de exclusión o de no vuelo de un bando tienen armas")
         z.armas = payload.armas
     db.commit()

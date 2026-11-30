@@ -33,6 +33,11 @@ PK = {"M120": 0.6, "MAA": 0.55, "MAB": 0.45, "MAC": 0.4, "M9X": 0.75, "MAD": 0.7
       "P8": 0.6, "R37": 0.6, "DRB": 0.6, "BRA": 0.8}
 PK_TIPO = {"aa": 0.6, "as": 0.7, "ar": 0.6, "ab": 0.75, "bomba": 0.4, "helo": 0.3, "torp": 0.7}
 PK_GUIADA = 0.8  # bombas guiadas (laser, TV, GPS)
+# armas que se guian por GPS (o GLONASS, Beidou): dentro de una zona de interferencia de GPS (engine/zonas.py) pierden
+# precision. «solo»: no tienen otra guia (la bomba cae donde la deja la inercial, a cientos de metros); «buscador»: el
+# buscador final (imagen o radar) corrige al llegar y pierden menos.
+GUIA_GPS = {"JDM": "solo", "JSW": "solo", "SCL": "buscador", "JAS": "buscador", "K101": "buscador", "CJ20": "buscador"}
+FACTOR_GPS = {"solo": 0.3, "buscador": 0.7}
 EXISTENCIAS = {"aa": 160, "as": 80, "ar": 40, "ab": 40, "bomba": 300, "helo": 400, "torp": 40}
 FACTOR_PANOL = 0.5  # el pañol de un buque guarda la mitad que una base
 ALCANCE_BOMBA_KM = 3.0  # una bomba se suelta casi encima del blanco (las guiadas, desde su alcance)
@@ -62,6 +67,11 @@ def pk(codigo: str) -> float:
     return PK_GUIADA if a[1] == "bomba" and a[2] else PK_TIPO.get(a[1], 0.5)
 
 
+def guia_gps(codigo: str) -> str | None:
+    """«solo» o «buscador» si el arma se guia por GPS (GUIA_GPS); None si no lo usa (laser, TV, radar...)."""
+    return GUIA_GPS.get(codigo)
+
+
 def alcance_arma(codigo: str) -> float:
     a = _arma(codigo)
     if a is None:
@@ -72,7 +82,7 @@ def alcance_arma(codigo: str) -> float:
 def publico() -> dict:
     """Armas para la pantalla: nombre, tipo, alcance y probabilidad de impacto."""
     return {k: {"nombre": n, "tipo": t, "tipo_nombre": TIPOS.get(t, t), "guiada": g, "alcance_km": alcance_arma(k),
-                "pk": pk(k)} for k, (n, t, g, _) in ota.ARMAMENTO.items()}
+                "pk": pk(k), "gps": guia_gps(k)} for k, (n, t, g, _) in ota.ARMAMENTO.items()}
 
 
 # ---------------------------------------------------------------------------------------------------- cargas
