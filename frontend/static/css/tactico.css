@@ -1,0 +1,212 @@
+/* Cóndor — aspecto táctico (consola de mando militar).
+ * Capa que se aplica después de style.css y fase2.css: no cambia cómo funciona nada, solo cómo se ve.
+ * - Colores: grafito con tinte oliva; texto blanco hueso; acento ÁMBAR para lo activo (selección, botón principal,
+ *   pestaña elegida). El azul y el rojo quedan para los bandos (simbología militar: amigo azul, enemigo rojo).
+ * - Fuentes simples del sistema (sin descargas): Bahnschrift (Windows, tipo DIN, la de los rótulos técnicos), y en
+ *   la tablet la condensada del sistema. Horas, coordenadas y cifras en letra de ancho fijo.
+ * - Esquinas rectas, títulos en mayúsculas espaciadas, marcas de esquina en las tarjetas, sin animaciones de adorno. */
+
+:root {
+  --fondo: #0a0c0b;
+  --panel: #121513;
+  --panel-2: #0d100e;
+  --borde: #2c362e;
+  --borde-fuerte: #46544a;
+  --texto: #e3e8df;
+  --texto-sec: #8c998d;
+  --acento: #e8a317;          /* ámbar táctico: lo activo */
+  --acento-suave: rgba(232, 163, 23, .14);
+  --ok-tac: #6fcf7f;           /* verde fósforo: en marcha, listo */
+  --radio: 0px;
+  --sombra: 0 2px 10px rgba(0, 0, 0, .55);
+  --fuente: "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Arial Narrow", "sans-serif-condensed", "Segoe UI", sans-serif;
+  --fuente-datos: "Consolas", "Cascadia Mono", "Roboto Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+}
+
+body { font-family: var(--fuente); letter-spacing: .01em; background: var(--fondo); }
+
+/* ---------- barras de desplazamiento finas ---------- */
+* { scrollbar-width: thin; scrollbar-color: var(--borde-fuerte) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: var(--borde-fuerte); }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- títulos ---------- */
+h4 { color: var(--texto-sec); letter-spacing: .14em; font-weight: 600; }
+.bloque h2, .tarjeta h2 {
+  font-size: 11px; font-weight: 700; letter-spacing: .16em; color: var(--texto);
+  padding-bottom: 5px; border-bottom: 1px solid var(--borde);
+}
+.bloque h2::before, .tarjeta h2::before {
+  content: ""; width: 6px; height: 6px; background: var(--acento); flex: none; order: -1;
+}
+.bloque h2, .tarjeta h2 { justify-content: flex-start; }
+.bloque h2 > :last-child:not(:first-child), .tarjeta h2 > :last-child:not(:first-child) { margin-left: auto; }
+
+/* ---------- controles ---------- */
+input, select, textarea { background: #090b0a; border-color: var(--borde); border-radius: 0; }
+input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible {
+  outline: 1px solid var(--acento); outline-offset: 1px;
+}
+input[type=number], input[type=time] { font-family: var(--fuente-datos); }
+button {
+  background: #1a1f1b; border-color: var(--borde-fuerte); border-radius: 0; text-transform: uppercase;
+  letter-spacing: .06em; font-size: 11.5px; font-weight: 600;
+}
+button:hover:not(:disabled) { background: #232a24; border-color: var(--acento); color: #fff; }
+button.primario { background: var(--acento); border-color: var(--acento); color: #11140f; }
+button.primario:hover:not(:disabled) { background: #f5b52e; color: #11140f; }
+button.secundario { background: transparent; }
+button.peligro { background: rgba(239, 35, 60, .12); }
+button.mini { font-size: 10.5px; padding: 2px 7px; }
+a.enlace-boton { border-radius: 0; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
+a.enlace-boton:hover { border-color: var(--acento); }
+.modos button.activo, #barra-graficos button.activa, #barra-herramientas button.activa {
+  background: var(--acento); border-color: var(--acento); color: #11140f;
+}
+.contador { background: var(--acento); color: #11140f; border-radius: 0; font-family: var(--fuente-datos); font-weight: 700; }
+.contador.azul-suave { background: rgba(58, 134, 255, .18); color: #a9c8ff; }
+details { border-radius: 0; }
+summary { letter-spacing: .04em; }
+
+/* ---------- cabecera ---------- */
+#cabecera {
+  background: #0d100e; border-bottom: 1px solid var(--borde-fuerte); box-shadow: none;
+}
+#cabecera::after {  /* línea de mando: filete ámbar bajo la cabecera */
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+  background: linear-gradient(90deg, var(--acento) 0 120px, transparent 120px);
+}
+#cabecera h1 { font-weight: 700; letter-spacing: .2em; text-transform: uppercase; font-size: 14px; }
+.logo { border-radius: 0; }
+.dato { letter-spacing: .1em; text-transform: uppercase; font-size: 10.5px; }
+.dato b { font-family: var(--fuente-datos); letter-spacing: .02em; text-transform: none; }
+.reloj { border-radius: 0; background: #070908; border-color: var(--borde-fuerte); }
+.reloj b, .reloj-vivo b { font-family: var(--fuente-datos); }
+.perfil { border-radius: 0; }
+.perfil:hover svg, .perfil[aria-expanded="true"] svg { fill: var(--acento); }
+.menu { border-radius: 0; border-color: var(--borde-fuerte); }
+.conexion { border-radius: 0; }
+
+/* ---------- panel izquierdo y pestañas ---------- */
+#panel-izq { background: var(--panel); box-shadow: none; border-right: 1px solid var(--borde-fuerte); }
+.pestanas { background: #0d100e; border-bottom: 1px solid var(--borde-fuerte); }
+.pestanas button {
+  font-size: 11px; letter-spacing: .18em; color: var(--texto-sec); border-bottom-width: 2px;
+}
+.pestanas button.activa { color: var(--acento); border-bottom-color: var(--acento); background: var(--acento-suave); }
+.pestanas button:hover:not(:disabled) { border-color: transparent; border-bottom-color: var(--borde-fuerte); background: #161a17; }
+.bloque { border-bottom-color: var(--borde); }
+
+/* orden de batalla */
+#oob summary { text-transform: uppercase; letter-spacing: .1em; font-size: 11px; font-weight: 700; }
+#oob summary .n { font-family: var(--fuente-datos); }
+.oob-item { border-radius: 0; }
+.oob-item:hover:not(:disabled) { background: rgba(232, 163, 23, .07); }
+.oob-item.sel { background: var(--acento-suave); border-color: var(--acento); }
+.oob-item .nom { font-weight: 600; letter-spacing: .02em; }
+.oob-item .estado-mini { text-transform: uppercase; letter-spacing: .05em; font-size: 9.5px; }
+
+/* ficha de la unidad */
+.det-titulo h3 { text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+.insignia { border-radius: 0; text-transform: uppercase; letter-spacing: .1em; }
+.det-datos div { border-radius: 0; }
+.det-datos dt { letter-spacing: .12em; }
+.det-datos dd { font-family: var(--fuente-datos); font-weight: 600; }
+.barra .pista { border-radius: 0; }
+.barra .relleno { background: linear-gradient(90deg, #4f8f5a, var(--ok-tac)); }
+.tabla-armas th { letter-spacing: .1em; }
+.cola li { border-radius: 0; }
+.cola .chip { border-radius: 0; letter-spacing: .12em; }
+
+/* ---------- tarjetas sobre el mapa (con marcas de esquina) ---------- */
+.tarjeta {
+  background:
+    linear-gradient(var(--acento), var(--acento)) top left / 10px 1px no-repeat,
+    linear-gradient(var(--acento), var(--acento)) top left / 1px 10px no-repeat,
+    linear-gradient(var(--acento), var(--acento)) bottom right / 10px 1px no-repeat,
+    linear-gradient(var(--acento), var(--acento)) bottom right / 1px 10px no-repeat,
+    rgba(13, 16, 14, .94);
+  border-radius: 0; border-color: var(--borde-fuerte); box-shadow: var(--sombra);
+}
+.datos dd { font-family: var(--fuente-datos); }
+.capas input { border-radius: 0; }
+.capas input:checked { background: var(--acento); border-color: var(--acento); }
+.capas input:checked::after { border-color: #11140f; }
+#alertas li { border-radius: 0; background: #0b0e0c; }
+#alertas time { font-family: var(--fuente-datos); letter-spacing: .04em; }
+.zonas-lista li { background: #0b0e0c; }
+
+/* ---------- barra inferior: reloj y botón de mando ---------- */
+#control-turno { background: #0b0d0c; border-top: 1px solid var(--borde-fuerte); box-shadow: none; }
+#control-turno::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px;
+  background: linear-gradient(90deg, transparent calc(100% - 120px), var(--acento) calc(100% - 120px));
+}
+.reloj-vivo { text-transform: uppercase; letter-spacing: .14em; font-size: 11.5px; }
+.reloj-vivo b { color: #f0f3ec; font-weight: 700; }
+.reloj-vivo.en-marcha #rv-estado { color: var(--ok-tac); }
+.btn-tactico {
+  background: #1a1f1b; color: var(--acento); border: 1px solid var(--acento); box-shadow: none;
+  animation: none; letter-spacing: .2em; font-weight: 700;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+.btn-tactico::after { background: none; }
+.btn-tactico:hover:not(:disabled) { background: var(--acento); color: #11140f; filter: none; }
+.btn-tactico .btn-icono { border-radius: 0; background: transparent; border: 1px solid currentColor; }
+.btn-tactico .btn-icono svg { stroke: currentColor; }
+.btn-tactico.confirmado { background: #13261a; color: var(--ok-tac); border-color: var(--ok-tac); }
+.btn-tactico.confirmado:hover:not(:disabled) { background: var(--ok-tac); color: #0c140e; }
+.velocidades { border-color: var(--borde-fuerte); }
+.velocidades button { font-family: var(--fuente-datos); }
+.velocidades button.activo { background: var(--acento); color: #11140f; }
+.estado-bandos { text-transform: uppercase; letter-spacing: .12em; font-size: 11px; }
+.estado.listo b { color: var(--ok-tac); }
+
+/* ---------- mapa: controles, rótulos y avisos ---------- */
+.leaflet-control-zoom a { border-radius: 0 !important; }
+.leaflet-control-zoom a:hover { background: var(--acento) !important; color: #11140f !important; }
+.leaflet-bar { border-radius: 0 !important; }
+.leaflet-tooltip { border-radius: 0; border-color: var(--borde-fuerte); font-family: var(--fuente); }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { border-radius: 0 !important; }
+#toast { border-radius: 0; border-left: 4px solid #ff6b7d; text-transform: uppercase; letter-spacing: .06em; font-size: 12px; }
+#toast.ok { border-left-color: var(--ok-tac); }
+
+/* ---------- ventanas ---------- */
+dialog { border-radius: 0; border-color: var(--borde-fuerte); box-shadow: 0 6px 30px rgba(0, 0, 0, .7); }
+dialog h2, dialog h3 { text-transform: uppercase; letter-spacing: .12em; }
+dialog th { background: #1a1f1b; text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
+dialog td.num { font-family: var(--fuente-datos); }
+
+/* ---------- pantalla de acceso ---------- */
+#login {
+  background:
+    linear-gradient(rgba(70, 84, 74, .09) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgba(70, 84, 74, .09) 1px, transparent 1px) 0 0 / 40px 40px,
+    radial-gradient(circle at 50% 30%, #121613, #050605 72%);
+}
+#login form {
+  border-radius: 0; border-color: var(--borde-fuerte);
+  background:
+    linear-gradient(var(--acento), var(--acento)) top left / 16px 2px no-repeat,
+    linear-gradient(var(--acento), var(--acento)) top left / 2px 16px no-repeat,
+    linear-gradient(var(--acento), var(--acento)) top right / 16px 2px no-repeat,
+    linear-gradient(var(--acento), var(--acento)) top right / 2px 16px no-repeat,
+    linear-gradient(var(--acento), var(--acento)) bottom left / 16px 2px no-repeat,
+    linear-gradient(var(--acento), var(--acento)) bottom left / 2px 16px no-repeat,
+    linear-gradient(var(--acento), var(--acento)) bottom right / 16px 2px no-repeat,
+    linear-gradient(var(--acento), var(--acento)) bottom right / 2px 16px no-repeat,
+    var(--panel);
+}
+#login h2 { text-transform: uppercase; letter-spacing: .3em; font-weight: 700; }
+
+/* lo que es una lista o una ficha (no un botón de acción) conserva su escritura: se lee mejor y se corta menos */
+.oob-item, .oob-item *, .tarjeta-modelo, .tarjeta-modelo *, li > button:not(.mini):not(.primario):not(.secundario),
+.pp-item, .lista-modelos button, .cronograma button { text-transform: none; letter-spacing: normal; }
+.oob-item .nom { font-size: 12.5px; }
+#login a, #login .enlace { color: var(--acento); }
+
+/* esquinas rectas también en piezas chicas (etiquetas, señales, controles del mapa, pliegues, avances) */
+.pliegue, .controles-mapa, .senal, .barra-avance, .chip, .etiqueta-ia, .capas label, .plantilla-item, dialog li,
+.oob-item .simbolo, .estado i { border-radius: 0 !important; }
+.chip, .etiqueta-ia { text-transform: uppercase; letter-spacing: .08em; }
