@@ -15,7 +15,6 @@ La estimacion (hora de llegada y combustible en cada punto) usa las mismas regla
 """
 
 import json
-import math
 from dataclasses import dataclass
 from types import SimpleNamespace
 

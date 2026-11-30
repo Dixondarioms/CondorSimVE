@@ -9,7 +9,7 @@ from app.models.evento import Evento
 from app.models.orden import Orden
 from app.models.unidad import Unidad
 from tests.test_ciclo_vuelo import _base, _caza, _refrescar
-from tests.test_orders import _avanzar, _escenario, _unidad
+from tests.test_orders import _avanzar, _escenario
 
 
 def _grupo(modelo, n, bando="azul", **kw):

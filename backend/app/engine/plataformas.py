@@ -176,19 +176,32 @@ def ficha_dict(f: Ficha | None) -> dict | None:
 
 # ---------------------------------------------------------------------------------------------- pistas
 @lru_cache(maxsize=1)
-def _indice_aerodromos() -> tuple[tuple[float, float, float, str], ...]:
-    """(lat, lon, pista mas larga en m, nombre) de cada aerodromo con plano."""
-    filas = []
+def _planos_aerodromos() -> tuple[tuple[str, tuple[dict, ...], tuple[dict, ...]], ...]:
+    """(nombre del archivo, pistas, bases) de cada plano de aerodromo, leido una sola vez (son mas de mil archivos: leerlos
+    en el primer pedido demoraba varios segundos el primer mapa de la clase; main.py los precarga al arrancar)."""
+    out = []
     for archivo in sorted(AERODROMOS.glob("*.json")) if AERODROMOS.is_dir() else []:
         try:
             datos = json.loads(archivo.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        largo = max((f.get("properties", {}).get("largo_m") or 0 for f in datos.get("features", [])
-                     if f.get("properties", {}).get("tipo") == "pista"), default=0)
-        for b in datos.get("bases", []):
-            if largo and b.get("lat") is not None:
-                filas.append((b["lat"], b["lon"], float(largo), b.get("nombre") or b.get("icao") or archivo.stem))
+        pistas = tuple(f.get("properties", {}) for f in datos.get("features", [])
+                       if f.get("properties", {}).get("tipo") == "pista")
+        bases = tuple(b for b in datos.get("bases", []) if b.get("lat") is not None)
+        if pistas and bases:
+            out.append((archivo.stem, pistas, bases))
+    return tuple(out)
+
+
+@lru_cache(maxsize=1)
+def _indice_aerodromos() -> tuple[tuple[float, float, float, str], ...]:
+    """(lat, lon, pista mas larga en m, nombre) de cada aerodromo con plano."""
+    filas = []
+    for stem, pistas, bases in _planos_aerodromos():
+        largo = max((q.get("largo_m") or 0 for q in pistas), default=0)
+        for b in bases:
+            if largo:
+                filas.append((b["lat"], b["lon"], float(largo), b.get("nombre") or b.get("icao") or stem))
     return tuple(filas)
 
 
@@ -197,21 +210,21 @@ def _pistas_de_aerodromos() -> tuple[tuple[float, float, str, dict], ...]:
     """(lat, lon, nombre de la base, pista mas larga) de cada aerodromo con plano; la pista con su referencia, largo,
     ancho, rumbo y extremos ([[lat, lon], [lat, lon]]), para calcular sobre ella los puntos de impacto (engine/pmi.py)."""
     filas = []
-    for archivo in sorted(AERODROMOS.glob("*.json")) if AERODROMOS.is_dir() else []:
-        try:
-            datos = json.loads(archivo.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            continue
-        pistas = [f.get("properties", {}) for f in datos.get("features", [])
-                  if f.get("properties", {}).get("tipo") == "pista" and f.get("properties", {}).get("extremos")]
+    for stem, todas, bases in _planos_aerodromos():
+        pistas = [q for q in todas if q.get("extremos")]
         if not pistas:
             continue
         mayor = max(pistas, key=lambda q: q.get("largo_m") or 0)
         pista = {k: mayor.get(k) for k in ("ref", "largo_m", "ancho_m", "rumbo", "extremos")}
-        for b in datos.get("bases", []):
-            if b.get("lat") is not None:
-                filas.append((b["lat"], b["lon"], b.get("nombre") or b.get("icao") or archivo.stem, pista))
+        for b in bases:
+            filas.append((b["lat"], b["lon"], b.get("nombre") or b.get("icao") or stem, pista))
     return tuple(filas)
+
+
+def precargar() -> None:
+    """Lee de una vez los planos de los aerodromos (al arrancar el servidor, en segundo plano)."""
+    _indice_aerodromos()
+    _pistas_de_aerodromos()
 
 
 def pista_con_extremos(lat: float, lon: float) -> dict | None:

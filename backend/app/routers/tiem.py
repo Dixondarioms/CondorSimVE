@@ -269,7 +269,7 @@ async def adjuntar(bando: str, tipo: str, payload: ArchivoIn, esc: Escenario = D
     try:
         datos = base64.b64decode(payload.datos, validate=True)
     except (binascii.Error, ValueError):
-        raise HTTPException(status_code=400, detail="Archivo dañado")
+        raise HTTPException(status_code=400, detail="Archivo dañado") from None
     if not datos or len(datos) > MAX_ARCHIVO:
         raise HTTPException(status_code=400, detail="El archivo debe pesar menos de 10 MB")
     d = _doc(db, esc, bando, tipo, crear=True)

@@ -79,8 +79,12 @@
         sel.addEventListener("change", ajustarPuesto);
         ajustarPuesto();
         item.append(sel, sp);
-        item.appendChild(boton("Aprobar", () => api("POST", `/api/usuarios/${u.id}/aprobar`, { rol: sel.value, puesto: sp.value })
-          .then(() => toast(`Cuenta de ${u.username} aprobada`, true)).catch(() => {}).finally(cargarUsuarios), "mini"));
+        item.appendChild(boton("Aprobar", () => {
+          // una cuenta de instructor maneja todo (usuarios, reloj, informes de ambos bandos): se confirma aparte
+          if (sel.value === "instructor" && !confirm(`${u.username} tendrá cuenta de INSTRUCTOR, con control total del simulador. ¿Aprobar así?`)) return;
+          api("POST", `/api/usuarios/${u.id}/aprobar`, { rol: sel.value, puesto: sp.value })
+            .then(() => toast(`Cuenta de ${u.username} aprobada`, true)).catch(() => {}).finally(cargarUsuarios);
+        }, "mini"));
         item.appendChild(boton("Rechazar", () => {
           if (!confirm(`¿Rechazar la solicitud de ${u.username}? Se borra y el nombre queda libre.`)) return;
           api("DELETE", `/api/usuarios/${u.id}/solicitud`).catch(() => {}).finally(cargarUsuarios);

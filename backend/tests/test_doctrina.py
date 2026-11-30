@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from app.engine import catalogo, doctrina, geo, tiempo_real
+from app.engine import catalogo, doctrina, tiempo_real
 from app.models.orden import Orden
 from tests.conftest import TerrenoFalso
 from tests.test_api import _preparar

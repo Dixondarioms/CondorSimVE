@@ -18,9 +18,12 @@ test("el armamento primario sirve al rol y es el de la aeronave", () => {
 });
 
 test("tramo y paquete de la OTA", () => {
-  assert.strictEqual(Logica.textoTramo({ rumbo: 45, nm: 54, altitud_ft: 5000 }), "045° · 54 NM · 5000 ft");
-  assert.strictEqual(Logica.textoTramo({ rumbo: 270, nm: 3.2, altitud_ft: null }), "270° · 3.2 NM");
-  assert.strictEqual(Logica.textoTramo(null), "");
+  assert.strictEqual(Logica.textoTramoOta({ rumbo: 45, nm: 54, altitud_ft: 5000 }), "045° · 54 NM · 5000 ft");
+  assert.strictEqual(Logica.textoTramoOta({ rumbo: 270, nm: 3.2, altitud_ft: null }), "270° · 3.2 NM");
+  assert.strictEqual(Logica.textoTramoOta(null), "");
+  // el tramo de una orden Mover no se confunde con el de la OTA (se llamaban igual y uno tapaba al otro)
+  assert.strictEqual(Logica.textoTramo(0, {}), "W1");
+  assert.strictEqual(Logica.textoTramo(1, { velocidad: "maxima", perfil: "rasante" }), "W2 · máxima · rasante");
   assert.strictEqual(Logica.textoPaquete({ ota: { paquete: "TELA", funcion: "CM" } }), "paq. TELA (CM)");
   assert.strictEqual(Logica.textoPaquete({ ota: { paquete: "TELA", funcion: "-" } }), "paq. TELA");
   assert.strictEqual(Logica.textoPaquete({ ota: {} }), "");

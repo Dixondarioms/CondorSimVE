@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from app.engine import aeronaves, catalogo, orders
+from app.engine import aeronaves, catalogo
 from app.models.orden import Orden
 from app.models.unidad import Unidad
 from tests.test_api import _preparar

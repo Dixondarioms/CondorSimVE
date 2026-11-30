@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from app import auth as auth_mod
 from app import reloj, respaldo
 from app.db import SessionLocal, init_db
+from app.engine import plataformas
 from app.routers import auth, banco, catalogo, ciber, clima, escenarios, evaluacion, graficos, grupos, misiones, naciones, objetivos, ordenes, plantillas, pmi, pmo, tiem, terreno, unidades, usuarios, ws, zonas
 from app.terreno import get_terreno
 
@@ -41,7 +42,9 @@ async def lifespan(_: FastAPI):
     if not get_terreno().disponible:
         log.warning("Sin datos de terreno: ejecute tools/preparar_terreno.py (todo sera 'llano').")
 
-    tareas = [asyncio.create_task(reloj.correr())]
+    tareas = [asyncio.create_task(reloj.correr()),
+              # los planos de los aerodromos (mas de mil archivos) se leen ya, no en el primer mapa de la clase
+              asyncio.create_task(asyncio.to_thread(plataformas.precargar))]
     horas = float(os.environ.get("SIMULADOR_RESPALDO_HORAS", "6"))
     if horas > 0:
         await asyncio.to_thread(respaldo.hacer_respaldo_configurado)
@@ -55,7 +58,11 @@ async def lifespan(_: FastAPI):
 
 
 # La aplicacion se sirve desde el mismo origen que el frontend: no se habilita CORS.
-app = FastAPI(title="Simulador de Conduccion Militar (estilo Fenix)", lifespan=lifespan)
+# La documentacion interactiva de la API (/docs, /openapi.json) describe todas las rutas: sin sesion no se publica.
+# Para desarrollar: SIMULADOR_DOCS=1.
+_DOCS = os.environ.get("SIMULADOR_DOCS") == "1"
+app = FastAPI(title="Simulador de Conduccion Militar (estilo Fenix)", lifespan=lifespan,
+              docs_url="/docs" if _DOCS else None, redoc_url=None, openapi_url="/openapi.json" if _DOCS else None)
 
 
 # Metodos que solo leen: una ventana en solo lectura puede usarlos.

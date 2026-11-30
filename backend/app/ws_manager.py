@@ -44,15 +44,17 @@ class ConnectionManager:
             lista.remove(conexion)
 
     async def enviar_estado(self, db: Session, escenario: Escenario, conexion: Conexion) -> None:
-        await conexion.websocket.send_json(state.estado_para(db, escenario, conexion.rol_efectivo))
+        await conexion.websocket.send_json(state.estado_compartido(db, escenario, conexion.rol_efectivo))
 
     async def difundir_estado(self, db: Session, escenario: Escenario) -> None:
         vistas: dict[str, dict] = {}
         for c in self.conexiones(escenario.id):
             rol = c.rol_efectivo
-            clave = rol if state.es_bando(rol) else "completa"
+            # una vista por rol: el observador ve todo pero no lo que es solo del director (asistente, comunicaciones
+            # simuladas, inteligencia); antes compartian la copia del primero que se conectaba
+            clave = rol
             if clave not in vistas:
-                vistas[clave] = state.estado_para(db, escenario, rol)
+                vistas[clave] = state.estado_compartido(db, escenario, rol)  # lo reusan los GET del mismo segundo
             try:
                 await c.websocket.send_json(vistas[clave])
             except Exception:

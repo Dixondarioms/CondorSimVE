@@ -1,16 +1,12 @@
 """Combate continuo, azar, clima, logistica, unidades navales, bases, previsualizacion."""
 
-import json
 
 import pytest
 
-from app.engine import azar, catalogo, clima, clock, combat, movimiento
+from app.engine import azar, catalogo, clima, combat, movimiento
 from app.engine.combat import perdidas_por_ratio, resolver_combate
 from app.models.aar import Combate
-from app.models.escenario import Escenario
 from app.models.evento import Evento
-from app.models.orden import Orden
-from app.models.unidad import Unidad
 from tests.conftest import TerrenoFalso
 from tests.test_orders import _avanzar, _escenario, _orden, _unidad
 

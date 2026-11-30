@@ -335,7 +335,7 @@ def _crear_orden(payload: schemas.OrdenCreate, esc: Escenario, db: Session, usua
     if demora:
         orden.emitida_seg, orden.llega_seg = esc.sim_segundos, esc.sim_segundos + demora
         llega = tiempo_real.hora_del_dia(esc, esc.sim_segundos + demora)
-        orden.resultado = (f"Comunicaciones: la orden no llegó a tiempo"
+        orden.resultado = ("Comunicaciones: la orden no llegó a tiempo"
                            + (" (interferencia enemiga)" if ge_mod.contexto(db, esc).interferido(unidad) else "")
                            + f"; llegará a {unidad.nombre} a las {llega}.")
         db.add(Evento(escenario_id=esc.id, turno=esc.turno_actual, tipo="comunicaciones", bando_destino=unidad.bando,

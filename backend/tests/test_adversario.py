@@ -6,7 +6,7 @@ from app.models.orden import Orden
 from app.models.unidad import Unidad
 from tests.conftest import TerrenoFalso
 from tests.test_api import _preparar
-from tests.test_orders import _avanzar, _escenario, _unidad
+from tests.test_orders import _escenario, _unidad
 
 
 def _ordenes(db, esc, bando=None):

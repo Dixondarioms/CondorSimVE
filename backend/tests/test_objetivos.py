@@ -1,15 +1,12 @@
 """Objetivos del ejercicio, marcador, informe y editor de escenarios (borrar unidades, duplicar)."""
 
-import json
 
-import pytest
 
 from app.engine import objetivos as motor
 from app.models.aar import Combate
 from app.models.evento import Evento
 from app.models.objetivo import Objetivo
 from app.models.orden import Orden
-from app.models.unidad import Unidad
 from tests.test_aeronaves import _base_aerea
 from tests.test_api import _preparar
 from tests.test_orders import _avanzar, _escenario, _unidad

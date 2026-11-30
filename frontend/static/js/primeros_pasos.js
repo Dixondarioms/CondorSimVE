@@ -9,7 +9,7 @@
   const PASOS = [
     { id: "escenario", titulo: "Elegir su ejercicio", como: "En la lista Escenario (arriba a la izquierda)." },
     { id: "seleccion", titulo: "Seleccionar una de sus unidades", como: "Clic sobre ella en el mapa o en la lista FUERZAS." },
-    { id: "orden", titulo: "Darle una orden", como: "FUERZAS → Nueva orden: elija Mover y haga clic en el mapa; después Enviar." },
+    { id: "orden", titulo: "Darle una orden", como: "FUERZAS → Nueva orden: elija Mover y haga clic en el mapa; después «Emitir orden»." },
     { id: "aviacion", titulo: "Despegar aeronaves", como: "FUERZAS → Aviación → Enviar aeronaves o drones (o planifique una misión)." },
     { id: "situacion", titulo: "Mirar el cuadro radar", como: "Pestaña SITUACIÓN: lo que su bando detecta del enemigo." },
     { id: "ayuda", titulo: "Abrir la ayuda", como: "Botón Ayuda (o la tecla F1): todo el Cóndor explicado, y el recorrido guiado." },

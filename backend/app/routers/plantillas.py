@@ -31,7 +31,7 @@ def eliminar(plantilla_id: str, _: Usuario = Depends(solo_instructor)):
     try:
         borrada = plantillas.eliminar_usuario(plantilla_id)
     except plantillas.PlantillaInvalida as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     if not borrada:
         raise HTTPException(status_code=404, detail="Plantilla desconocida")
     return {"ok": True, "id": plantilla_id}

@@ -58,15 +58,24 @@ class Grilla:
         o el punto cae fuera."""
         if self.elevacion is None:
             return None
+        # la linea de vista lo pide miles de veces por vuelta del reloj: las constantes de la grilla se calculan una vez
+        # y un punto fuera de la region se descarta por la longitud antes de la cuenta de la latitud
+        k = self.__dict__.get("_constantes_altura")
+        if k is None:
+            m = self.meta
+            paso = m.get("elev_paso", 1)
+            k = self._constantes_altura = (2 ** self.z * 256, m["x0"] * 256, m["y0"] * 256, paso,
+                                           m.get("elev_ancho", m["ancho"] // paso), m.get("elev_alto", m["alto"] // paso))
+        n, x0, y0, paso, ancho, alto = k
+        x = (lon + 180.0) / 360.0 * n - x0
+        xi = int(x) // paso
+        if x < 0 or not 0 <= xi < ancho:
+            return None
         lat = max(-85.0, min(85.0, lat))
-        n = 2 ** self.z * 256
-        x = (lon + 180.0) / 360.0 * n - self.meta["x0"] * 256
         s = math.sin(math.radians(lat))
-        y = (0.5 - math.log((1 + s) / (1 - s)) / (4 * math.pi)) * n - self.meta["y0"] * 256
-        paso = self.meta.get("elev_paso", 1)
-        xi, yi = int(x) // paso, int(y) // paso
-        ancho = self.meta.get("elev_ancho", self.meta["ancho"] // paso)
-        if x < 0 or y < 0 or not (0 <= xi < ancho and 0 <= yi < self.meta.get("elev_alto", self.meta["alto"] // paso)):
+        y = (0.5 - math.log((1 + s) / (1 - s)) / (4 * math.pi)) * n - y0
+        yi = int(y) // paso
+        if y < 0 or not 0 <= yi < alto:
             return None
         return float(self.elevacion[yi * ancho + xi])
 

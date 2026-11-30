@@ -4,7 +4,7 @@ import json
 
 from app.engine import aar, gastos
 from app.informe_html import render_html
-from tests.test_salvas import _misiles, _salva_contra_fragata
+from tests.test_salvas import _salva_contra_fragata
 from tests.test_tiempo_real import mundo_limpio  # noqa: F401 - fixture automatica
 
 

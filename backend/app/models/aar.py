@@ -103,5 +103,5 @@ class RegistroLogistico(Base):
     antes: Mapped[float] = mapped_column(Float)
     despues: Mapped[float] = mapped_column(Float)
     # causa: movimiento | combate | apoyo | reabastecimiento | convoy | construccion | perdida
-    causa: Mapped[str] = mapped_column(String(20))
+    causa: Mapped[str] = mapped_column(String(40))
     orden_id: Mapped[int | None] = mapped_column(ForeignKey("ordenes.id"), nullable=True)

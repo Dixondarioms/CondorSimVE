@@ -108,7 +108,7 @@ def _guardar_contactos(ctx: motor._Ctx, cada_s: float = 60.0) -> None:
             p = ctx.mundo.pistas.get((bando, uid))
             if p is not None:
                 c.etapa, c.puntos, c.incertidumbre_km = p["etapa"], round(p["puntos"], 2), p["inc"]
-    for (bando, uid), c in existentes.items():
+    for (_bando, uid), c in existentes.items():
         u = ctx.unidades.get(uid)
         if u is None or u.estado != "activa":
             ctx.db.delete(c)

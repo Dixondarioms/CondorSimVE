@@ -79,7 +79,7 @@ def actualizar_contactos(db: Session, escenario: Escenario, terreno: Terreno | N
                 c.lat, c.lon, c.turno_visto = u.lat, u.lon, escenario.turno_actual
 
     # Una unidad destruida deja de ser un contacto util.
-    for (bando, uid), c in existentes.items():
+    for (_bando, uid), c in existentes.items():
         u = por_id.get(uid)
         if u is None or u.estado == "destruida":
             db.delete(c)

@@ -26,6 +26,7 @@ from app.models.usuario import Usuario
 CAMPOS_UNIDAD = (
     "id", "nombre", "bando", "tipo", "clase", "sidc", "lat", "lon", "fuerza", "estado",
     "combustible", "municion", "modelo",
+    "aeronaves",  # para que «Duplicar» copie los grupos con los aviones del comienzo, no con los que les quedaron
 )
 
 

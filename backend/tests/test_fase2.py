@@ -2,7 +2,6 @@
 
 import asyncio
 import random
-from datetime import timedelta
 from types import SimpleNamespace
 
 import pytest
@@ -10,12 +9,11 @@ import pytest
 from app import comunicaciones
 from app.engine import clock
 from app.models.escenario import Escenario
-from app.models.usuario import ahora
 from app.routers import ordenes as router_ordenes
 from app.engine import orders as motor_ordenes
 from tests.conftest import TerrenoFalso
 from tests.test_api import _preparar
-from tests.test_orders import _avanzar as _avanzar_db, _escenario as _escenario_db, _unidad as _unidad_db
+from tests.test_orders import _escenario as _escenario_db, _unidad as _unidad_db
 
 RIO = TerrenoFalso(lambda lat, lon: "rio" if 0.10 <= lat <= 0.11 else "llano")
 

@@ -16,7 +16,6 @@ import json
 import subprocess
 import sys
 import time
-import traceback
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent

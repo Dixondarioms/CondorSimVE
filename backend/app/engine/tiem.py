@@ -37,7 +37,6 @@ calendario y el Poder Relativo de Combate calculado); el analisis queda a cargo 
 por los estados borrador -> presentado -> aprobado o devuelto (con las observaciones del instructor).
 """
 
-import json
 import random
 import re
 import secrets

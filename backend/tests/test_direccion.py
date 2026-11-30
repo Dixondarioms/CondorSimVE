@@ -1,7 +1,6 @@
 """Herramientas de direccion: interruptores del motor, informes inyectados con posicion y diapositivas del AAR."""
 
 from app.engine import clima as clima_mod
-from app.models.unidad import Unidad
 from tests.test_api import _preparar
 from tests.test_ciclo_vuelo import _orden, _refrescar
 from tests.test_orders import _avanzar, _escenario, _unidad

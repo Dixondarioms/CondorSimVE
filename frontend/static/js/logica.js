@@ -986,8 +986,9 @@
     }).map((c) => [c, `${c} · ${catOta.armamento[c].nombre}`]);
   }
 
-  /** Rumbo, distancia y altitud de un tramo de la ruta: "045° · 54 NM · 5000 ft". */
-  function textoTramo(t) {
+  /** Rumbo, distancia y altitud de un tramo de la ruta de una mision (OTA): "045° · 54 NM · 5000 ft". (Se llamaba
+   *  textoTramo, como la del tramo de una orden, y la tapaba: la ruta de Mover mostraba "undefined° · undefined NM".) */
+  function textoTramoOta(t) {
     if (!t) return "";
     return `${String(t.rumbo).padStart(3, "0")}° · ${t.nm} NM` + (t.altitud_ft ? ` · ${t.altitud_ft} ft` : "");
   }
@@ -1608,7 +1609,7 @@
     NIVELES_OBJETIVO, arbolObjetivos, superioresPosibles, textoCalendario, nombreFase, CONDUCCION,
     PUESTOS, puestoDe, puestoPuede, puestoPuedeAereo, puestosResponsables, etiquetaPuesto, funcionDeOrden, unidadesDelPuesto, textoPuestoAjeno,
     claseEsDron, modeloEsDron, interferenciasSobre, puedeInterferir, textoInterferido,
-    ESTADOS_MISION, TIPOS_PUNTO_MISION, misionActiva, horaEstimada, textoMision, tramosCronograma, armasParaRol, textoTramo, textoPaquete,
+    ESTADOS_MISION, TIPOS_PUNTO_MISION, misionActiva, horaEstimada, textoMision, tramosCronograma, armasParaRol, textoTramoOta, textoPaquete,
     ESTADOS_DERRIBADO, textoDerribado, derribadoCercano, textoWeaponeering, filaWarden, estadoSimbolo, lineasTarjeta, textoEtapa,
     ASPECTOS_APRESTO, textoGradoApresto, filaApresto, lineasPcao,
     RADIO_SIN_EMISION_KM, deteccionEfectiva, pctStock,

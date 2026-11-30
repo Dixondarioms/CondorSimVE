@@ -12,7 +12,7 @@ El origen no se modifica salvo por las migraciones pendientes (las mismas que ap
 import argparse
 import sys
 
-from sqlalchemy import create_engine, func, insert, select, text
+from sqlalchemy import func, insert, select, text
 
 from app import models  # noqa: F401  (registra todos los modelos)
 from app.db import DB_PATH, Base, crear_motor, es_sqlite, migrar, normalizar_url

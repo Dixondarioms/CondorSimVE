@@ -31,7 +31,6 @@ Es reanudable: si se corta, se puede volver a correr y solo baja las teselas que
 
 import argparse
 import json
-import math
 import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed

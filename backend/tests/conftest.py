@@ -34,6 +34,30 @@ from app.terreno import Terreno  # noqa: E402
 USAR_POSTGRES = os.environ.get("TEST_DB", "sqlite").lower() in ("postgres", "postgresql", "pg")
 
 
+# SQLite no controla el largo de las columnas de texto y PostgreSQL si (falla la escritura y el paso del motor): cada
+# escritura de las pruebas se revisa aqui, asi un texto mas largo que su columna aparece tambien en las pruebas rapidas.
+from sqlalchemy import String, event  # noqa: E402
+
+_COLUMNAS_CON_LARGO: dict = {}
+
+
+def _largo_de_los_textos(_mapper, _conexion, obj):
+    tabla = obj.__table__
+    cols = _COLUMNAS_CON_LARGO.get(tabla.name)
+    if cols is None:
+        cols = _COLUMNAS_CON_LARGO[tabla.name] = [(c.key, c.name, c.type.length) for c in tabla.columns
+                                                   if isinstance(c.type, String) and c.type.length]
+    for clave, nombre, largo in cols:
+        valor = obj.__dict__.get(clave)
+        if isinstance(valor, str) and len(valor) > largo:
+            raise AssertionError(f"{tabla.name}.{nombre} admite {largo} caracteres y se quiso guardar "
+                                 f"{len(valor)}: {valor!r}")
+
+
+event.listen(Base, "before_insert", _largo_de_los_textos, propagate=True)
+event.listen(Base, "before_update", _largo_de_los_textos, propagate=True)
+
+
 class TerrenoFalso(Terreno):
     """Terreno de prueba: clase por funcion (lat, lon) -> nombre, por defecto llano."""
 
@@ -123,6 +147,7 @@ def db_engine(request):
     )
     Base.metadata.create_all(bind=engine)
     yield engine
+    engine.dispose()  # cierra la base en memoria (si no, quedaban conexiones abiertas: ResourceWarning)
 
 
 @pytest.fixture()

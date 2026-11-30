@@ -1,7 +1,8 @@
 import json
+import re
 from datetime import date, datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from sqlalchemy.orm import Session
 
@@ -11,7 +12,7 @@ from app.engine import toe
 from app.engine import inteligencia
 from app.engine import transmisiones
 from app.engine import apresto
-from app.engine import aar, calendario, clock, naciones, plantillas, puestos, tiempo_real, timeline
+from app.engine import aar, calendario, catalogo, clock, geo, naciones, plantillas, puestos, tiempo_real, timeline
 from app.engine import doctrina as doctrina_mod
 from app.models.aar import Instantanea
 from app.models.objetivo import Objetivo
@@ -74,7 +75,7 @@ def obtener_escenario(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(auth.usuario_actual),
 ):
-    return state.estado_para(db, esc, _rol_vista(usuario, vista))
+    return state.estado_compartido(db, esc, _rol_vista(usuario, vista))
 
 
 MAX_TURNOS_DE_UNA_VEZ = 24
@@ -488,7 +489,7 @@ def _aplicar_calendario(payload: schemas.EscenarioConfig, esc: Escenario, cambio
             try:
                 date.fromisoformat(payload.fecha_inicio)
             except ValueError:
-                raise HTTPException(status_code=400, detail="Fecha de inicio invalida")
+                raise HTTPException(status_code=400, detail="Fecha de inicio invalida") from None
         esc.fecha_inicio = payload.fecha_inicio or None
         cambios.append(f"fecha del turno 1: {esc.fecha_inicio or 'sin fecha'}")
     if payload.turno_h is not None and (payload.turno_h or None) != esc.turno_h:
@@ -503,7 +504,7 @@ def _aplicar_calendario(payload: schemas.EscenarioConfig, esc: Escenario, cambio
         try:
             fases = calendario.validar_fases([f.model_dump() for f in payload.fases])
         except ValueError as exc:
-            raise HTTPException(status_code=400, detail=str(exc))
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
         esc.fases_json = json.dumps(fases, ensure_ascii=False) if fases else None
         cambios.append("fases de la operacion " + (", ".join(f["nombre"] for f in fases) if fases else "por defecto"))
 
@@ -556,32 +557,68 @@ def desarchivar(esc: Escenario = Depends(auth.escenario_dep), db: Session = Depe
     return {"ok": True}
 
 
+# configuracion del ejercicio que la copia conserva (lo demas es estado de la partida: reloj, turno, listos, pausas...)
+_CONFIG_A_COPIAR = (
+    "clima", "azar", "auto_resolver", "limite_decision_seg", "hora_inicio_min", "com_latencia_ms", "com_jitter_ms",
+    "com_perdida_pct", "com_ordenes_pct", "dia_noche", "ia_azul", "ia_rojo", "ia_nivel", "nacion_azul", "nacion_rojo",
+    "conduce_azul", "conduce_rojo", "fecha_inicio", "turno_h", "turno_final", "fases_json", "doctrina_json",
+    "trafico_json", "historia_json", "niebla", "logistica", "efectos_clima", "fuego_automatico", "fuego_amigo",
+    "enlace_datos", "practica", "estado_mar", "fallas", "velocidad",
+)
+_UNIDAD_A_COPIAR = ("nombre", "bando", "tipo", "clase", "echelon", "modelo", "aeronaves", "velocidad_kmh", "alcance_km",
+                    "deteccion_km", "autonomia_km", "sidc", "perfil_vuelo", "personal", "radio_km", "pista_m",
+                    "profundidad", "iff", "doctrina_json")
+
+
 @router.post("/{escenario_id}/duplicar", response_model=schemas.EscenarioOut)
 def duplicar(esc: Escenario = Depends(auth.escenario_dep), db: Session = Depends(get_db),
              _: Usuario = Depends(solo_instructor)):
-    """Copia el despliegue inicial (posiciones de la primera instantanea, o las actuales
-    si aun no se resolvio ningun turno) con toda la fuerza, combustible y municion."""
-    base = db.query(Instantanea).filter(Instantanea.escenario_id == esc.id).order_by(Instantanea.turno).first()
-    posiciones = {u["id"]: (u["lat"], u["lon"]) for u in json.loads(base.datos_json)["unidades"]} if base else {}
+    """Copia el ejercicio para jugarlo de nuevo (otra clase, o comparar dos partidas): el despliegue inicial (las unidades
+    de la primera instantanea en sus posiciones, o las actuales si aun no empezo) con toda la fuerza, combustible,
+    municion y carga; los aviones en su base; la configuracion (doctrina, trafico civil, eventos automaticos,
+    interruptores, comunicaciones, identidad nacional); los objetivos, el PMO, las zonas y los campos minados de la
+    preparacion; y los alumnos asignados. No copia lo que nacio durante la partida (misiles, salidas, trafico civil:
+    el motor lo vuelve a generar)."""
+    from app.engine import eventos_auto
+    from app.models.mina import CampoMinas
+    from app.models.zona import Zona
 
-    copia = Escenario(nombre=f"{esc.nombre} (copia)", clima=esc.clima, azar=esc.azar,
-                      auto_resolver=esc.auto_resolver, limite_decision_seg=esc.limite_decision_seg,
-                      hora_inicio_min=esc.hora_inicio_min, com_latencia_ms=esc.com_latencia_ms,
-                      com_jitter_ms=esc.com_jitter_ms, com_perdida_pct=esc.com_perdida_pct, com_ordenes_pct=esc.com_ordenes_pct,
-                      dia_noche=esc.dia_noche, ia_nivel=esc.ia_nivel,
-                      nacion_azul=esc.nacion_azul, nacion_rojo=esc.nacion_rojo,
-                      conduce_azul=esc.conduce_azul, conduce_rojo=esc.conduce_rojo, fecha_inicio=esc.fecha_inicio,
-                      turno_h=esc.turno_h, turno_final=esc.turno_final, fases_json=esc.fases_json)
+    base = db.query(Instantanea).filter(Instantanea.escenario_id == esc.id).order_by(Instantanea.turno).first()
+    inicial = {u["id"]: u for u in json.loads(base.datos_json)["unidades"]} if base else None
+
+    # "X (copia)", "X (copia 2)"...: dos ejercicios con el mismo nombre se confunden en la lista de los alumnos
+    raiz = re.sub(r" \(copia(?: \d+)?\)$", "", esc.nombre)
+    usados = {n for (n,) in db.query(Escenario.nombre).filter(Escenario.nombre.like(f"{raiz} (copia%"))}
+    nombre, n = f"{raiz} (copia)", 2
+    while nombre in usados:
+        nombre, n = f"{raiz} (copia {n})", n + 1
+    copia = Escenario(nombre=nombre, **{c: getattr(esc, c) for c in _CONFIG_A_COPIAR})
+    reglas = eventos_auto.config(esc).get("reglas") or []
+    if reglas:  # las reglas del director automatico, sin lo que ya disparo
+        eventos_auto.guardar(copia, {"reglas": [dict(r, disparos=0) for r in reglas], "puntos": []})
     db.add(copia)
     db.flush()
-    campos = ("nombre", "bando", "tipo", "clase", "echelon", "modelo", "aeronaves", "velocidad_kmh", "alcance_km",
-              "deteccion_km", "autonomia_km", "sidc")
     nuevas: dict[int, Unidad] = {}
-    for u in db.query(Unidad).filter(Unidad.escenario_id == esc.id).order_by(Unidad.id):
-        lat, lon = posiciones.get(u.id, (u.lat, u.lon))
-        nuevas[u.id] = Unidad(escenario_id=copia.id, lat=lat, lon=lon, **{c: getattr(u, c) for c in campos})
+    originales_u = [u for u in db.query(Unidad).filter(Unidad.escenario_id == esc.id).order_by(Unidad.id)
+                    if not catalogo.obtener(u.clase, u.tipo).civil and (inicial is None or u.id in inicial)]
+    for u in originales_u:
+        lat, lon = (inicial[u.id]["lat"], inicial[u.id]["lon"]) if inicial else (u.lat, u.lon)
+        nuevas[u.id] = Unidad(escenario_id=copia.id, lat=lat, lon=lon, carga=catalogo.obtener(u.clase, u.tipo).carga_max,
+                              **{c: getattr(u, c) for c in _UNIDAD_A_COPIAR})
+        if inicial and inicial[u.id].get("aeronaves"):  # los aviones del comienzo (las instantaneas nuevas los guardan)
+            nuevas[u.id].aeronaves = inicial[u.id]["aeronaves"]
         db.add(nuevas[u.id])
     db.flush()
+    for u in originales_u:  # los aviones que estaban en su base siguen alli
+        if u.base_id not in nuevas:
+            continue
+        if inicial is None:
+            en_base = bool(u.en_tierra)
+        else:
+            b = inicial[u.base_id]
+            en_base = geo.distancia_km(inicial[u.id]["lat"], inicial[u.id]["lon"], b["lat"], b["lon"]) < 1.0
+        if en_base:
+            nuevas[u.id].en_tierra, nuevas[u.id].base_id = True, nuevas[u.base_id].id
     copias: dict[int, Objetivo] = {}
     originales = db.query(Objetivo).filter(Objetivo.escenario_id == esc.id).order_by(Objetivo.id).all()
     for o in originales:
@@ -600,10 +637,27 @@ def duplicar(esc: Escenario = Depends(auth.escenario_dep), db: Session = Depends
             copias[o.id].padre_id = copias[o.padre_id].id
     for pm in db.query(ProblemaMilitar).filter(ProblemaMilitar.escenario_id == esc.id):
         db.add(ProblemaMilitar(escenario_id=copia.id, bando=pm.bando, contenido_json=pm.contenido_json, origen=pm.origen))
+    for z in db.query(Zona).filter(Zona.escenario_id == esc.id):  # las de la preparacion, no las de la partida
+        if (z.creada_seg or 0) > 0 or (z.unidad_id is not None and z.unidad_id not in nuevas):
+            continue
+        nueva = Zona(escenario_id=copia.id, bando=z.bando, tipo=z.tipo, nombre=z.nombre, puntos_json=z.puntos_json,
+                     armas=z.armas, autor=z.autor, creada_seg=z.creada_seg)
+        if z.unidad_id is not None:
+            nueva.unidad_id, nueva.ancla_lat, nueva.ancla_lon = nuevas[z.unidad_id].id, nuevas[z.unidad_id].lat, nuevas[z.unidad_id].lon
+        db.add(nueva)
+    for c in db.query(CampoMinas).filter(CampoMinas.escenario_id == esc.id):
+        if (c.creado_seg or 0) > 0:
+            continue  # sembrado durante la partida
+        db.add(CampoMinas(escenario_id=copia.id, bando=c.bando, lat=c.lat, lon=c.lon, radio_km=c.radio_km,
+                          densidad=c.densidad, conocido_por="[]", creado_seg=0.0))
     for a in db.query(Asignacion).filter(Asignacion.escenario_id == esc.id):
         db.add(Asignacion(usuario_id=a.usuario_id, escenario_id=copia.id))
     db.commit()
     db.refresh(copia)
+    if copia.ia_azul or copia.ia_rojo:
+        adversario.jugar_turno(db, copia)  # como al crear desde una plantilla: el simulador da sus primeras ordenes
+        db.commit()
+        db.refresh(copia)
     return copia
 
 
@@ -616,10 +670,10 @@ def guardar_plantilla(payload: schemas.PlantillaGuardarIn, esc: Escenario = Depe
         p = plantillas.guardar_desde_escenario(db, esc, payload.nombre, payload.descripcion,
                                                payload.con_estado, payload.reemplazar)
     except plantillas.PlantillaInvalida as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     except FileExistsError as exc:
         raise HTTPException(status_code=409, detail=f"Ya existe una plantilla con el identificador '{exc}': "
-                                                    "cambie el nombre o marque 'reemplazar'")
+                                                    "cambie el nombre o marque 'reemplazar'") from exc
     return plantillas.plantilla_dict(p)
 
 

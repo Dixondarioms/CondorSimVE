@@ -71,8 +71,14 @@ def es_sqlite(url: str = DATABASE_URL) -> bool:
 
 
 def crear_motor(url: str = DATABASE_URL):
-    if es_sqlite(url):
+    if es_sqlite(url) and make_url(url).database in (None, "", ":memory:"):
         return create_engine(url, connect_args={"check_same_thread": False})
+    if es_sqlite(url):
+        # cada pedido toma una conexion mientras dura (hasta 40 a la vez en los hilos del servidor): el grupo por defecto
+        # (5 + 10) se agotaba con un aula llena
+        return create_engine(url, connect_args={"check_same_thread": False},
+                             pool_size=int(os.environ.get("SIMULADOR_POOL_SIZE", "20")),
+                             max_overflow=int(os.environ.get("SIMULADOR_POOL_MAX_OVERFLOW", "30")))
     return create_engine(
         url,
         pool_size=int(os.environ.get("SIMULADOR_POOL_SIZE", "10")),

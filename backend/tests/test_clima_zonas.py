@@ -1,11 +1,10 @@
 """Meteorologia por zonas: clima efectivo por punto, efectos en el motor, deriva, caducidad y API."""
 
-from app import state
 from app.engine import clima as clima_mod
 from app.engine import movimiento, vision
 from app.models.zona_clima import ZonaClima
 from tests.conftest import TerrenoFalso
-from tests.test_ciclo_vuelo import _caza, _orden, _refrescar
+from tests.test_ciclo_vuelo import _refrescar
 from tests.test_orders import _avanzar, _escenario, _unidad
 
 T = TerrenoFalso()

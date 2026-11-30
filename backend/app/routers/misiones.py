@@ -17,7 +17,6 @@ from app.engine import misiones as misiones_mod
 from app.engine import tiempo_real
 from app.models.escenario import Escenario
 from app.models.mision import Mision
-from app.models.orden import Orden
 from app.models.unidad import Unidad
 from app.models.usuario import Usuario
 from app.routers.ordenes import _en_decision

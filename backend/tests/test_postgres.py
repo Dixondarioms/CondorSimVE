@@ -191,10 +191,12 @@ def test_dos_resoluciones_simultaneas_del_mismo_turno_solo_avanzan_una_vez(motor
     """Instructor y temporizador (o dos procesos) pulsan a la vez: el bloqueo de fila evita el doble turno."""
     Session = sessionmaker(bind=motor_postgres)
     with Session() as db:
-        for i in range(8):
-            db.add(Escenario(nombre=f"carrera {i}"))
+        # por turnos: en marcha (nace pausado). Solo los de esta prueba: esta base no se vacia entre pruebas y puede
+        # tener escenarios de las anteriores (por eso fallaba al correr la bateria completa y no sola)
+        propios = [Escenario(nombre=f"carrera {i}", estado="activo") for i in range(8)]
+        db.add_all(propios)
         db.commit()
-        ids = [e.id for e in db.query(Escenario).order_by(Escenario.id)]
+        ids = [e.id for e in propios]
         for eid in ids:
             db.add(Unidad(escenario_id=eid, nombre="U", bando="azul", tipo="terrestre", lat=0, lon=0, sidc="x"))
         db.commit()
@@ -223,7 +225,7 @@ def test_dos_resoluciones_simultaneas_del_mismo_turno_solo_avanzan_una_vez(motor
         h.join()
 
     assert errores == [], f"el perdedor de la carrera fallo en lugar de ceder el turno: {errores[:1]}"
-    assert all(v == 1 for v in resueltos.values()) and all(v == 1 for v in cedidos.values())
+    assert all(v == 1 for v in resueltos.values()) and all(v == 1 for v in cedidos.values()), (resueltos, cedidos)
     with Session() as db:
         for eid in ids:
             esc = db.get(Escenario, eid)

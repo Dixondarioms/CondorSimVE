@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app import auth, state
+from app import auth
 from app.db import get_db
 from app.engine import aar, pmo
 from app.models.escenario import Escenario

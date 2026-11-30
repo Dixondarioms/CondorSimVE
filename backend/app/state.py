@@ -9,9 +9,10 @@
 """
 
 import json
+import threading
 from datetime import datetime, timezone
 
-from sqlalchemy import or_
+from sqlalchemy import event, or_
 from sqlalchemy.orm import Session
 
 from app.engine import catalogo, geo
@@ -158,6 +159,48 @@ def _etiqueta_sensor(c: dict, x: Unidad, p: dict | None) -> None:
         c["nombre"], c["clase"] = contactos_vivo.generico(x), None
     elif etapa == "clasificado":
         c["nombre"] = f"{catalogo.obtener(x.clase, x.tipo).nombre} (sin identificar)"
+
+
+# ---------------------------------------------------------------- estado compartido entre los alumnos de un bando
+# En el aula los alumnos de un bando piden el mismo estado a la vez (al entrar, al volver a la pestaña): se calcula una
+# vez y se reparte hasta que algo se guarde en la base (cualquier confirmacion la invalida; el reloj confirma cada
+# segundo mientras corre). Con 4 o 5 alumnos por bando el estado tardaba varios segundos por calcularse para cada uno.
+_confirmaciones = [0]
+_compartido: dict[tuple[int, str], tuple[int, dict]] = {}
+
+
+@event.listens_for(Session, "after_commit")
+def _algo_cambio(_sesion) -> None:
+    _confirmaciones[0] += 1
+
+
+_turnos: dict[tuple[int, str], threading.Lock] = {}
+
+
+def estado_compartido(db: Session, escenario: Escenario, rol: str) -> dict:
+    """estado_para, reutilizado mientras nada nuevo se haya guardado. No modificar el resultado (es compartido).
+    Si varios lo piden a la vez, uno lo calcula y los demas esperan ese resultado (no lo calculan todos)."""
+    clave = (escenario.id, rol)
+
+    def vigente():
+        guardado = _compartido.get(clave)
+        if guardado is not None and guardado[0] == _confirmaciones[0]:
+            # la hora del servidor (cuenta regresiva del cliente) se pone al dia; lo demas no cambio
+            return {**guardado[1], "ahora": datetime.now(timezone.utc).replace(tzinfo=None).isoformat()}
+        return None
+
+    estado = vigente()
+    if estado is not None:
+        return estado
+    with _turnos.setdefault(clave, threading.Lock()):
+        estado = vigente()  # quizas otro lo termino de calcular mientras se esperaba
+        if estado is not None:
+            return estado
+        version = _confirmaciones[0]
+        db.expire_all()  # todo lo que se lee de aqui en mas es al menos tan nuevo como `version`
+        estado = estado_para(db, escenario, rol)
+        _compartido[clave] = (version, estado)
+        return estado
 
 
 def estado_para(

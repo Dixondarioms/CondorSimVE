@@ -43,13 +43,11 @@ from app.engine import apresto as apresto_mod
 from app.engine import azar as azar_mod
 from app.engine import clima as clima_mod
 from app.engine import contramedidas as contra_mod
-from app.engine import enlace as enlace_mod
 from app.engine import gastos as gastos_mod
 from app.engine import iff as iff_mod
 from app.engine import mar as mar_mod
 from app.engine import contactos_vivo
 from app.engine import doctrina as doctrina_mod
-from app.engine import defensa_aerea as da_mod
 from app.engine import guerra_electronica as ge_mod
 from app.engine import infraestructura as infra_mod
 from app.engine import interceptacion as intercep_mod
@@ -64,20 +62,18 @@ from app.engine import rutas as rutas_mod
 from app.engine import transporte as transporte_mod
 from app.engine import asw as asw_mod
 from app.engine import balisticos as balisticos_mod
-from app.engine import minas as minas_mod
 from app.engine import eventos_auto
 from app.engine import sistemas as sistemas_mod
 from app.engine import trafico as trafico_mod
 from app.engine import zonas as zonas_mod
-from app.models.aar import Combate, Deteccion, Fotograma, RegistroLogistico
-from app.models.contacto import Contacto
+from app.models.aar import Combate, Fotograma, RegistroLogistico
 from app.models.escenario import Escenario
 from app.models.evento import Evento
 from app.models.interferencia import Interferencia
 from app.models.obra import Obra
 from app.models.orden import Orden
 from app.models.unidad import Unidad
-from app.terreno import FACTOR_DEFENSA, Terreno, get_terreno
+from app.terreno import Terreno, get_terreno
 
 log = logging.getLogger("uvicorn.error")
 

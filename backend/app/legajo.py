@@ -99,7 +99,7 @@ def bloques_documento(tipo: str, contenido: dict, contexto: dict, ref_h) -> list
 
 def _encabezado(info: dict, titulo: str) -> list:
     return [("clasif", CLASIFICACION),
-            ("derecha", [info["cuartel"], info["lugar"], info["fecha"], f"Copia N.º 1"]),
+            ("derecha", [info["cuartel"], info["lugar"], info["fecha"], "Copia N.º 1"]),
             ("p_centro", info["nombre_clave"]), ("titulo", titulo.upper())]
 
 

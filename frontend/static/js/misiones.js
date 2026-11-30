@@ -382,7 +382,7 @@
         const pt = r.puntos[i] || {};
         tr.append(
           el("td", "", String(i + 1)), el("td", "", (pt.reunion ? "RV " : "") + (pt.reabastecimiento ? "AER " : "") + (TIPO[tipo] || tipo)),
-          el("td", "", Logica.textoTramo((r.plan.tramos || [])[i])),
+          el("td", "", Logica.textoTramoOta((r.plan.tramos || [])[i])),
           el("td", "", hora(f.llegada_h) + (tipo === "orbita" && f.salida_h !== undefined ? ` → ${hora(f.salida_h)}` : "")),
           el("td", Logica.claseBarra(Math.min(f.combustible_llegada, f.combustible_salida ?? 100)),
             `${Math.round(f.combustible_llegada)} %` + (f.combustible_salida !== undefined ? ` → ${Math.round(f.combustible_salida)} %` : "")),
