@@ -7,7 +7,7 @@ probó, qué fallas aparecieron, cuáles se corrigieron y qué conviene mejorar 
 
 | Prueba | Cómo | Resultado final |
 |---|---|---|
-| Pruebas automáticas del servidor (SQLite) | 888 pruebas (13 más, del modo por turnos, se omiten) | Todas aprobadas |
+| Pruebas automáticas del servidor (SQLite) | 889 pruebas (13 más, del modo por turnos, se omiten) | Todas aprobadas |
 | Las mismas pruebas en PostgreSQL | 881 pruebas en un servidor PostgreSQL real | Todas aprobadas |
 | Pruebas de la pantalla (navegador) | 286 pruebas | Todas aprobadas |
 | Clase simulada completa | Servidor real, director + 9 alumnos + observador, 427 pasos | 0 fallas, 0 errores del servidor |
@@ -109,8 +109,10 @@ mejora 3, unos 220 MB en reposo y 256 MB con 30 alumnos. La memoria no crece con
    (fronteras, ríos, carreteras, infraestructura…) y la pantalla pide solo esas; la repetición 3D pide solo las fotos
    satelitales que están dentro de la región. La consola del navegador quedó sin errores (antes, unos 70 avisos al
    abrir la repetición 3D).
-6. Las cuentas pedidas desde la pantalla de acceso pueden pedir el rol "Instructor"; quedó la confirmación al
-   aprobar, pero se podría quitar esa opción del formulario y crear los instructores solo desde la consola.
+6. ~~Cuentas de instructor pedidas desde la pantalla de acceso.~~ **Hecho (30-11-2026).** El formulario para pedir
+   cuenta ofrece solo alumno azul, alumno rojo u observador, y el servidor rechaza un pedido de instructor. Las cuentas
+   de instructor las crea el director desde su consola (y al aprobar una solicitud puede darle ese rol, con
+   confirmación).
 
 ## 6. Revisión del código
 

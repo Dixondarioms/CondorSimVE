@@ -37,7 +37,8 @@ class SolicitudCuentaIn(BaseModel):
 
     username: str = Field(min_length=3, max_length=50, pattern=r"^[A-Za-z0-9_.-]+$")
     password: str = Field(min_length=1, max_length=200)
-    rol: Rol
+    # una cuenta de instructor no se pide desde la pantalla de acceso: la crea el director desde su consola
+    rol: Literal["azul", "rojo", "observador"]
     puesto: Puesto = "comandante"
 
 

@@ -37,7 +37,7 @@
 
     <form id="registro-form" method="post" autocomplete="off" hidden>
       <h2>SOLICITAR CUENTA</h2>
-      <p class="sec">Elija su usuario y contraseña. La cuenta quedará pendiente hasta que el instructor la apruebe (puede cambiarle el rol o la repartición).</p>
+      <p class="sec">Elija su usuario y contraseña. La cuenta quedará pendiente hasta que el instructor la apruebe (puede cambiarle el rol o la repartición). Las cuentas de instructor las crea el director desde su consola.</p>
       <input id="r-user" placeholder="Usuario (letras, números, punto, guion)" maxlength="50" autocomplete="username" required>
       <input id="r-pass" type="password" placeholder="Contraseña (mín. 8 caracteres)" autocomplete="new-password" required>
       <input id="r-pass2" type="password" placeholder="Repita la contraseña" autocomplete="new-password" required>
@@ -45,7 +45,6 @@
         <option value="azul">Alumno · bando azul</option>
         <option value="rojo">Alumno · bando rojo</option>
         <option value="observador">Observador</option>
-        <option value="instructor">Instructor</option>
       </select>
       <select id="r-puesto" aria-label="Repartición dentro del bando">
         <option value="comandante">CMDTE · Comandante (todas las funciones)</option>

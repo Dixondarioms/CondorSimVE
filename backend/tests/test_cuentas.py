@@ -51,8 +51,18 @@ def test_tope_de_solicitudes_pendientes(api, monkeypatch):
     assert anon.post("/api/auth/solicitar", json={"username": "tres", "password": "otra-clave-9", "rol": "observador"}).status_code == 429
 
 
+def test_no_se_pide_una_cuenta_de_instructor_desde_la_pantalla_de_acceso(api):
+    """Una cuenta de instructor tiene control total: la crea el director desde su consola, no se solicita."""
+    r = api().post("/api/auth/solicitar", json={"username": "colado", "password": "otra-clave-9", "rol": "instructor"})
+    assert r.status_code == 422
+    assert not [u for u in api("prof").get("/api/usuarios").json() if u["username"] == "colado"]
+    # el director si puede dar ese rol al aprobar o al crear la cuenta
+    assert api("prof").post("/api/usuarios", json={"username": "otroprof", "password": "otra-clave-9",
+                                                   "rol": "instructor"}).status_code == 200
+
+
 def test_el_instructor_aprueba_con_otro_rol_y_el_alumno_entra(api):
-    api().post("/api/auth/solicitar", json={"username": "eco", "password": "otra-clave-9", "rol": "instructor"})
+    api().post("/api/auth/solicitar", json={"username": "eco", "password": "otra-clave-9", "rol": "observador"})
     prof = api("prof")
     pendiente = next(u for u in prof.get("/api/usuarios").json() if u["username"] == "eco")
     assert pendiente["aprobado"] is False
