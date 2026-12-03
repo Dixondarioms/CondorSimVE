@@ -1085,6 +1085,158 @@
     };
   }
 
+  // ================================================================ orden interno y fuerzas irregulares
+  /** Persona de pie mirando a +y con la ropa que se le pase (civiles, irregulares, guardias): `cabeza` "casco",
+   *  "gorra", "capucha" o nada; `arma` "fusil", "corta" o nada; `mochila` para los que andan por el monte. */
+  function persona(x, y, { ropa = "uniforme", pantalon = ropa, cabeza = "", arma = "fusil", mochila = false } = {}) {
+    const alto = 0.84;
+    const piezas = [
+      caja([-0.09, 0.09], [-0.05, 0.05], [0, 0.42], pantalon),
+      caja([-0.13, 0.13], [-0.08, 0.08], [alto - 0.44, alto - 0.12], ropa),
+      esfera([0, 0, alto - 0.04], 0.08, cabeza === "capucha" ? ropa : "piel", 7),
+    ];
+    if (cabeza === "casco") piezas.push(esfera([0, -0.005, alto + 0.005], 0.1, "oliva2", 8, 0.62));
+    if (cabeza === "gorra") piezas.push(esfera([0, 0, alto + 0.01], 0.085, "negro", 8, 0.45), caja([-0.05, 0.05], [0.04, 0.13], [alto + 0.0, alto + 0.02], "negro"));
+    if (mochila) piezas.push(caja([-0.11, 0.11], [-0.2, -0.08], [alto - 0.42, alto - 0.16], "lona"));
+    if (arma === "fusil") piezas.push(caja([0.1, 0.14], [-0.02, 0.36], [alto - 0.22, alto - 0.17], "negro"));
+    if (arma === "corta") piezas.push(caja([0.11, 0.14], [0.02, 0.16], [alto - 0.3, alto - 0.25], "negro"));
+    return mover(piezas, [x, y, 0]);
+  }
+
+  /** Vehiculo ligero 4x4 (rustico o pick-up): `tono` de la carroceria; con `platon` la parte de atras queda abierta. */
+  function rustico({ tono = "oliva", platon = false, capa = 1 } = {}) {
+    return [
+      ...ruedas([-0.42, 0.42], 0.27, 0.12, 0.08),
+      enCapa([
+        caja([-0.26, 0.26], [-0.62, 0.62], [0.1, 0.3], tono),
+        caja([-0.24, 0.24], platon ? [-0.05, 0.3] : [-0.55, 0.3], [0.3, 0.52], tono),
+        caja([-0.22, 0.22], [0.3, 0.32], [0.33, 0.5], "cabina"),
+        ...(platon ? [caja([-0.26, 0.26], [-0.62, -0.58], [0.3, 0.4], tono), caja([-0.26, -0.22], [-0.6, -0.05], [0.3, 0.4], tono), caja([0.22, 0.26], [-0.6, -0.05], [0.3, 0.4], tono)] : []),
+      ], capa),
+    ];
+  }
+
+  /** Seguridad y orden interno (GNB): rustico con el panel del bando en el techo y dos guardias con casco. */
+  function gnbSeguridad() {
+    return {
+      piezas: [
+        ...mover(rustico({ tono: "oliva" }), [0.25, 0.1, 0]),
+        panel(0.25, 0.05, 0.52, 2, 0.24, 0.3),
+        persona(-0.42, 0.35, { cabeza: "casco" }), persona(-0.5, -0.3, { cabeza: "casco" }),
+      ].flat(),
+    };
+  }
+
+  /** Milicia (guardia territorial): cuatro milicianos en linea con gorra, uno con la bandera. */
+  function milicia() {
+    return {
+      piezas: [
+        persona(-0.6, 0.0, { cabeza: "gorra", pantalon: "oliva2" }), persona(-0.2, 0.12, { cabeza: "gorra", pantalon: "oliva2" }),
+        persona(0.2, 0.0, { cabeza: "gorra", pantalon: "oliva2" }), persona(0.6, 0.12, { cabeza: "gorra", pantalon: "oliva2", arma: "" }),
+        bandera(0.72, 0.1, 0.5),
+      ].flat(),
+    };
+  }
+
+  /** Columna guerrillera: fila india por el monte, ropa mezclada y mochilas. */
+  function columnaIrregular() {
+    const ropas = [["oliva2", "lona"], ["lona", "oliva2"], ["uniforme", "negro"], ["oliva2", "oliva2"]];
+    return {
+      piezas: [0.75, 0.25, -0.25, -0.75].map((y, k) => persona(k % 2 ? 0.08 : -0.08, y, { ropa: ropas[k][0], pantalon: ropas[k][1], mochila: true, cabeza: k === 0 ? "gorra" : "" })).flat(),
+    };
+  }
+
+  /** Celula armada urbana: dos encapuchados de negro al resguardo de la esquina de un edificio. */
+  function celulaUrbana() {
+    return {
+      piezas: [
+        enCapa(caja([-0.75, -0.2], [-0.2, 0.75], [0, 0.9], "ladrillo"), 0),
+        enCapa(caja([-0.75, -0.2], [-0.2, 0.75], [0.9, 0.94], "techo"), 1),
+        persona(0.05, 0.3, { ropa: "negro", cabeza: "capucha" }), persona(0.35, -0.25, { ropa: "negro", pantalon: "sub", cabeza: "capucha", arma: "corta" }),
+      ].flat(),
+    };
+  }
+
+  /** Banda armada: tres hombres con ropa de calle junto a una camioneta civil. */
+  function grupoDelictivo() {
+    return {
+      piezas: [
+        ...mover(rustico({ tono: "neutro", platon: true }), [0.35, 0, 0]),
+        persona(-0.3, 0.45, { ropa: "ladrillo", pantalon: "agua", cabeza: "gorra" }),
+        persona(-0.5, -0.05, { ropa: "linea", pantalon: "agua", arma: "corta" }),
+        persona(-0.25, -0.5, { ropa: "agua", pantalon: "sub" }),
+      ].flat(),
+    };
+  }
+
+  /** Bloqueo de via: tramo de carretera cortado por una barricada de cauchos y escombros, un carro quemado y humo. */
+  function bloqueoVial() {
+    const caucho = (x, y, z) => cilindro("z", [x, y, z], 0.09, 0.06, "caucho", 10);
+    return {
+      piezas: [
+        placa([[-0.35, -1.0], [0.35, -1.0], [0.35, 1.0], [-0.35, 1.0]], 0.02, "xy", 0.0, "pista"),
+        placa([[-0.015, -0.9], [0.015, -0.9], [0.015, -0.55], [-0.015, -0.55]], 0.005, "xy", 0.012, "linea"),
+        placa([[-0.015, 0.55], [0.015, 0.55], [0.015, 0.9], [-0.015, 0.9]], 0.005, "xy", 0.012, "linea"),
+        enCapa([-0.3, -0.15, 0, 0.15, 0.3].flatMap((x, k) => [caucho(x, 0.05, 0.04), ...(k % 2 ? [caucho(x, 0.02, 0.1)] : [])]), 1),
+        enCapa(caja([-0.32, 0.12], [-0.12, -0.06], [0.02, 0.12], "concreto"), 1),  // escombros
+        enCapa(transformar(caja([-0.14, 0.14], [-0.3, 0.3], [0.04, 0.2], "negro"), { rz: 70, t: [0.42, -0.35, 0] }), 1),  // carro quemado
+        enCapa(cilindro("z", [0.0, 0.05, 0.2], 0.06, 0.12, "llama", 8, 0.01), 2),
+        enCapa(esfera([0.05, 0.08, 0.42], 0.12, "techo", 7), 3),  // humo
+        persona(-0.55, 0.45, { ropa: "ladrillo", pantalon: "agua", cabeza: "capucha", arma: "" }),
+        persona(-0.6, -0.3, { ropa: "linea", pantalon: "sub", arma: "" }),
+      ].flat(),
+    };
+  }
+
+  /** Lancha rapida irregular: casco fino y largo, consola chica en el centro, ametralladora a proa y dos fuera de borda. */
+  function lanchaIrregular() {
+    const c = { manga: 0.2, franco: 0.07, popa: 0.9, afinado: 0.35, tono: "linea" };
+    return {
+      piezas: [
+        casco(c), cubierta({ ...c, tono: "cubierta" }),
+        enCapa(caja([-0.08, 0.08], [-0.1, 0.12], [0.07, 0.17], "superestructura"), 2),
+        enCapa(caja([-0.07, 0.07], [0.11, 0.13], [0.11, 0.16], "cabina"), 3),
+        enCapa([caja([-0.01, 0.01], [0.45, 0.75], [0.13, 0.15], "negro"), caja([-0.03, 0.03], [0.45, 0.5], [0.07, 0.14], "negro")], 3),  // ametralladora
+        ...[0.07, -0.07].map((x) => enCapa(caja([x - 0.03, x + 0.03], [-0.98, -0.88], [0.0, 0.14], "negro"), 2)),  // motores
+      ],
+    };
+  }
+
+  /** Avioneta ilicita: monomotor de ala alta con helice; la deriva lleva el color del bando. */
+  function avioneta() {
+    const ala = [[0.08, 0.12], [1.0, 0.1], [1.0, -0.06], [0.08, -0.08]];
+    const estab = [[0.04, -0.74], [0.36, -0.76], [0.36, -0.88], [0.04, -0.9]];
+    return {
+      piezas: [
+        fuselaje([[0.9, 0.06, 0.08, 0.02], [0.75, 0.14, 0.16, 0.04], [0.3, 0.16, 0.2, 0.06], [-0.2, 0.12, 0.14, 0.08], [-0.9, 0.04, 0.06, 0.1]], "neutro"),
+        fuselaje([[0.5, 0.12, 0.06, 0.15], [0.15, 0.14, 0.06, 0.16]], "cabina"),
+        ...par(ala, 0.03, 0.18, "neutro"),
+        ...par(estab, 0.025, 0.1, "neutro"),
+        placa([[-0.55, 0.12], [-0.8, 0.42], [-0.92, 0.42], [-0.92, 0.1]], 0.03, "yz", 0, "deriva"),
+        caja([0.12, 0.14], [0.12, 0.16], [-0.02, 0.18], "metal"), caja([-0.14, -0.12], [0.12, 0.16], [-0.02, 0.18], "metal"),  // montantes
+        enCapa(disco([0, 0.93, 0.03], 0.2, "rotor", "xz", 14), 1),
+      ],
+    };
+  }
+
+  /** Campamento irregular: claro en el monte con carpas, fogata, bidones y la bandera. */
+  function campamentoIrregular() {
+    const carpa = (x, y, ancho, largo, tono) => enCapa(secciones([
+      [y - largo, [[x - ancho, 0.02], [x + ancho, 0.02], [x, 0.26]]],
+      [y + largo, [[x - ancho, 0.02], [x + ancho, 0.02], [x, 0.26]]],
+    ], tono), 2);
+    return {
+      piezas: [
+        placa([[-0.9, -0.75], [-0.4, -0.95], [0.6, -0.9], [0.95, -0.4], [0.9, 0.6], [0.4, 0.92], [-0.6, 0.85], [-0.95, 0.2]], 0.02, "xy", 0.0, "cesped"),
+        carpa(-0.5, 0.35, 0.2, 0.3, "oliva2"), carpa(0.0, 0.5, 0.18, 0.25, "lona"), carpa(0.45, 0.2, 0.2, 0.3, "oliva2"),
+        enCapa(caja([-0.6, -0.1], [-0.55, -0.2], [0.02, 0.2], "lona"), 2),  // toldo de pertrechos
+        ...[[0.3, -0.5], [0.42, -0.5], [0.36, -0.62]].map(([x, y]) => enCapa(cilindro("z", [x, y, 0.09], 0.05, 0.14, "agua", 8), 2)),  // bidones
+        enCapa(cilindro("z", [-0.05, -0.15, 0.06], 0.07, 0.08, "llama", 8, 0.01), 2),  // fogata
+        bandera(0.75, 0.6),
+      ],
+    };
+  }
+
   // ================================================================ registro
   // tam: tamaño en pantalla respecto de un caza. Los buques y las instalaciones son mas grandes; el personal, menor.
   const R = M.registrar;
@@ -1160,6 +1312,16 @@
   R("centro_comunicaciones", centroComunicaciones, { tam: 1.3, suelo: true, rumbo: 25, clases: ["centro_comunicaciones"] });
   R("puente", puente, { tam: 1.5, suelo: true, rumbo: 0, clases: ["puente"] });
   R("instalacion_nuclear", instalacionNuclear, { tam: 1.6, suelo: true, rumbo: 25, clases: ["instalacion_nuclear"] });
+  // orden interno y fuerzas irregulares (engine/componentes.py, engine/perfil_adversario.py)
+  R("gnb_seguridad", gnbSeguridad, { tam: 0.85, suelo: true, clases: ["gnb_seguridad"] });
+  R("milicia", milicia, { tam: 0.78, suelo: true, clases: ["milicia"] });
+  R("columna_irregular", columnaIrregular, { tam: 0.75, suelo: true, clases: ["columna_irregular"] });
+  R("celula_urbana", celulaUrbana, { tam: 0.68, suelo: true, clases: ["celula_urbana"] });
+  R("grupo_delictivo", grupoDelictivo, { tam: 0.8, suelo: true, clases: ["grupo_delictivo"] });
+  R("bloqueo_vial", bloqueoVial, { tam: 0.85, suelo: true, rumbo: 0, clases: ["bloqueo_vial"] });
+  R("lancha_irregular", lanchaIrregular, { tam: 0.85, suelo: true, clases: ["lancha_irregular"] });
+  R("avioneta_ilicita", avioneta, { tam: 0.8, clases: ["avioneta_ilicita"] });
+  R("campamento_irregular", campamentoIrregular, { tam: 1.3, suelo: true, rumbo: 25, clases: ["campamento_irregular"] });
 
   const api = { registradas: () => M.MALLAS };
   raiz.Miniaturas = api;
