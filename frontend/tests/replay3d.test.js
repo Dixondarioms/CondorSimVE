@@ -177,3 +177,30 @@ test("rótulos 3D: se esconden los que se enciman, primero los de menos priorida
   const t = R.rotulosTapados([c("a", 100, 100), c("b", 120, 105, 1), c("c", 400, 100), c("d", 100, 140)]);
   assert.deepEqual([...t], ["a"]);  // b (aeronave, mas prioridad) tapa a; c y d no chocan con nadie
 });
+
+test("el área de la escena no es una tira angosta y el contexto la rodea", () => {
+  const tira = { s: 9, n: 11, w: -67.1, e: -66.9 };  // 2 grados de alto y 0,2 de ancho
+  const r = R.encuadrar(tira, 1.4);
+  const t = R.tamanoKm(r);
+  assert.ok(t.alto / t.ancho <= 1.4 + 1e-9 && t.alto / t.ancho > 1.39);
+  assert.ok(r.s === 9 && r.n === 11 && r.w < -67.1 && r.e > -66.9);  // solo se estira el lado corto
+  const cuadrado = { s: 9, n: 10, w: -67.5, e: -66.5 };
+  assert.deepEqual(R.encuadrar(cuadrado, 1.4), R.encuadrar(R.encuadrar(cuadrado, 1.4), 1.4));
+  assert.equal(R.encuadrar(null), null);
+  const g = R.ampliar(cuadrado, 3);
+  assert.ok(Math.abs((g.n - g.s) - 3) < 1e-9 && Math.abs((g.s + g.n) / 2 - 9.5) < 1e-9);
+});
+
+test("el cielo va del horizonte al cenit, el mar cambia con la luz y de noche hay estrellas", () => {
+  const dia = R.luzPara("12:00", "despejado"), noche = R.luzPara("00:30", "despejado");
+  assert.ok(dia.cenit !== dia.cielo && noche.agua < dia.agua);
+  assert.ok(noche.estrellas === 1 && dia.estrellas === 0);
+  assert.equal(R.luzPara("00:30", "tormenta").estrellas, 0);  // con nubes no se ven
+});
+
+test("para el contexto se prefiere la foto que cubre todo el rectángulo", () => {
+  const mapas = [{ id: "america", bbox: [-170, -56, -30, 72], z: 7, satelite: { z_min: 3, z_max: 8 } },
+    { id: "venezuela", bbox: [-73.5, 0.5, -59.5, 12.5], z: 9, satelite: { z_min: 5, z_max: 12 } }];
+  assert.equal(R.regionDeFoto(mapas, { s: 9, n: 11, w: -68, e: -66 }).id, "venezuela");
+  assert.equal(R.regionDeFoto(mapas, { s: 7, n: 14, w: -71, e: -63 }).id, "america");  // se sale de Venezuela por el norte
+});

@@ -13,6 +13,10 @@ import { L, $, EXAGERA, ALTURA_AVION_KM, LARGO_ESTELA, aviso, json, textura, eti
 import { crearMallas } from "./replay3d_mallas.js";
 import { pintarFicha } from "./replay3d_ficha.js";
 import { crearGrabador } from "./replay3d_video.js";
+import { Cielo, Mar, crearRelieve } from "./replay3d_entorno.js";
+
+/** El terreno de contexto cubre este multiplo del area del ejercicio: llega hasta donde la bruma ya lo borra. */
+const CONTEXTO = 4;
 
 
 async function iniciar() {
@@ -32,30 +36,39 @@ async function iniciar() {
   const fichas = rep.fichas || {};
   const misiones = rep.misiones || [];
   const objetivosDatos = rep.objetivos || [];
-  const lim = L.limites(cuadros);
+  const lim = L.encuadrar(L.limites(cuadros));  // sin tiras angostas: el area se ve como una region
   const tam = L.tamanoKm(lim);
   const lado = Math.max(tam.ancho, tam.alto);
   aviso("Armando el relieve y la foto satelital…");
   const celdas = Math.round(Math.min(200, Math.max(60, lado / 1.5)));
-  const [alt, mapas] = await Promise.all([
-    json(`/api/terreno/alturas?s=${lim.s}&w=${lim.w}&n=${lim.n}&e=${lim.e}&ancho=${celdas}&alto=${celdas}`),
+  const limGrande = L.ampliar(lim, CONTEXTO), tamGrande = L.tamanoKm(limGrande);
+  const alturas = (l, n) => json(`/api/terreno/alturas?s=${l.s}&w=${l.w}&n=${l.n}&e=${l.e}&ancho=${n}&alto=${n}`);
+  const [alt, altGrande, mapas] = await Promise.all([
+    alturas(lim, celdas),
+    alturas(limGrande, 120).catch(() => null),  // sin el contexto la escena igual funciona
     json("/api/terreno/mapas").then((d) => d.mapas).catch(() => []),
   ]);
 
   // ---------------------------------------------------------------- escena
   const cont = $("escena");
-  const render = new THREE.WebGLRenderer({ antialias: true });
+  // logarithmicDepthBuffer: con la camara lejos, la costa y el agua (metros de diferencia) no parpadean
+  const render = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
   render.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  render.toneMapping = THREE.ACESFilmicToneMapping;  // luces y sombras con el tono de una foto, sin blancos quemados
+  render.toneMappingExposure = 1.12;
+  render.shadowMap.enabled = true;
+  render.shadowMap.type = THREE.PCFSoftShadowMap;
   render.setSize(cont.clientWidth, cont.clientHeight);
   cont.appendChild(render.domElement);
   const escena = new THREE.Scene();
   escena.background = new THREE.Color(0x9cc3e6);
-  escena.fog = new THREE.Fog(0x9cc3e6, lado * 1.2, lado * 3.5);
+  escena.fog = new THREE.Fog(0x9cc3e6, lado * 0.9, lado * 2.5);  // la bruma borra el borde del terreno de contexto
   const camara = new THREE.PerspectiveCamera(50, cont.clientWidth / cont.clientHeight, 0.5, lado * 10);
   const controles = new OrbitControls(camara, render.domElement);
   controles.zoomToCursor = true;  // la rueda acerca hacia donde apunta el raton
   controles.maxPolarAngle = Math.PI * 0.47;
   controles.enableDamping = true;
+  controles.maxDistance = lado * 1.9;  // mas lejos se veria el borde del mundo
   const vistaGeneral = () => {
     camara.position.set(0, lado * 0.75, lado * 0.85);
     controles.target.set(0, 0, 0);
@@ -66,18 +79,33 @@ async function iniciar() {
   escena.add(hemi);
   const sol = new THREE.DirectionalLight(0xffffff, 1.6);
   sol.position.set(-lado, lado * 1.2, lado * 0.6);
+  // sombras del relieve (las montanas, exageradas x3, dan sombra sobre los valles): cubren el area del ejercicio
+  sol.castShadow = true;
+  sol.shadow.mapSize.set(4096, 4096);
+  Object.assign(sol.shadow.camera, { left: -lado * 0.75, right: lado * 0.75, top: lado * 0.75, bottom: -lado * 0.75, near: lado * 0.05, far: lado * 3 });
+  sol.shadow.bias = -0.0004;
+  sol.shadow.normalBias = (lado * 1.5) / 4096 * 1.5;
   escena.add(sol);
   const clima = new Clima(escena, tam);
+  const cielo = new Cielo(escena, lado);
+  const mar = new Mar(escena, lado);
 
-  // relieve
-  const geo = new THREE.PlaneGeometry(tam.ancho, tam.alto, alt.ancho - 1, alt.alto - 1);
-  geo.rotateX(-Math.PI / 2);
-  const pos = geo.attributes.position;
-  for (let k = 0; k < pos.count; k++) pos.setY(k, (alt.alturas[k] || 0) / 1000 * EXAGERA);
-  geo.computeVertexNormals();
-  const foto = await textura(lim, mapas, tam);
-  const terreno = new THREE.Mesh(geo, new THREE.MeshStandardMaterial(foto ? { map: foto.tex, roughness: 1 } : { color: 0x6f8f5a, roughness: 1 }));
+  // relieve: el area del ejercicio con la foto mas detallada y, alrededor, el terreno de contexto hasta el horizonte
+  const anchoFoto = Math.min(4096, render.capabilities.maxTextureSize || 2048);
+  const [foto, fotoGrande] = await Promise.all([
+    textura(lim, mapas, tam, anchoFoto),
+    altGrande ? textura(limGrande, mapas, tamGrande, 2048).catch(() => null) : null,
+  ]);
+  const terreno = crearRelieve(alt, tam, foto && foto.tex);
   escena.add(terreno);
+  if (altGrande) {
+    // sin los triangulos que caen bajo el area detallada (un borde de una celda de solape para que no quede rendija)
+    const celda = tamGrande.ancho / (altGrande.ancho - 1);
+    const hueco = { x0: -tam.ancho / 2 + celda, x1: tam.ancho / 2 - celda, z0: -tam.alto / 2 + celda, z1: tam.alto / 2 - celda };
+    const contexto = crearRelieve(altGrande, tamGrande, fotoGrande && fotoGrande.tex, { hueco, bajar: 0.05 });
+    contexto.castShadow = false;
+    escena.add(contexto);
+  }
   $("atribucion").textContent = `${foto ? foto.fuente + " · " : ""}Relieve: SRTM/GMTED (exagerado ×${EXAGERA})`;
 
   /** Altura del terreno (km de escena) en (lat, lon), interpolada en la grilla. */
@@ -356,6 +384,8 @@ async function iniciar() {
     const m = Math.round(m0 + (m1 - m0) * k) % 1440;
     return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
   }
+  /** Luz ambiente: de noche, el doble de la que da la cuenta (luna y cielo nocturno) para que el terreno se lea. */
+  const ambienteDe = (luz) => (luz.noche ? luz.ambiente * 2 : luz.ambiente);
   function aplicarLuz() {
     const c0 = cuadros[Math.min(cuadros.length - 1, Math.floor(t))];
     const hora = horaEn(), estado = climaForzado || c0.clima || "despejado";
@@ -364,19 +394,22 @@ async function iniciar() {
     claveLuz = clave;
     const luz = L.luzPara(hora || "12:00", estado);
     luzActual = luz;
-    hemi.intensity = luz.ambiente;
+    hemi.intensity = ambienteDe(luz);
+    render.toneMappingExposure = luz.noche ? 1.45 : 1.12;  // de noche se abre el diafragma: noche clara, no pantalla negra
     hemi.color.setHex(luz.noche ? 0x9fb3d8 : 0xffffff);
     hemi.groundColor.setHex(luz.noche ? 0x1a2030 : 0x445566);
     // de noche alumbra la luna (alta, azulada) para que el terreno se siga viendo
-    sol.intensity = luz.noche ? 0.45 : luz.sol;
+    sol.intensity = luz.noche ? 1.05 : luz.sol;
     sol.color.setHex(luz.noche ? 0xb4c6ee : luz.colorSol);
     const el = ((luz.noche ? 55 : Math.max(luz.elevacion, 3)) * Math.PI) / 180, az = ((luz.noche ? 200 : luz.azimut) * Math.PI) / 180;
     sol.position.set(Math.sin(az) * Math.cos(el) * lado, Math.sin(el) * lado, -Math.cos(az) * Math.cos(el) * lado);
     escena.background.setHex(luz.cielo);
     escena.fog.color.setHex(luz.cielo);
-    escena.fog.near = lado * 1.2 * (1 - 0.8 * luz.niebla);
-    escena.fog.far = lado * 3.5 * (1 - 0.6 * luz.niebla);
+    escena.fog.near = lado * 0.9 * (1 - 0.8 * luz.niebla);
+    escena.fog.far = lado * 2.5 * (1 - 0.6 * luz.niebla);
     clima.aplicar(luz);
+    cielo.aplicar(luz);
+    mar.aplicar(luz);
     const icono = luz.noche && estado === "despejado" ? "🌙" : ICONO_CLIMA[estado] || "";
     $("clima").textContent = `${icono} ${NOMBRE_CLIMA[estado] || estado}${luz.noche ? " · noche" : ""}`;
     if (hora) $("hora").textContent = hora;
@@ -772,6 +805,7 @@ async function iniciar() {
   let nivelCalidad = modoCalidad === "auto" ? L.calidadInicial(navigator.userAgent, navigator.hardwareConcurrency) : modoCalidad;
   function aplicarCalidad() {
     render.setPixelRatio(L.resolucionPara(nivelCalidad, window.devicePixelRatio));
+    sol.castShadow = nivelCalidad !== "baja";  // las sombras del relieve son lo que mas cuesta
     render.setSize(cont.clientWidth, cont.clientHeight);
     $("calidad").value = modoCalidad;
     $("calidad").options[0].textContent = `Calidad automática (${nivelCalidad})`;
@@ -865,7 +899,9 @@ async function iniciar() {
     ajustarObjetivos(ahora);
     despejarRotulos3d();
     const rayo = clima.actualizar(ahora, controles.target, Math.min(220, Math.max(6, camara.position.distanceTo(controles.target) * 0.9)));
-    if (luzActual) hemi.intensity = luzActual.ambiente + rayo;
+    if (luzActual) hemi.intensity = ambienteDe(luzActual) + rayo;
+    mar.actualizar(ahora);
+    cielo.seguir(camara);
     render.render(escena, camara);
     if (video.activo()) video.componer(ahora);
     requestAnimationFrame(cuadroAnimado);

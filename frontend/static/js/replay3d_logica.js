@@ -29,6 +29,25 @@
     return { x: (lon - lon0) * KM_GRADO * Math.cos(lat0 * Math.PI / 180), z: -(lat - lat0) * KM_GRADO };
   }
 
+  /** Rectangulo de la escena: el de las unidades, pero sin franjas angostas (lo estira hasta que el lado corto sea al
+   *  menos 1/proporcion del largo), para que el terreno se vea como una region y no como una tira. */
+  function encuadrar(lim, proporcion = 1.4) {
+    if (!lim) return null;
+    const lat0 = (lim.s + lim.n) / 2, lon0 = (lim.w + lim.e) / 2;
+    const cos = Math.cos(lat0 * Math.PI / 180) || 1;
+    let alto = lim.n - lim.s, ancho = (lim.e - lim.w) * cos;  // en grados de latitud (iguales en km)
+    if (ancho * proporcion < alto) ancho = alto / proporcion;
+    if (alto * proporcion < ancho) alto = ancho / proporcion;
+    return { s: lat0 - alto / 2, n: lat0 + alto / 2, w: lon0 - ancho / cos / 2, e: lon0 + ancho / cos / 2 };
+  }
+
+  /** El mismo rectangulo agrandado `factor` veces alrededor de su centro (el terreno de contexto hasta el horizonte). */
+  function ampliar(lim, factor) {
+    const lat0 = (lim.s + lim.n) / 2, lon0 = (lim.w + lim.e) / 2;
+    const mLat = (lim.n - lim.s) * factor / 2, mLon = (lim.e - lim.w) * factor / 2;
+    return { s: Math.max(-84, lat0 - mLat), n: Math.min(84, lat0 + mLat), w: lon0 - mLon, e: lon0 + mLon };
+  }
+
   function tamanoKm(lim) {
     const lat0 = (lim.s + lim.n) / 2;
     return { ancho: (lim.e - lim.w) * KM_GRADO * Math.cos(lat0 * Math.PI / 180), alto: (lim.n - lim.s) * KM_GRADO };
@@ -53,8 +72,10 @@
   function regionDeFoto(mapas, lim) {
     const lat = (lim.s + lim.n) / 2, lon = (lim.w + lim.e) / 2;
     const contiene = (m) => m.bbox && lon >= m.bbox[0] && lon <= m.bbox[2] && lat >= m.bbox[1] && lat <= m.bbox[3];
+    const cubre = (m) => m.bbox && lim.w >= m.bbox[0] && lim.e <= m.bbox[2] && lim.s >= m.bbox[1] && lim.n <= m.bbox[3];
     const candidatas = (mapas || []).filter(contiene).sort((a, b) => (b.z || 0) - (a.z || 0));
-    const sat = candidatas.find((m) => m.satelite);
+    // la mas detallada que cubre todo el rectangulo (si no, quedan franjas sin foto); si ninguna, la del centro
+    const sat = candidatas.find((m) => m.satelite && cubre(m)) || candidatas.find((m) => m.satelite);
     if (sat) return { id: sat.id, carpeta: "tiles_sat", z_min: sat.satelite.z_min, z_max: sat.satelite.z_max, bbox: sat.bbox };
     const rel = candidatas[0];
     return rel ? { id: rel.id, carpeta: "tiles", z_min: rel.z_min || 2, z_max: rel.z, bbox: rel.bbox } : null;
@@ -150,8 +171,14 @@
     let cielo = mezclar([22, 32, 58], [156, 195, 230], dia);
     cielo = mezclar(cielo, [232, 160, 130], ocaso * 0.35);  // rosado al salir y ponerse el sol
     cielo = mezclar(cielo, [120, 128, 138], nubes * 0.6 * Math.max(0.3, dia));
+    // cielo en degradado: el cenit mas profundo que el horizonte (el horizonte es el color de la niebla: `cielo`)
+    let cenit = mezclar([6, 10, 26], [62, 120, 196], dia);
+    cenit = mezclar(cenit, [96, 104, 116], nubes * 0.7 * Math.max(0.3, dia));
+    // el mar: refleja el cielo y oscurece de noche
+    let agua = mezclar([18, 40, 70], [28, 84, 122], dia);
+    agua = mezclar(agua, [70, 82, 92], nubes * 0.45 * dia);
     return {
-      elevacion, azimut,
+      elevacion, azimut, cenit: hex(cenit), agua: hex(agua), estrellas: +Math.max(0, 1 - dia * 4).toFixed(3) * (1 - nubes),
       sol: +(1.7 * dia * tapa).toFixed(3),
       ambiente: +(0.62 + 1.0 * dia * (1 - 0.2 * nubes)).toFixed(3),
       colorSol: hex(mezclar([255, 255, 250], [255, 170, 96], ocaso)),
@@ -312,7 +339,7 @@
   const resolucionPara = (calidad, dpr) => (calidad === "alta" ? Math.min(2, dpr || 1) : calidad === "media" ? 1 : 0.7);
 
   const api = {
-    limites, proyectar, tamanoKm, unidadesEn, regionDeFoto, zoomPara, teselas, teselasDeLaRegion, lon2x, lat2y, colorBando, KM_GRADO, NO_UNIDAD,
+    limites, encuadrar, ampliar, proyectar, tamanoKm, unidadesEn, regionDeFoto, zoomPara, teselas, teselasDeLaRegion, lon2x, lat2y, colorBando, KM_GRADO, NO_UNIDAD,
     tipoDisparo, vueloDisparo, puntoDisparo, cupulaDe, luzPara, minutosDe, trayectoria, misionesDe, CLASES_AA, CLASES_RADAR,
     marcasDeTiempo, rotulosTapados, agruparCombates, distanciaKm, detecciones, deteccionesDelCuadro, estadoObjetivo, calidadInicial, calidadSegun, resolucionPara, CALIDADES,
   };

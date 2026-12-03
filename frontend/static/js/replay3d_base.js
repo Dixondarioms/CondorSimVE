@@ -8,6 +8,8 @@ export const EXAGERA = 3;          // el relieve se dibuja 3 veces mas alto (si 
 export const ALTURA_AVION_KM = 4;  // altura a la que se dibujan las aeronaves sobre el terreno
 export const LARGO_ESTELA = 14;    // puntos de la estela de cada aeronave
 const ANCHO_FOTO = 2048;
+/** Retoque de la foto satelital: el mosaico Sentinel-2 sale apagado; un poco mas de color y contraste lo hace legible. */
+const RETOQUE_FOTO = "saturate(1.22) contrast(1.08) brightness(1.04)";
 
 export function aviso(texto) {
   $("aviso").hidden = !texto;
@@ -34,10 +36,10 @@ function cargarImagen(url) {
 }
 
 /** Foto satelital (o el relieve) del rectangulo, en una imagen con las filas en latitud lineal (como el terreno). */
-export async function textura(lim, mapas, tam) {
+export async function textura(lim, mapas, tam, anchoFoto = ANCHO_FOTO) {
   const region = L.regionDeFoto(mapas, lim);
   if (!region) return null;
-  const z = L.zoomPara(lim, ANCHO_FOTO, region.z_min, region.z_max);
+  const z = L.zoomPara(lim, anchoFoto, region.z_min, region.z_max);
   const t = L.teselas(lim, z);
   if (t.lista.length > 400) return null;
   const mosaico = document.createElement("canvas");
@@ -47,12 +49,13 @@ export async function textura(lim, mapas, tam) {
   const pedir = L.teselasDeLaRegion(t.lista, region.bbox, z);  // fuera de la region no hay fotos descargadas
   const imagenes = await Promise.all(pedir.map((p) => cargarImagen(`/static/${region.carpeta}/${region.id}/${z}/${p.x}/${p.y}.jpg`)));
   pedir.forEach((p, i) => { if (imagenes[i]) cm.drawImage(imagenes[i], (p.x - t.x0) * 256, (p.y - t.y0) * 256); });
-  const ancho = Math.min(ANCHO_FOTO, mosaico.width);
+  const ancho = Math.min(anchoFoto, mosaico.width);
   const alto = Math.max(2, Math.round(ancho * tam.alto / tam.ancho));
   const salida = document.createElement("canvas");
   salida.width = ancho;
   salida.height = alto;
   const cs = salida.getContext("2d");
+  cs.filter = RETOQUE_FOTO;  // donde el navegador no lo soporte, se ignora
   const sx = (L.lon2x(lim.w, z) - t.x0) * 256;
   const sw = (L.lon2x(lim.e, z) - L.lon2x(lim.w, z)) * 256;
   for (let j = 0; j < alto; j++) {  // fila a fila: de Mercator a latitud lineal
@@ -62,7 +65,9 @@ export async function textura(lim, mapas, tam) {
   }
   const tex = new THREE.CanvasTexture(salida);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = 16;  // el renderizador lo limita a lo que admite la placa
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
   return { tex, fuente: region.carpeta === "tiles_sat" ? "Satélite: Sentinel-2 cloudless (EOX, CC BY 4.0)" : "Relieve del mapa del Cóndor" };
 }
 
@@ -79,7 +84,9 @@ export function etiqueta(texto, color) {
   g.fillText(texto, 10, 29);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+  // toneMapped: false: los rotulos conservan su color exacto (la escena usa el tono filmico)
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, toneMapped: false, fog: false }));
+  s.renderOrder = 10;  // los rotulos, siempre encima de todo
   s.userData.relacion = c.width / c.height;
   return s;
 }
