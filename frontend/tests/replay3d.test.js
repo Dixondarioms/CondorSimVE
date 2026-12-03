@@ -204,3 +204,11 @@ test("para el contexto se prefiere la foto que cubre todo el rectángulo", () =>
   assert.equal(R.regionDeFoto(mapas, { s: 9, n: 11, w: -68, e: -66 }).id, "venezuela");
   assert.equal(R.regionDeFoto(mapas, { s: 7, n: 14, w: -71, e: -63 }).id, "america");  // se sale de Venezuela por el norte
 });
+
+test("la velocidad dice cuántos minutos del ejercicio pasan por segundo", () => {
+  assert.equal(R.cuadrosPorSegundo(2, 120), 1);       // cuadros cada 2 min: a 2 min/s, un cuadro por segundo
+  assert.equal(R.cuadrosPorSegundo(1, 300), 0.2);     // cuadros cada 5 min: a 1 min/s, uno cada 5 s
+  assert.ok(Math.abs(R.cuadrosPorSegundo(1 / 60, 120) - 1 / 120) < 1e-12);  // tiempo real
+  assert.equal(R.cuadrosPorSegundo(0, 120), 0);
+  assert.equal(R.cuadrosPorSegundo(2, 0), 0);
+});

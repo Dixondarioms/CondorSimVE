@@ -26,6 +26,7 @@
   #btn-vivo { display: none; } body.puede-vivo #btn-vivo { display: inline-block; }
   #btn-vivo.activo { background: #b62324; border-color: #f85149; }
   #insignia-vivo { color: #f85149; font-weight: 700; letter-spacing: .05em; }
+  #reloj-quieto { color: #f0b429; font-size: 12px; font-weight: 600; }
   #ficha .botones { display: flex; gap: 8px; flex-wrap: wrap; }
   button, select { background: #21262d; color: #e6edf3; border: 1px solid #30363d; border-radius: 6px; padding: 6px 12px; font: inherit; cursor: pointer; }
   button:hover { background: #30363d; }
@@ -62,6 +63,8 @@
     <h1 id="titulo">Repetición en 3D</h1>
     <span id="hora">--:--</span>
     <span id="clima"></span>
+    <span id="grabado" class="ayuda" title="La repetición muestra lo que ya se simuló del ejercicio"></span>
+    <span id="reloj-quieto" hidden title="El reloj del Cóndor solo corre mientras alguien tiene el ejercicio abierto en la pantalla principal, y no corre en pausa">⏸ El ejercicio no avanza: ábralo en la pantalla principal del Cóndor para que corra el reloj</span>
     <span id="insignia-vivo" hidden>● EN VIVO</span>
     <span class="marcador"><span class="azul">AZUL <b id="pts-azul">0</b></span> · <span class="rojo">ROJO <b id="pts-rojo">0</b></span></span>
     <span class="ayuda">Arrastre para girar · rueda para acercar · botón derecho para desplazar · clic en una unidad para seguirla · relieve ×3</span>
@@ -69,7 +72,7 @@
   <div id="controles" class="panel">
     <div class="fila">
       <button id="btn-play" type="button">▶ Reproducir</button>
-      <select id="velocidad" aria-label="Velocidad"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option></select>
+      <select id="velocidad" aria-label="Velocidad de la repetición" title="Cuánto tiempo del ejercicio pasa por cada segundo de repetición"><option value="0.0166667">Tiempo real</option><option value="0.5">30 s por segundo</option><option value="1">1 min por segundo</option><option value="2" selected>2 min por segundo</option><option value="5">5 min por segundo</option><option value="10">10 min por segundo</option><option value="30">30 min por segundo</option></select>
       <div id="linea-tiempo" title="Marcas: naranja = combate intenso · azul o rojo = unidad destruida de ese bando · verde = objetivo cumplido. Clic en una marca para ir a ese momento.">
         <div id="marcas" aria-label="Momentos clave"></div>
         <input id="barra" type="range" min="0" max="1" step="0.01" value="0" aria-label="Momento del ejercicio">

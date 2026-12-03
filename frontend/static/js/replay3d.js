@@ -174,7 +174,7 @@ async function iniciar() {
     const dist = desde.distanceTo(blanco());
     disparos.lanzar({
       desde, blanco, tipo: a ? L.tipoDisparo(a, dist) : "trazadora", color: L.colorBando(c.atacante_bando),
-      rapidez: Number($("velocidad").value), fuerte: (c.perdida_defensor || 0) >= 25 || (d && d.estado === "destruida"),
+      rapidez: minPorSegundo() / 5, fuerte: (c.perdida_defensor || 0) >= 25 || (d && d.estado === "destruida"),
     });
   }
 
@@ -284,7 +284,20 @@ async function iniciar() {
   let t = 0, jugando = false, cuadroPrevio = -1, ultimo = performance.now();
   const barra = $("barra");
   barra.max = String(cuadros.length - 1);
-  const duracion = (rep.escenario.duracion_cuadro_ms || 500) / 1000;
+  const simDe = (c) => (c && c.sim_segundos != null ? c.sim_segundos : null);
+  /** Lo que abarca la repeticion (lo ya simulado): si el ejercicio va por la mitad, se ve solo hasta ahi. */
+  function mostrarGrabado() {
+    const a = cuadros[0], b = cuadros[cuadros.length - 1];
+    const min = Math.round(((simDe(b) ?? 0) - (simDe(a) ?? 0)) / 60);
+    const dura = min >= 60 ? `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")} min` : `${min} min`;
+    $("grabado").textContent = a && b && a.hora && b.hora ? `Simulado: ${a.hora} → ${b.hora} (${dura})` : "";
+  }
+  mostrarGrabado();
+  // segundos simulados entre dos cuadros (los ejercicios por turnos no lo traen: se deduce de lo que dura cada cuadro,
+  // que el servidor calcula a razon de 100 ms por minuto simulado)
+  const segPorCuadro = rep.escenario.segundos_por_cuadro || ((rep.escenario.duracion_cuadro_ms || 500) / 100) * 60;
+  /** El selector de velocidad dice cuantos minutos del ejercicio pasan por cada segundo de repeticion. */
+  const minPorSegundo = () => Number($("velocidad").value) || 2;
 
   function mostrarNovedades(i, combates = cuadros[i].combates || []) {
     const c = cuadros[i];
@@ -656,7 +669,7 @@ async function iniciar() {
     $("btn-presentacion").classList.add("activo");
     $("btn-presentacion").textContent = "⏹ Terminar presentación";
     if (!enVivo && !jugando) {
-      $("velocidad").value = "1";
+      $("velocidad").value = "5";  // la presentacion va a 5 min por segundo: una hora de ejercicio en 12 s
       alternarJuego();
     }
   }
@@ -722,7 +735,8 @@ async function iniciar() {
   let enVivo = false, sondeo = null;
   let nReales = cuadros.filter((c) => !c.vivo).length;
   if (rep.escenario.estado !== "finalizado") document.body.classList.add("puede-vivo");
-  const simDe = (c) => (c && c.sim_segundos != null ? c.sim_segundos : null);
+  // si el tiempo simulado no se mueve en varios sondeos seguidos, el reloj esta parado: se avisa por que
+  let simVisto = null, sondeosQuieto = 0;
   /** Segundos simulados del instante x (indice de cuadro con decimales) y al reves. */
   function simEn(x) {
     const i = Math.min(cuadros.length - 1, Math.floor(x)), k = x - i;
@@ -765,6 +779,10 @@ async function iniciar() {
       }
       if (simDe(r.cuadro) > (simDe(cuadros[cuadros.length - 1]) ?? -1)) cuadros.push(r.cuadro);
       barra.max = String(cuadros.length - 1);
+      mostrarGrabado();
+      sondeosQuieto = simDe(r.cuadro) === simVisto ? sondeosQuieto + 1 : 0;
+      simVisto = simDe(r.cuadro);
+      $("reloj-quieto").hidden = !(sondeosQuieto >= 2 && r.estado !== "finalizado");
       dibujarMarcas();
       if (r.estado === "finalizado") {
         detenerVivo();
@@ -794,6 +812,8 @@ async function iniciar() {
     if (!enVivo) return;
     enVivo = false;
     clearInterval(sondeo);
+    $("reloj-quieto").hidden = true;
+    sondeosQuieto = 0;
     $("btn-vivo").classList.remove("activo");
     $("btn-vivo").textContent = "● En vivo";
     $("insignia-vivo").hidden = true;
@@ -885,7 +905,7 @@ async function iniciar() {
         actualizar();
       }
     } else if (jugando) {
-      t = Math.min(cuadros.length - 1, t + dt * Number($("velocidad").value) / duracion);
+      t = Math.min(cuadros.length - 1, t + dt * L.cuadrosPorSegundo(minPorSegundo(), segPorCuadro));
       if (t >= cuadros.length - 1) { jugando = false; $("btn-play").textContent = "▶ Reproducir"; }
       actualizar();
     }

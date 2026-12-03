@@ -335,13 +335,21 @@
     if (!(fps >= 6) || fps >= 24) return actual;
     return CALIDADES[Math.min(CALIDADES.length - 1, CALIDADES.indexOf(actual) + 1)] || actual;
   }
+  /** Velocidad de la repeticion: cuantos cuadros avanzar por segundo real para que pasen `minPorSegundo` minutos del
+   *  ejercicio por cada segundo de repeticion. `segPorCuadro`: segundos simulados entre dos cuadros. */
+  function cuadrosPorSegundo(minPorSegundo, segPorCuadro) {
+    const v = Number(minPorSegundo), s = Number(segPorCuadro);
+    if (!(v > 0) || !(s > 0)) return 0;
+    return (v * 60) / s;
+  }
+
   /** Pixeles por pixel de pantalla para cada calidad. */
   const resolucionPara = (calidad, dpr) => (calidad === "alta" ? Math.min(2, dpr || 1) : calidad === "media" ? 1 : 0.7);
 
   const api = {
     limites, encuadrar, ampliar, proyectar, tamanoKm, unidadesEn, regionDeFoto, zoomPara, teselas, teselasDeLaRegion, lon2x, lat2y, colorBando, KM_GRADO, NO_UNIDAD,
     tipoDisparo, vueloDisparo, puntoDisparo, cupulaDe, luzPara, minutosDe, trayectoria, misionesDe, CLASES_AA, CLASES_RADAR,
-    marcasDeTiempo, rotulosTapados, agruparCombates, distanciaKm, detecciones, deteccionesDelCuadro, estadoObjetivo, calidadInicial, calidadSegun, resolucionPara, CALIDADES,
+    marcasDeTiempo, rotulosTapados, agruparCombates, distanciaKm, detecciones, deteccionesDelCuadro, estadoObjetivo, calidadInicial, calidadSegun, resolucionPara, CALIDADES, cuadrosPorSegundo,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.Replay3DLogica = api;
