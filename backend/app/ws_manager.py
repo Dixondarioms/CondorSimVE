@@ -1,4 +1,5 @@
 import asyncio
+import time
 from dataclasses import dataclass
 
 from fastapi import WebSocket
@@ -6,6 +7,10 @@ from sqlalchemy.orm import Session
 
 from app import state
 from app.models.escenario import Escenario
+
+# Cuanto vale una consulta de la repeticion 3D en vivo como "alguien esta mirando" (segundos reales). La pagina
+# consulta cada 4 s: con 15 s de margen, un sondeo perdido no detiene el reloj, y al cerrarla se detiene enseguida.
+PRESENCIA_S = 15.0
 
 
 @dataclass(eq=False)
@@ -27,12 +32,24 @@ class ConnectionManager:
     def __init__(self) -> None:
         self._conexiones: dict[int, list[Conexion]] = {}
         self._tareas: set = set()
+        # ultima consulta de la repeticion 3D en vivo de cada escenario (time.monotonic): esa pagina no abre WebSocket
+        self._presencia: dict[int, float] = {}
 
     def conexiones(self, escenario_id: int) -> list[Conexion]:
         return list(self._conexiones.get(escenario_id, []))
 
+    def marcar_presencia(self, escenario_id: int) -> None:
+        """Alguien sigue el escenario sin WebSocket (la repeticion 3D en vivo): cuenta como abierto PRESENCIA_S."""
+        self._presencia[escenario_id] = time.monotonic()
+
     def escenarios_con_conexiones(self) -> list[int]:
-        return [eid for eid, lista in self._conexiones.items() if lista]
+        """Escenarios que alguien esta mirando: con un WebSocket abierto (la pantalla principal) o con la repeticion 3D
+        en vivo consultada hace menos de PRESENCIA_S. Solo esos avanzan con el reloj (app/reloj.py)."""
+        ahora = time.monotonic()
+        for eid in [e for e, t in self._presencia.items() if ahora - t > PRESENCIA_S]:
+            del self._presencia[eid]
+        ids = [eid for eid, lista in self._conexiones.items() if lista]
+        return ids + [eid for eid in self._presencia if eid not in ids]
 
     async def conectar(self, escenario_id: int, websocket: WebSocket, usuario) -> Conexion:
         await websocket.accept()

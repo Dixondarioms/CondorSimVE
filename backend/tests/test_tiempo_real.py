@@ -628,3 +628,22 @@ def test_api_el_director_elige_las_causas_y_al_reanudar_se_borra_el_motivo(api):
                                                    "combustible": False, "mision": False, "intercepcion": False, "zona": False, "colateral": False, "evento": False}
     assert prof.patch(f"{base}/config", json={"pausa_auto": {"lluvia": True}}).status_code == 400
     assert api("alfa").patch(f"{base}/config", json={"pausa_auto": {"ataque": False}}).status_code == 403
+
+
+def test_la_repeticion_3d_en_vivo_mantiene_el_reloj_en_marcha(monkeypatch):
+    """La repeticion 3D en vivo no abre WebSocket: cada consulta cuenta como "alguien mirando" PRESENCIA_S segundos."""
+    from app import ws_manager
+
+    m = ws_manager.ConnectionManager()
+    reloj_falso = [1000.0]
+    monkeypatch.setattr(ws_manager.time, "monotonic", lambda: reloj_falso[0])
+    assert m.escenarios_con_conexiones() == []
+    m.marcar_presencia(7)
+    assert m.escenarios_con_conexiones() == [7]
+    reloj_falso[0] += ws_manager.PRESENCIA_S - 1
+    assert m.escenarios_con_conexiones() == [7]
+    reloj_falso[0] += 2  # se cerro la pagina: deja de contar
+    assert m.escenarios_con_conexiones() == []
+    m._conexiones[7] = [object()]
+    m.marcar_presencia(7)
+    assert m.escenarios_con_conexiones() == [7]  # sin repetir el que ademas tiene WebSocket

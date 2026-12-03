@@ -1,7 +1,7 @@
 """Reloj del Cóndor: cada segundo avanza los escenarios en marcha y difunde las posiciones.
 
-Solo corre un escenario "activo" que alguien tiene abierto (una conexion WebSocket): sin nadie mirando, el tiempo no
-pasa. Cada vuelta avanza `segundos reales x velocidad` simulados (engine/tiempo_real.py), confirma y envia a cada
+Solo corre un escenario "activo" que alguien tiene abierto (una conexion WebSocket, o la repeticion 3D en vivo, que
+consulta cada pocos segundos: ws_manager.marcar_presencia): sin nadie mirando, el tiempo no pasa. Cada vuelta avanza `segundos reales x velocidad` simulados (engine/tiempo_real.py), confirma y envia a cada
 conexion un mensaje liviano de posiciones; el estado completo se reenvia cuando algo cambio (una deteccion, un combate,
 un aterrizaje...) a lo sumo cada ESTADO_MIN_S, y de todos modos cada ESTADO_MAX_S.
 

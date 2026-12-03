@@ -861,6 +861,8 @@ def informe_replay_ahora(desde: float | None = None, esc: Escenario = Depends(au
     """Repeticion 3D en vivo: posiciones de este momento y combates desde `desde` (mismos permisos que el informe:
     el director y los observadores durante el ejercicio, los alumnos al finalizar)."""
     _informe_permitido(esc, usuario)
+    # la repeticion en vivo cuenta como tener el ejercicio abierto: con ella sola, el reloj sigue corriendo
+    manager.marcar_presencia(esc.id)
     return aar.replay_ahora(db, esc, desde)
 
 

@@ -27,6 +27,7 @@
   #btn-vivo.activo { background: #b62324; border-color: #f85149; }
   #insignia-vivo { color: #f85149; font-weight: 700; letter-spacing: .05em; }
   #reloj-quieto { color: #f0b429; font-size: 12px; font-weight: 600; }
+  #grabado { color: #8b949e; font-size: 12px; }  /* tambien en pantallas angostas: dice hasta donde llega la repeticion */
   #ficha .botones { display: flex; gap: 8px; flex-wrap: wrap; }
   button, select { background: #21262d; color: #e6edf3; border: 1px solid #30363d; border-radius: 6px; padding: 6px 12px; font: inherit; cursor: pointer; }
   button:hover { background: #30363d; }
@@ -63,8 +64,8 @@
     <h1 id="titulo">Repetición en 3D</h1>
     <span id="hora">--:--</span>
     <span id="clima"></span>
-    <span id="grabado" class="ayuda" title="La repetición muestra lo que ya se simuló del ejercicio"></span>
-    <span id="reloj-quieto" hidden title="El reloj del Cóndor solo corre mientras alguien tiene el ejercicio abierto en la pantalla principal, y no corre en pausa">⏸ El ejercicio no avanza: ábralo en la pantalla principal del Cóndor para que corra el reloj</span>
+    <span id="grabado" title="La repetición muestra lo que ya se simuló del ejercicio"></span>
+    <span id="reloj-quieto" hidden title="Mientras esta vista está en vivo, el reloj del Cóndor corre solo; si no avanza, el ejercicio está en pausa (o la pausa automática lo detuvo)">⏸ El ejercicio no avanza: está en pausa. Reanúdelo desde la pantalla principal del Cóndor</span>
     <span id="insignia-vivo" hidden>● EN VIVO</span>
     <span class="marcador"><span class="azul">AZUL <b id="pts-azul">0</b></span> · <span class="rojo">ROJO <b id="pts-rojo">0</b></span></span>
     <span class="ayuda">Arrastre para girar · rueda para acercar · botón derecho para desplazar · clic en una unidad para seguirla · relieve ×3</span>
