@@ -24,6 +24,8 @@ from app.engine import misiones as misiones_mod
 from app.engine import pmi as pmi_mod
 from app.engine import zonas as zonas_mod
 from app.engine import aeronaves as aeronaves_mod
+from app.engine import componentes as componentes_mod
+from app.engine import territorio as territorio_mod
 from app.engine import armas as armas_mod
 from app.engine import contramedidas as contramedidas_mod
 from app.engine import enlace as enlace_mod
@@ -274,6 +276,8 @@ def estado_para(
     for u in unidades:
         d = UnidadOut.model_validate(u).model_dump()
         d["terreno"] = terreno.clase(u.lat, u.lon)
+        d["componente"] = componentes_mod.de_unidad(u)  # rama de la FANB (engine/componentes.py)
+        d["redi"] = territorio_mod.redi_de(u.lat, u.lon)  # region de defensa integral por cercania (engine/territorio.py)
         # carga de armamento de las aeronaves y existencias de armas de bases y buques (engine/armas.py)
         d["armamento"] = armas_mod.datos(u) if u.tipo == "aerea" else None
         d["armamento_texto"] = armas_mod.texto(u) if d["armamento"] else ""

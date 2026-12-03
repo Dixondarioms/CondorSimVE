@@ -15,6 +15,7 @@ from app.engine import transmisiones
 from app.engine import apresto
 from app.engine import aar, calendario, catalogo, clock, geo, naciones, plantillas, puestos, tiempo_real, timeline
 from app.engine import doctrina as doctrina_mod
+from app.engine import componentes, operaciones, perfil_adversario
 from app.models.aar import Instantanea
 from app.models.objetivo import Objetivo
 from app.models.problema_militar import ProblemaMilitar
@@ -120,7 +121,7 @@ def _exigir_reloj(esc: Escenario, usuario: Usuario) -> None:
     manda = usuario.rol in puestos.BANDOS and puestos.puede(usuario.puesto, "listo")
     if getattr(esc, "practica", False) and manda:
         return
-    if esc.ensayo_de is not None and usuario.rol == esc.ensayo_bando and manda:
+    if esc.ensayo_de is not None and usuario.rol == esc.ensayo_bando and manda and not usuario.componente:
         return
     raise HTTPException(status_code=403, detail="El reloj lo maneja el director del ejercicio (en un ensayo o en un "
                                                 "ejercicio de práctica, el Comandante o el JEM del bando)")
@@ -176,6 +177,124 @@ async def cambiar_doctrina(
     db.commit()
     await manager.difundir_estado(db, esc)
     return {"bando": bando, "doctrina": nueva, "texto": doctrina_mod.texto(nueva)}
+
+
+@router.put("/{escenario_id}/adversario")
+async def fijar_adversario(
+    payload: dict,
+    esc: Escenario = Depends(auth.escenario_dep),
+    db: Session = Depends(get_db),
+    _: Usuario = Depends(solo_instructor),
+):
+    """Quien es el adversario (bando rojo) y como lo conduce la IA (engine/perfil_adversario.py; solo el director).
+
+    `{"perfil": "estado_real", "nacion": "colombia"}`, `{"perfil": "imaginario", "nombre": "República de Ostrania"}` o
+    `{"perfil": "no_estatal", "nombre": "Frente armado del sur"}`; `ia` (bool) enciende o apaga el adversario
+    automatico y `nivel` (prudente | normal | agresiva) fija el riesgo que toma."""
+    desconocidos = set(payload) - {"perfil", "nacion", "nombre", "ia", "nivel"}
+    if desconocidos:
+        raise HTTPException(status_code=400, detail=f"Campos desconocidos: {', '.join(sorted(desconocidos))}")
+    partes = []
+    if "perfil" in payload:
+        perfil, nacion, nombre = payload["perfil"], payload.get("nacion") or "", payload.get("nombre") or ""
+        if not all(isinstance(x, str) for x in (perfil, nacion, nombre)):
+            raise HTTPException(status_code=400, detail="Perfil, nacion y nombre son textos")
+        problemas = perfil_adversario.errores(perfil, nacion, nombre, esc.nacion_azul or "")
+        if problemas:
+            raise HTTPException(status_code=400, detail=" ".join(problemas))
+        perfil_adversario.fijar(esc, perfil, nacion, nombre)
+        partes.append(f"el adversario es {perfil_adversario.nombre(esc)} ({perfil_adversario.PERFILES[perfil].lower()})")
+    if "nivel" in payload:
+        if payload["nivel"] not in adversario.NIVELES:
+            raise HTTPException(status_code=400, detail="Nivel desconocido: prudente, normal o agresiva")
+        if payload["nivel"] != esc.ia_nivel:
+            esc.ia_nivel = payload["nivel"]
+            partes.append(f"nivel del adversario automatico: {esc.ia_nivel}")
+    encendida = False
+    if "ia" in payload:
+        if not isinstance(payload["ia"], bool):
+            raise HTTPException(status_code=400, detail="ia es verdadero o falso")
+        if payload["ia"] != esc.ia_rojo:
+            esc.ia_rojo = payload["ia"]
+            encendida = esc.ia_rojo
+            partes.append(f"adversario automatico del bando Rojo {'activado' if esc.ia_rojo else 'desactivado'}")
+            if not esc.ia_rojo:
+                esc.listo_rojo = False
+    if not partes:
+        return {"perfil": perfil_adversario.perfil_de(esc), "nombre": perfil_adversario.nombre(esc),
+                "ia": esc.ia_rojo, "nivel": esc.ia_nivel}
+    db.add(Evento(escenario_id=esc.id, turno=esc.turno_actual, tipo="direccion", bando_destino="todos",
+                  descripcion=f"[{tiempo_real.hora_del_dia(esc)}] Direccion del ejercicio: " + "; ".join(partes) + "."))
+    aar.registrar_ajuste(db, esc, "Adversario: " + ", ".join(partes))
+    if encendida and esc.estado != "finalizado":
+        db.flush()
+        adversario.jugar_turno(db, esc, bandos=["rojo"])  # juega ya
+    db.commit()
+    await manager.difundir_estado(db, esc)
+    return {"perfil": perfil_adversario.perfil_de(esc), "nombre": perfil_adversario.nombre(esc),
+            "ia": esc.ia_rojo, "nivel": esc.ia_nivel}
+
+
+@router.put("/{escenario_id}/operacion")
+async def fijar_operacion(
+    payload: dict,
+    esc: Escenario = Depends(auth.escenario_dep),
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(auth.usuario_actual),
+):
+    """Tipo de operación y responsabilidades de los componentes de la FANB (engine/operaciones.py).
+
+    `{"tipo": "antiguerrilla"}` aplica el tipo (plan por defecto, reglas de enfrentamiento y fases; solo el director) y
+    `{"plan": {"armada": {"rol": "apoyo", "modo": "individual", "cometido": "…"}}}` cambia lo que la Comandancia en
+    Jefe decide para un componente (el director, o el Comandante y el JEM del bando azul)."""
+    if usuario.rol != "instructor":
+        if usuario.rol != "azul":
+            raise HTTPException(status_code=403, detail="Solo la Comandancia en Jefe (bando azul) o el director")
+        if usuario.componente:
+            # aula de un componente: su Comandante o su JEM precisan el cometido propio; el tipo de operación, el rol
+            # y el modo los decide la Comandancia en Jefe (el aula del Estado Mayor Conjunto)
+            if puestos.normalizar(usuario.puesto) not in puestos.GENERALES:
+                raise HTTPException(status_code=403, detail="El cometido del componente lo precisan su Comandante o su JEM")
+            plan = payload.get("plan")
+            propio = plan.get(usuario.componente) if isinstance(plan, dict) else None
+            if set(payload) != {"plan"} or set(plan) != {usuario.componente} or not isinstance(propio, dict) \
+                    or set(propio) != {"cometido"}:
+                raise HTTPException(status_code=403, detail=(
+                    "Desde el aula del componente solo se precisa el cometido propio; el tipo de operación, el rol y "
+                    "el modo los decide la Comandancia en Jefe"))
+        else:
+            auth.exigir_funcion(usuario, "listo")
+    desconocidos = set(payload) - {"tipo", "plan"}
+    if desconocidos:
+        raise HTTPException(status_code=400, detail=f"Campos desconocidos: {', '.join(sorted(desconocidos))}")
+    partes = []
+    if "tipo" in payload:
+        if usuario.rol != "instructor":
+            raise HTTPException(status_code=403, detail="Solo el director cambia el tipo de operación")
+        if payload["tipo"] not in operaciones.OPERACIONES:
+            raise HTTPException(status_code=400, detail="Tipo de operación desconocido")
+        op = operaciones.aplicar(esc, payload["tipo"])
+        partes.append(f"operación: {op.nombre}")
+        if not esc.ia_rojo:  # en las operaciones conjuntas el adversario lo conduce la IA
+            esc.ia_rojo = True
+            partes.append("el bando Rojo lo conduce el adversario automático")
+    if "plan" in payload:
+        problemas = operaciones.errores_plan(payload["plan"])
+        if problemas:
+            raise HTTPException(status_code=400, detail=" ".join(problemas))
+        operaciones.fijar_plan(esc, payload["plan"])
+        quien = (f"el Estado Mayor de {componentes.FANB[usuario.componente].siglas} precisó su cometido"
+                 if usuario.rol == "azul" and usuario.componente else
+                 "la Comandancia en Jefe cambió el cometido de " + ", ".join(
+                     componentes.FANB[c].siglas for c in payload["plan"]))
+        partes.append(quien)
+    if not partes:
+        raise HTTPException(status_code=400, detail="Indique el tipo de operación o el plan")
+    db.add(Evento(escenario_id=esc.id, turno=esc.turno_actual, tipo="direccion", bando_destino="todos",
+                  descripcion=f"[{tiempo_real.hora_del_dia(esc)}] " + "; ".join(partes)))
+    db.commit()
+    await manager.difundir_estado(db, esc)
+    return {"tipo_operacion": esc.tipo_operacion, "plan": operaciones.plan_de(esc)}
 
 
 @router.post("/{escenario_id}/pcao")
@@ -570,6 +689,7 @@ _CONFIG_A_COPIAR = (
     "conduce_azul", "conduce_rojo", "fecha_inicio", "turno_h", "turno_final", "fases_json", "doctrina_json",
     "trafico_json", "historia_json", "niebla", "logistica", "efectos_clima", "fuego_automatico", "fuego_amigo",
     "enlace_datos", "practica", "estado_mar", "fallas", "velocidad",
+    "perfil_rojo", "nombre_rojo", "tipo_operacion", "plan_operacion_json",
 )
 _UNIDAD_A_COPIAR = ("nombre", "bando", "tipo", "clase", "echelon", "modelo", "aeronaves", "velocidad_kmh", "alcance_km",
                     "deteccion_km", "autonomia_km", "sidc", "perfil_vuelo", "personal", "radio_km", "pista_m",
@@ -831,6 +951,7 @@ def exportar(esc: Escenario = Depends(auth.escenario_dep), db: Session = Depends
             "nombre": esc.nombre, "clima": esc.clima, "azar": esc.azar, "semilla": esc.semilla,
             "auto_resolver": esc.auto_resolver, "limite_decision_seg": esc.limite_decision_seg,
             "nacion_azul": esc.nacion_azul, "nacion_rojo": esc.nacion_rojo,
+            "perfil_rojo": esc.perfil_rojo, "nombre_rojo": esc.nombre_rojo,
             "conduccion_azul": esc.conduccion_azul, "conduccion_rojo": esc.conduccion_rojo,
             "calendario": esc.calendario,
         },

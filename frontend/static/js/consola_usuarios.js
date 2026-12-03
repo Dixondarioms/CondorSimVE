@@ -5,7 +5,7 @@
   "use strict";
 
   function crear(dep) {
-    const { app, api, boton, enSilencio, esBando, limpiar, rutaEsc, toast } = dep;
+    const { app, api, boton, enSilencio, esBando, limpiar, rutaEsc, toast, cargarComponentes, llenarAulas, siglaComponente } = dep;
     const $ = (id) => document.getElementById(id);
     function pedirClave(username) {
       return new Promise((resolve) => {
@@ -93,7 +93,17 @@
       }
     }
 
+    function selectAula(rol, valor, etiqueta) {
+      const sp = document.createElement("select");
+      sp.title = "Aula: el Estado Mayor Conjunto conduce todo el bando; el de un componente, solo sus unidades";
+      sp.setAttribute("aria-label", etiqueta);
+      llenarAulas(sp, rol, valor);
+      return sp;
+    }
+
     async function cargarUsuarios() {
+      await cargarComponentes().catch(() => null);
+      llenarAulas($("nu-componente"), $("nu-rol").value, $("nu-componente").value);
       const todos = await api("GET", "/api/usuarios", undefined, true);
       pintarSolicitudes(todos.filter((u) => u.aprobado === false));
       const usuarios = todos.filter((u) => u.aprobado !== false);
@@ -123,6 +133,9 @@
           const sp = selectPuesto(u.puesto, `Puesto de ${u.username}`);
           sp.addEventListener("change", () => api("PATCH", `/api/usuarios/${u.id}`, { puesto: sp.value }).finally(cargarUsuarios));
           item.appendChild(sp);
+          const sa = selectAula(u.rol, u.componente || "", `Aula de ${u.username}`);
+          sa.addEventListener("change", () => api("PATCH", `/api/usuarios/${u.id}`, { componente: sa.value }).finally(cargarUsuarios));
+          item.appendChild(sa);
         }
         item.appendChild(boton("Clave", async () => {
           const clave = await pedirClave(u.username);
@@ -155,7 +168,7 @@
           try { await api("PUT", rutaEsc("/usuarios"), { usuario_ids: ids }); } catch (_) { chk.checked = !chk.checked; }
         });
         const et = document.createElement("span");
-        et.textContent = `${u.username} (${u.rol}${esBando(u.rol) ? " · " + Logica.puestoDe(u.puesto).sigla : ""})`;
+        et.textContent = `${u.username} (${u.rol}${esBando(u.rol) ? " · " + (u.componente ? siglaComponente(u.rol, u.componente) + " " : "") + Logica.puestoDe(u.puesto).sigla : ""})`;
         item.append(chk, et);
         ul.appendChild(item);
       }

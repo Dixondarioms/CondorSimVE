@@ -136,6 +136,7 @@
       <aside id="panel-izq" aria-label="Órdenes y estado de fuerzas">
         <div class="pestanas" role="tablist">
           <button type="button" role="tab" class="activa" data-pestana="fuerzas">FUERZAS</button>
+          <button type="button" role="tab" data-pestana="conjunto" title="Operaciones conjuntas: Ejército, Armada, Aviación, Guardia Nacional y Milicia Bolivariana">CONJUNTO</button>
           <button type="button" role="tab" data-pestana="situacion" title="Cuadro radar, personal e infraestructura">SITUACIÓN</button>
           <button type="button" role="tab" data-pestana="pmo" title="Trabajo Integral de Estado Mayor: calendario, Problema Militar y documentos de la apreciación">TIEM</button>
           <button type="button" role="tab" data-pestana="consola" class="solo-instructor">CONSOLA</button>
@@ -145,6 +146,9 @@
           <section class="bloque">
             <h2 id="oob-titulo">Orden de batalla</h2>
             <input id="oob-buscar" type="search" placeholder="Buscar unidad (nombre, clase, modelo)…" aria-label="Buscar unidad" autocomplete="off">
+            <select id="oob-componente" aria-label="Filtrar por componente de la FANB" title="Filtrar el orden de batalla por componente">
+              <option value="">Todos los componentes</option>
+            </select>
             <div id="oob"></div>
           </section>
 
@@ -222,6 +226,7 @@
               del reloj, y al final compare en el <b>Informe</b> con lo que pasó en la realidad. Los mensajes del director
               explican cada fase.</p>
           </section>
+          <p id="aviso-ia-propia" class="aviso" hidden>Su bando lo conduce el adversario automático (IA): puede seguir la situación, pero no darle órdenes.</p>
           <section class="bloque solo-alumno" id="sec-orden">
             <h2>Nueva orden <span id="orden-unidad" class="contador azul-suave"></span></h2>
             <div id="o-lote" class="lote" hidden>
@@ -359,6 +364,19 @@
           <section class="bloque cola">
             <h2>Cola de órdenes <span id="cola-contador" class="contador"></span></h2>
             <ol id="cola"></ol>
+          </section>
+        </div>
+
+        <!-- conjunto: mando conjunto y un apartado por componente de la FANB (js/conjunto.js) -->
+        <div id="pest-conjunto" class="pestana" hidden>
+          <section class="bloque">
+            <h2 id="conj-titulo">Operaciones conjuntas</h2>
+            <select id="conj-bando" class="solo-instructor" aria-label="Bando que se muestra" hidden>
+              <option value="azul">Bando azul</option>
+              <option value="rojo">Bando rojo</option>
+            </select>
+            <div id="conj-subpestanas" class="conj-subpestanas" role="tablist" aria-label="Componentes"></div>
+            <div id="conj-contenido"></div>
           </section>
         </div>
 
@@ -1008,6 +1026,9 @@
                 <option value="a4">A-4 · Logística</option>
                 <option value="ce">C-E · Comunicaciones y Electrónica</option>
               </select>
+              <select id="nu-componente" title="Aula del alumno: el Estado Mayor Conjunto conduce todo el bando; el de un componente, solo sus unidades" aria-label="Aula dentro del bando">
+                <option value="">Estado Mayor Conjunto (Comandancia en Jefe)</option>
+              </select>
               <button id="btn-crear-usuario" type="button">Crear usuario</button>
             </div>
           </details>
@@ -1598,6 +1619,7 @@
   <script src="/static/js/situacion.js"></script>
   <script src="/static/js/pmo.js"></script>
   <script src="/static/js/tiem.js"></script>
+  <script src="/static/js/conjunto.js"></script>
   <script src="/static/js/doctrina.js"></script>
   <script src="/static/js/estelas.js"></script>
   <script src="/static/js/clima_mapa.js"></script>

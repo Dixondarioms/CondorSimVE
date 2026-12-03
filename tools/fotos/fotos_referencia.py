@@ -72,6 +72,13 @@ UNIDADES = [
     ("modelos", "s300vm", "S-300VM Antey-2500", ["S-300VM Venezuela", "S-300VM Antey-2500", "9A83 launcher"]),
     # clases terrestres sin modelo (la foto es la de la clase)
     ("clases", "infanteria", "Infanteria", ["Venezuelan Army soldiers", "Ejercito Bolivariano soldados", "infantry soldiers rifle"]),
+    ("clases", "columna_irregular", "Columna guerrillera", ["guerrilla fighters column jungle", "irregular armed group fighters", "insurgent fighters rifles forest"]),
+    ("clases", "celula_urbana", "Célula armada urbana", ["armed men urban street clandestine", "urban militants masked armed", "insurgent urban cell"]),
+    ("clases", "grupo_delictivo", "Banda armada", ["armed gang members street", "organized crime armed men", "criminal gang rifles"]),
+    ("clases", "bloqueo_vial", "Bloqueo de vía", ["road blockade burning barricade", "barricade street protest road blocked", "roadblock barricade"]),
+    ("clases", "lancha_irregular", "Lancha artillada irregular", ["smuggler speedboat river", "go-fast boat smuggling", "river patrol boat armed"]),
+    ("clases", "milicia", "Milicia Bolivariana", ["Milicia Bolivariana Venezuela", "Bolivarian Militia soldiers Venezuela", "Venezuelan militia infantry"]),
+    ("clases", "gnb_seguridad", "Guardia Nacional Bolivariana", ["Guardia Nacional Bolivariana", "Venezuelan National Guard soldiers", "Bolivarian National Guard vehicle"]),
     ("clases", "paracaidistas", "Paracaidistas", ["Brazilian Army paratroopers", "paratroopers parachute landing drop zone", "paratroopers exit C-130 static line"]),
     ("clases", "blindado", "Tanque", ["T-72B1 Venezuela", "T-72B1 tank", "T-72B tank"]),
     ("clases", "artilleria", "Artilleria autopropulsada", ["2S19 Msta-S Venezuela", "2S19 Msta-S", "Msta-S howitzer"]),

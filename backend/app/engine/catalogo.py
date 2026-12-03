@@ -70,6 +70,8 @@ class Clase:
     infraestructura: str = ""
     # ---- trafico civil (engine/trafico.py): sin armas ni sensores, del bando neutral ----
     civil: bool = False
+    # ---- exclusividad por bando (ver engine/componentes.py): "azul" = solo la FANB, "rojo" = solo el adversario ----
+    solo_bando: str = ""
 
 
 def _atk(t=1.0, a=1.0, n=1.0):
@@ -84,6 +86,45 @@ CLASES: dict[str, Clase] = {c.id: c for c in [
           1.0, "compania", movilidad="ligera",
           armamento="Infantería entrenada para el salto: embarca en un avión de transporte y se lanza en paracaídas sobre "
                     "la zona elegida. Armas ligeras, morteros y misiles antitanque y antiaéreos portátiles; sin vehículos"),
+    # ---- Guardia Nacional y Milicia Bolivariana (engine/componentes.py) ----
+    Clase("gnb_seguridad", "Seguridad y orden interno (GNB)", "terrestre", "G", "UCIM--", 45, 8, 10, 350,
+          _atk(0.9, 0.2, 0.3), 1.0, "compania", movilidad="pesada",
+          solo_bando="azul",
+          armamento="Compañía de la Guardia Nacional con vehículos ligeros: controla carreteras, puentes y accesos y "
+                    "resguarda la infraestructura; combate como infantería motorizada ligera"),
+    Clase("milicia", "Milicia Nacional Bolivariana (Guardia Territorial)", "terrestre", "G", "UCI---", 25, 8, 8, 200,
+          _atk(0.85, 0.3, 0.3), 0.85, "batallon", movilidad="ligera", solo_bando="azul",
+          armamento="Infantería ligera de reserva: guarnece localidades e instalaciones y sostiene la defensa en "
+                    "profundidad; más lenta y menos resistente que la unidad regular, pero numerosa"),
+    # ---- fuerzas irregulares y desestabilizadoras: solo las puede tener el bando adversario ----
+    Clase("columna_irregular", "Columna guerrillera (fuerza irregular)", "terrestre", "G", "UCIL--", 20, 7, 7, 200,
+          _atk(0.9, 0.25, 0.2), 0.8, "compania", movilidad="ligera", firma=0.6, solo_bando="rojo",
+          armamento="Grupo armado irregular que se mueve por el monte y evita el combate abierto: pequeña firma "
+                    "(se la detecta a menos distancia), poca potencia de fuego y poca resistencia si se la fija"),
+    Clase("celula_urbana", "Célula armada urbana", "terrestre", "G", "UCIL--", 15, 4, 5, 120,
+          _atk(0.6, 0.15, 0.1), 0.6, "equipo", movilidad="ligera", firma=0.4, solo_bando="rojo",
+          armamento="Equipo clandestino en una población: casi indetectable de lejos, hostiga y sabotea; no sostiene "
+                    "un combate"),
+    Clase("grupo_delictivo", "Banda armada (delincuencia organizada)", "terrestre", "G", "UCI---", 35, 5, 6, 250,
+          _atk(0.7, 0.1, 0.1), 0.6, "seccion", movilidad="ligera", firma=0.7, solo_bando="rojo",
+          armamento="Banda con armas cortas y largas que controla un sector urbano o una vía; se dispersa ante la "
+                    "fuerza superior"),
+    Clase("bloqueo_vial", "Bloqueo de vía o toma de instalación", "terrestre", "G", "UCE---", 5, 3, 4, 50,
+          _atk(0.4, 0.0, 0.0), 0.7, "seccion", movilidad="ligera", solo_bando="rojo",
+          armamento="Barricada o toma de un punto crítico por manifestantes violentos o delincuentes: corta la vía y "
+                    "obliga a despejarla; casi sin fuego propio"),
+    Clase("lancha_irregular", "Lancha artillada irregular", "naval", "S", "CPSB--", 60, 4, 8, 400,
+          _atk(0.3, 0.1, 0.4), 0.4, movilidad="naval", firma=0.5, solo_bando="rojo",
+          armamento="Lancha rápida de río o costa para contrabando y hostigamiento: veloz, pequeña y poco blindada"),
+    Clase("avioneta_ilicita", "Aeronave ilícita (avioneta)", "aerea", "A", "MFC---", 280, 0, 5, 1200,
+          _atk(0.0, 0.0, 0.0), 0.3, movilidad="aerea", firma=0.7, solo_bando="rojo",
+          armamento="Avioneta que vuela bajo y sin plan de vuelo para transportar ilícitos: sin armas; hay que "
+                    "interceptarla o inducirla a aterrizar"),
+    Clase("campamento_irregular", "Campamento o refugio irregular", "base", "G", "UUS---", 0, 5, 4, 0,
+          _atk(0.1, 0.0, 0.0), 0.7, "", ("terrestre",), movilidad="fija", stock_max=300.0, reposicion_turno=10.0,
+          solo_bando="rojo",
+          armamento="Refugio oculto con víveres, combustible y municiones de una fuerza irregular; reabastece a sus "
+                    "columnas cercanas. Destruirlo corta su logística"),
     Clase("blindado", "Blindados", "terrestre", "G", "UCA---", 45, 15, 8, 250, _atk(1.25, 0.3, 0.9), 1.15,
           "compania"),
     Clase("artilleria", "Artilleria", "terrestre", "G", "UCFH--", 25, 30, 6, 200, _atk(1.3, 0.1, 1.0), 0.7,
@@ -664,7 +705,7 @@ def como_dict(c: Clase) -> dict:
         "emisor": c.emisor, "escucha_km": c.escucha_km, "interferencia_km": c.interferencia_km, "dron": c.dron,
         "se_consume": c.se_consume, "celula": c.celula, "defensa_aerea": c.defensa_aerea, "stock_max": c.stock_max,
         "reposicion_turno": c.reposicion_turno, "misil": c.misil, "lanza_misiles": c.lanza_misiles,
-        "plazas_aeronaves": c.plazas_aeronaves, "embarcable": c.embarcable, "infraestructura": c.infraestructura, "civil": c.civil,
+        "plazas_aeronaves": c.plazas_aeronaves, "embarcable": c.embarcable, "infraestructura": c.infraestructura, "civil": c.civil, "solo_bando": c.solo_bando,
         "ataque_vs": dict(c.ataque_vs), "defensa": c.defensa,
         "foto": (FOTOS_PROPIAS.get(f"clases:{c.id}") or FOTOS_CLASE.get(c.id) or {}).get("foto"),
         "credito": (FOTOS_PROPIAS.get(f"clases:{c.id}") or FOTOS_CLASE.get(c.id) or {}).get("credito"),

@@ -171,6 +171,9 @@ class Unidad(Base):
     contramedidas: Mapped[int | None] = mapped_column(Integer, nullable=True)
     # IFF de una aeronave (engine/iff.py): encendido por defecto
     iff: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    # componente de la FANB (engine/componentes.py): "ejercito" | "armada" | "aviacion" | "gnb" | "milicia";
+    # vacio = el que corresponde a su clase
+    componente: Mapped[str] = mapped_column(String(20), default="", server_default="")
     despega_hasta: Mapped[float | None] = mapped_column(Float, nullable=True)
     recarga_hasta: Mapped[float | None] = mapped_column(Float, nullable=True)
     # Cóndor: doctrina propia de la unidad (lo que no fija, lo hereda de su bando; engine/doctrina.py)

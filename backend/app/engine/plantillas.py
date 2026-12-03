@@ -14,13 +14,13 @@ import logging
 import os
 import re
 import unicodedata
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
 
 from sqlalchemy.orm import Session
 
-from app.engine import catalogo, relieve
+from app.engine import catalogo, componentes, operaciones, perfil_adversario, relieve
 from app.models.escenario import Escenario
 from app.models.objetivo import Objetivo
 from app.models.unidad import Unidad
@@ -65,6 +65,7 @@ class UnidadPlantilla:
     perfil_vuelo: str | None = None  # aeronaves: "alto" | "medio" | "rasante" (None = el de su clase)
     personal: int | None = None  # efectivos al inicio (None = los de su clase; ver engine/personal.py)
     radio_km: float | None = None  # puentes: tramo que corta su destruccion
+    componente: str = ""  # componente de la FANB (engine/componentes.py); vacio = el de su clase
 
 
 @dataclass(frozen=True)
@@ -120,6 +121,10 @@ class Plantilla:
     practica: bool = False  # ejercicio de practica: el Comandante o el JEM de cada bando manejan el reloj
     # reproduccion de una operacion real (engine/historicas.py): {fecha, resumen, resultado_real, fuentes, ...}
     historia: dict | None = None
+    tipo_operacion: str = ""  # tipo de operacion de la FANB (engine/operaciones.py): fija el plan, las reglas y las fases
+    # perfil del adversario (engine/perfil_adversario.py) y nombre del pais imaginario o del actor no estatal
+    perfil_rojo: str = ""
+    nombre_rojo: str = ""
     # TIEM: quien conduce cada bando, calendario D/H y Problema Militar Operativo de cada bando ({bando: contenido})
     conduce_azul: str = "alumnos"
     conduce_rojo: str = "alumnos"
@@ -313,6 +318,12 @@ def _grupo(nombre, bando, modelo, n, lat, lon, base=None, perfil=None):
                            en_tierra=base is not None, base=base, perfil_vuelo=perfil)
 
 
+def _de(componente, unidad):
+    """La misma unidad de la plantilla, asignada a un componente de la FANB (por ejemplo, interceptores de la Aviación
+    bajo el control operacional del CODAI, o helicópteros de la Aviación del Ejército)."""
+    return replace(unidad, componente=componente)
+
+
 # ---- biblioteca de escenarios para un solo bando de alumnos (el rojo lo conduce el adversario automatico) ----
 _DEFENSA_CENTRAL = Plantilla(
     id="defensa_aerea_central", nombre="Defensa aérea de la región central (contra la IA)",
@@ -328,8 +339,8 @@ _DEFENSA_CENTRAL = Plantilla(
     clima="despejado", hora_inicio_min=300, nacion_azul="venezuela", nacion_rojo="", ia_rojo=True, dia_noche=True,
     unidades=(
         UnidadPlantilla("Base Aérea El Libertador", "azul", "base_aerea", 10.18056, -67.56111),
-        _grupo("Su-30MK2 (alerta)", "azul", "su30", 4, 10.18056, -67.56111, base="Base Aérea El Libertador"),
-        _grupo("F-16 (alerta)", "azul", "f16", 2, 10.18056, -67.56111, base="Base Aérea El Libertador"),
+        _de("codai", _grupo("Su-30MK2 (alerta)", "azul", "su30", 4, 10.18056, -67.56111, base="Base Aérea El Libertador")),
+        _de("codai", _grupo("F-16 (alerta)", "azul", "f16", 2, 10.18056, -67.56111, base="Base Aérea El Libertador")),
         UnidadPlantilla("Radar de montaña (Cordillera de la Costa)", "azul", "radar", 10.33, -67.45),
         UnidadPlantilla("Defensa antiaérea de la base", "azul", "antiaerea", 10.20, -67.53),
         UnidadPlantilla("Igla-S Maracay", "azul", "antiaerea_portatil", 10.17, -67.58),
@@ -439,8 +450,247 @@ _COSTA_ORIENTAL = Plantilla(
     ),
 )
 
-PLANTILLAS: dict[str, Plantilla] = {p.id: p for p in [
-    _DEMO_LLANOS, _DEFENSA_3_ENERO, _ATAQUE_3_ENERO, _DEFENSA_CENTRAL, _INTERDICCION_LLANOS, _COSTA_ORIENTAL]}
+# ---- operaciones conjuntas: los cinco componentes de la FANB bajo un mando unico (engine/componentes.py) ----
+_OPERACION_CONJUNTA = Plantilla(
+    id="operacion_conjunta_fanb", nombre="Operación conjunta FANB: defensa integral de la región central (contra la IA)",
+    descripcion=(
+        "Ejercicio de mando conjunto: el Ejército, la Armada, la Aviación, la Guardia Nacional y la Milicia Bolivariana "
+        "defienden la región Carabobo-Aragua-Litoral Central de un ataque aeronaval anfibio. La Aviación sostiene la "
+        "defensa aeroespacial desde El Libertador, la Armada cubre el litoral y Puerto Cabello con infantería de marina, "
+        "el Ejército maniobra con sus brigadas en el valle, la Guardia Nacional resguarda las plantas eléctrica y de "
+        "combustible y las vías, y la Milicia guarnece las ciudades y libera a las unidades regulares. Cada componente "
+        "tiene su pestaña en el panel izquierdo (CONJUNTO) y el cuadro de mando reúne a los cinco. El bando rojo lo "
+        "conduce el adversario automático. Fuerzas genéricas, sin pretensión de representar a un país real."
+    ),
+    clima="despejado", hora_inicio_min=300, nacion_azul="venezuela", nacion_rojo="", ia_rojo=True, dia_noche=True,
+    tipo_operacion="defensa_integral", perfil_rojo="imaginario",
+    unidades=(
+        # ---- Aviación ----
+        UnidadPlantilla("Base Aérea El Libertador", "azul", "base_aerea", 10.18056, -67.56111),
+        _de("codai", _grupo("Su-30MK2 (alerta)", "azul", "su30", 4, 10.18056, -67.56111, base="Base Aérea El Libertador")),
+        _de("codai", _grupo("F-16 (alerta)", "azul", "f16", 2, 10.18056, -67.56111, base="Base Aérea El Libertador")),
+        _grupo("Mi-35M (apoyo cercano)", "azul", "helo_ataque", 2, 10.18056, -67.56111, base="Base Aérea El Libertador"),
+        _grupo("Drones de reconocimiento AMB", "azul", "uav_reco", 2, 10.18056, -67.56111, base="Base Aérea El Libertador"),
+        UnidadPlantilla("Radar de montaña (Cordillera de la Costa)", "azul", "radar", 10.33, -67.45),
+        UnidadPlantilla("Defensa antiaérea de la base", "azul", "antiaerea", 10.20, -67.53),
+        # ---- Ejército ----
+        _de("ejercito", UnidadPlantilla("Brigada de Infantería Valencia", "azul", "infanteria", 10.17, -68.00, "brigada")),
+        _de("ejercito", UnidadPlantilla("Brigada Blindada Maracay", "azul", "blindado", 10.15, -67.62, "brigada")),
+        _de("ejercito", UnidadPlantilla("Artillería de campaña", "azul", "artilleria", 10.21, -67.64, "batallon")),
+        _de("ejercito", UnidadPlantilla("Batallón de Ingenieros", "azul", "ingenieros", 10.17, -67.95, "batallon")),
+        UnidadPlantilla("Igla-S Maracay", "azul", "antiaerea_portatil", 10.17, -67.58),
+        _de("ejercito", UnidadPlantilla("Guerra electrónica central", "azul", "guerra_electronica", 10.22, -67.48)),
+        _de("ejercito", UnidadPlantilla("Convoy logístico del Ejército", "azul", "transporte", 10.20, -67.68)),
+        _de("ejercito", UnidadPlantilla("Depósito logístico central", "azul", "deposito", 10.25, -67.60)),
+        # ---- Armada ----
+        UnidadPlantilla("Puerto Cabello", "azul", "puerto", 10.48, -68.01),
+        UnidadPlantilla("Patrullero (Puerto Cabello)", "azul", "patrullero", 10.62, -68.05),
+        UnidadPlantilla("Fragata de la Armada", "azul", "fragata", 10.78, -67.85),
+        UnidadPlantilla("Submarino de la Armada", "azul", "submarino", 10.95, -67.50),
+        UnidadPlantilla("Batería costera de misiles", "azul", "lanzador_misiles", 10.50, -67.95),
+        _de("armada", UnidadPlantilla("Infantería de Marina (Puerto Cabello)", "azul", "infanteria", 10.47, -68.00,
+                                      "batallon")),
+        # ---- Guardia Nacional Bolivariana ----
+        UnidadPlantilla("Planta Centro (Morón)", "azul", "termoelectrica", 10.49125, -68.15567),
+        UnidadPlantilla("Refinería El Palito", "azul", "refineria", 10.48087, -68.12201),
+        UnidadPlantilla("Destacamento GNB Puerto Cabello", "azul", "gnb_seguridad", 10.47, -68.06, "compania"),
+        UnidadPlantilla("Comando GNB Autopista Regional del Centro", "azul", "gnb_seguridad", 10.23, -67.82, "batallon"),
+        UnidadPlantilla("Destacamento GNB La Guaira", "azul", "gnb_seguridad", 10.59, -66.93, "compania"),
+        # ---- Milicia Bolivariana ----
+        UnidadPlantilla("Milicia de Maracay", "azul", "milicia", 10.25, -67.57, "batallon"),
+        UnidadPlantilla("Milicia de Valencia", "azul", "milicia", 10.18, -68.02, "batallon"),
+        UnidadPlantilla("Milicia de Puerto Cabello", "azul", "milicia", 10.46, -68.03, "batallon"),
+        UnidadPlantilla("Milicia de la Costa de Aragua", "azul", "milicia", 10.46, -67.77, "compania"),
+        # ---- fuerza atacante (adversario automatico) ----
+        UnidadPlantilla("Portaaviones rojo", "rojo", "portaaviones", 11.80, -67.90),
+        UnidadPlantilla("Destructor de escolta rojo", "rojo", "destructor", 11.50, -68.30),
+        UnidadPlantilla("Buque de desembarco rojo", "rojo", "buque_desembarco", 11.30, -67.95),
+        _grupo("Cazas embarcados 1", "rojo", "caza_embarcado", 4, 11.20, -67.60),
+        _grupo("Cazas embarcados 2", "rojo", "caza_embarcado", 4, 11.80, -67.90, base="Portaaviones rojo"),
+        _grupo("Avión de guerra electrónica rojo", "rojo", "ge_aereo", 1, 11.60, -67.40),
+        _grupo("Drones armados rojos", "rojo", "uav_armado", 2, 11.10, -67.90),
+    ),
+    objetivos=(
+        ObjetivoPlantilla("azul", "proteger", "Mantener operativa El Libertador (Aviación)", 30,
+                          unidad="Base Aérea El Libertador", hasta_turno=8),
+        ObjetivoPlantilla("azul", "proteger", "Mantener Puerto Cabello (Armada)", 25, unidad="Puerto Cabello", hasta_turno=8),
+        ObjetivoPlantilla("azul", "proteger", "Mantener Valencia (Ejército)", 20,
+                          unidad="Brigada de Infantería Valencia", hasta_turno=8),
+        ObjetivoPlantilla("azul", "proteger", "Resguardar Planta Centro (Guardia Nacional)", 20,
+                          unidad="Planta Centro (Morón)", hasta_turno=8),
+        ObjetivoPlantilla("azul", "proteger", "Resguardar la refinería El Palito (Guardia Nacional)", 15,
+                          unidad="Refinería El Palito", hasta_turno=8),
+        ObjetivoPlantilla("azul", "proteger", "Sostener Maracay (Milicia)", 15, unidad="Milicia de Maracay", hasta_turno=8),
+        ObjetivoPlantilla("azul", "destruir", "Hundir el portaaviones", 40, unidad="Portaaviones rojo"),
+        ObjetivoPlantilla("azul", "destruir", "Hundir el buque de desembarco", 30, unidad="Buque de desembarco rojo"),
+        ObjetivoPlantilla("rojo", "destruir", "Neutralizar El Libertador", 40, unidad="Base Aérea El Libertador"),
+        ObjetivoPlantilla("rojo", "destruir", "Dejar sin energía la región: Planta Centro", 25, unidad="Planta Centro (Morón)"),
+        ObjetivoPlantilla("rojo", "destruir", "Cortar el combustible: refinería El Palito", 20, unidad="Refinería El Palito"),
+        ObjetivoPlantilla("rojo", "destruir", "Neutralizar Puerto Cabello", 25, unidad="Puerto Cabello"),
+    ),
+)
+
+_AZUL_CENTRO = tuple(u for u in _OPERACION_CONJUNTA.unidades if u.bando == "azul")
+_ESTADO_MAYOR = (
+    "Cada componente tiene su pestaña (CONJUNTO) y su cometido dentro del plan que fija la Comandancia en Jefe: unos "
+    "actúan en conjunto y otros por su cuenta, según su responsabilidad. "
+)
+
+# ---- ejercicio conjunto: la FANB contra una fuerza de oposicion imaginaria, con organizacion propia ----
+_EJERCICIO_CONJUNTO = Plantilla(
+    id="ejercicio_conjunto_fanb", nombre="Ejercicio conjunto FANB contra una fuerza de oposición imaginaria",
+    descripcion=(
+        "Adiestramiento de los cinco componentes de la FANB bajo un mando único. La fuerza de oposición (OPFOR) es "
+        "imaginaria y tiene su propia organización —fuerzas terrestres, navales y aéreas adversarias—, distinta de la "
+        "FANB: desembarca cerca de Morón con infantería, blindados y artillería, con apoyo de una fragata, un buque de "
+        "desembarco, cazas y helicópteros. " + _ESTADO_MAYOR + "Ejercicio de práctica: el alumno maneja el reloj."),
+    clima="despejado", hora_inicio_min=360, nacion_azul="venezuela", nacion_rojo="", ia_rojo=True,
+    tipo_operacion="ejercicio_conjunto", practica=True, perfil_rojo="imaginario",
+    unidades=_AZUL_CENTRO + (
+        UnidadPlantilla("Infantería de oposición", "rojo", "infanteria", 10.43, -68.27, "batallon"),
+        UnidadPlantilla("Batallón mecanizado de oposición", "rojo", "blindado", 10.40, -68.23, "batallon"),
+        UnidadPlantilla("Artillería de oposición", "rojo", "artilleria", 10.38, -68.26, "batallon"),
+        UnidadPlantilla("Antiaérea de oposición", "rojo", "antiaerea_portatil", 10.41, -68.25),
+        UnidadPlantilla("Fragata de oposición", "rojo", "fragata", 10.95, -68.20),
+        UnidadPlantilla("Buque de desembarco de oposición", "rojo", "buque_desembarco", 10.75, -68.30),
+        _grupo("Cazas de oposición", "rojo", "caza_embarcado", 4, 11.30, -68.00),
+        _grupo("Helicópteros de oposición", "rojo", "helo_ataque", 2, 10.80, -68.25),
+    ),
+    objetivos=(
+        ObjetivoPlantilla("rojo", "ocupar", "Tomar Morón y su central eléctrica", 40, lat=10.49, lon=-68.19, radio_km=6,
+                          turnos_requeridos=2),
+        ObjetivoPlantilla("rojo", "destruir", "Neutralizar la refinería El Palito", 20, unidad="Refinería El Palito"),
+        ObjetivoPlantilla("azul", "proteger", "Resguardar Planta Centro (Guardia Nacional)", 25,
+                          unidad="Planta Centro (Morón)", hasta_turno=8),
+        ObjetivoPlantilla("azul", "proteger", "Mantener Puerto Cabello (Armada)", 20, unidad="Puerto Cabello", hasta_turno=8),
+        ObjetivoPlantilla("azul", "destruir", "Destruir el buque de desembarco de oposición", 30,
+                          unidad="Buque de desembarco de oposición"),
+        ObjetivoPlantilla("azul", "destruir", "Detener al batallón mecanizado de oposición", 30,
+                          unidad="Batallón mecanizado de oposición"),
+    ),
+)
+
+# ---- orden interno: bloqueos y bandas en el corredor Valencia - Maracay; lidera la Guardia Nacional ----
+_ORDEN_INTERNO = Plantilla(
+    id="orden_interno_fanb", nombre="Orden interno: bloqueos y bandas en el corredor Valencia-Maracay (contra la IA)",
+    descripcion=(
+        "Operación de orden interno y control del orden público: bandas armadas toman la autopista y rodean una "
+        "instalación estratégica mientras se levantan bloqueos de vía. Lidera la Guardia Nacional con el apoyo del "
+        "Ejército y la Milicia; la Aviación vigila con drones y la Armada asegura el puerto. El adversario es la "
+        "delincuencia organizada, sin unidades de guerra convencional, y la fuerza pública actúa con fuego restringido "
+        "(solo contra elementos identificados). " + _ESTADO_MAYOR + "Fuerzas genéricas, sin pretensión de representar "
+        "a un país real."),
+    clima="nublado", hora_inicio_min=360, nacion_azul="venezuela", nacion_rojo="", ia_rojo=True,
+    tipo_operacion="orden_interno", perfil_rojo="no_estatal", nombre_rojo="Banda delictiva organizada",
+    unidades=(
+        UnidadPlantilla("Comando GNB Valencia", "azul", "gnb_seguridad", 10.17, -68.00, "batallon"),
+        UnidadPlantilla("Comando GNB Autopista Regional del Centro", "azul", "gnb_seguridad", 10.24, -67.85, "batallon"),
+        UnidadPlantilla("Destacamento GNB Maracay", "azul", "gnb_seguridad", 10.24, -67.60, "compania"),
+        UnidadPlantilla("Destacamento GNB Puerto Cabello", "azul", "gnb_seguridad", 10.47, -68.06, "compania"),
+        UnidadPlantilla("Planta Centro (Morón)", "azul", "termoelectrica", 10.49125, -68.15567),
+        UnidadPlantilla("Refinería El Palito", "azul", "refineria", 10.48087, -68.12201),
+        _de("ejercito", UnidadPlantilla("Compañía de reconocimiento", "azul", "reconocimiento", 10.20, -67.75, "compania")),
+        _de("ejercito", UnidadPlantilla("Batallón de infantería (reserva móvil)", "azul", "infanteria", 10.19, -67.95,
+                                        "batallon")),
+        UnidadPlantilla("Milicia de Valencia", "azul", "milicia", 10.18, -68.02, "batallon"),
+        UnidadPlantilla("Milicia de Maracay", "azul", "milicia", 10.25, -67.57, "batallon"),
+        UnidadPlantilla("Base Aérea El Libertador", "azul", "base_aerea", 10.18056, -67.56111),
+        _grupo("Drones de vigilancia AMB", "azul", "uav_reco", 2, 10.18056, -67.56111, base="Base Aérea El Libertador"),
+        _grupo("Mi-17 (transporte de refuerzos)", "azul", "helo_transporte", 2, 10.18056, -67.56111,
+               base="Base Aérea El Libertador"),
+        UnidadPlantilla("Radar de vigilancia del CODAI", "azul", "radar", 10.33, -67.45),
+        UnidadPlantilla("Puerto Cabello", "azul", "puerto", 10.48, -68.01),
+        _de("armada", UnidadPlantilla("Infantería de Marina (seguridad del puerto)", "azul", "infanteria", 10.47, -68.00,
+                                      "compania")),
+        UnidadPlantilla("Bloqueo de la autopista (Los Guayos)", "rojo", "bloqueo_vial", 10.19, -67.93, "seccion"),
+        UnidadPlantilla("Bloqueo de la autopista (La Encrucijada)", "rojo", "bloqueo_vial", 10.24, -67.77, "seccion"),
+        UnidadPlantilla("Bloqueo de acceso a Morón", "rojo", "bloqueo_vial", 10.47, -68.17, "seccion"),
+        UnidadPlantilla("Banda armada del sector sur", "rojo", "grupo_delictivo", 10.15, -67.96, "seccion"),
+        UnidadPlantilla("Banda armada del sector este", "rojo", "grupo_delictivo", 10.26, -67.52, "seccion"),
+        UnidadPlantilla("Banda que rodea Planta Centro", "rojo", "grupo_delictivo", 10.50, -68.14, "seccion"),
+    ),
+    objetivos=(
+        ObjetivoPlantilla("azul", "proteger", "Resguardar Planta Centro (Guardia Nacional)", 30,
+                          unidad="Planta Centro (Morón)", hasta_turno=10),
+        ObjetivoPlantilla("azul", "proteger", "Resguardar la refinería El Palito (Guardia Nacional)", 20,
+                          unidad="Refinería El Palito", hasta_turno=10),
+        ObjetivoPlantilla("azul", "neutralizar", "Despejar la autopista en Los Guayos", 15,
+                          unidad="Bloqueo de la autopista (Los Guayos)"),
+        ObjetivoPlantilla("azul", "neutralizar", "Despejar la autopista en La Encrucijada", 15,
+                          unidad="Bloqueo de la autopista (La Encrucijada)"),
+        ObjetivoPlantilla("azul", "neutralizar", "Liberar el acceso a Morón", 15, unidad="Bloqueo de acceso a Morón"),
+        ObjetivoPlantilla("azul", "neutralizar", "Desarticular la banda que rodea Planta Centro", 20,
+                          unidad="Banda que rodea Planta Centro"),
+        ObjetivoPlantilla("rojo", "destruir", "Tomar o sabotear Planta Centro", 40, unidad="Planta Centro (Morón)"),
+        ObjetivoPlantilla("rojo", "ocupar", "Mantener cortada la autopista", 30, lat=10.22, lon=-67.85, radio_km=8,
+                          turnos_requeridos=3),
+    ),
+)
+
+# ---- antiguerrilla: columnas irregulares y su logistica en el piedemonte de Apure; lidera el Ejercito ----
+_ANTIGUERRILLA = Plantilla(
+    id="antiguerrilla_fanb", nombre="Antiguerrilla en Apure: columnas irregulares y su logística (contra la IA)",
+    descripcion=(
+        "Operación antiguerrilla en el sur de Apure: cuatro columnas irregulares con sus campamentos, una lancha de "
+        "abastecimiento por el río y una célula clandestina que hostiga el depósito de Guasdualito. Lidera el "
+        "Ejército con helicópteros y drones de la Aviación; la Guardia Nacional controla pasos y carreteras, la "
+        "infantería de marina vigila el río y la Milicia guarnece las poblaciones. El adversario son fuerzas "
+        "irregulares, que evitan el combate abierto, tienen poca firma y se abastecen desde campamentos ocultos: cortar "
+        "su logística pesa tanto como destruirlas. Fuego restringido para la FANB. " + _ESTADO_MAYOR + "Fuerzas "
+        "genéricas, sin pretensión de representar a un país real."),
+    clima="despejado", hora_inicio_min=300, nacion_azul="venezuela", nacion_rojo="", ia_rojo=True, dia_noche=True,
+    tipo_operacion="antiguerrilla", perfil_rojo="no_estatal", nombre_rojo="Grupo armado irregular",
+    unidades=(
+        UnidadPlantilla("Brigada de Infantería de Selva", "azul", "infanteria", 7.30, -70.70, "brigada"),
+        UnidadPlantilla("Batallón de Cazadores", "azul", "infanteria", 7.18, -70.55, "batallon"),
+        UnidadPlantilla("Reconocimiento del Ejército", "azul", "reconocimiento", 7.12, -70.62, "seccion"),
+        UnidadPlantilla("Artillería de campaña", "azul", "artilleria", 7.28, -70.66, "batallon"),
+        UnidadPlantilla("Batallón de Ingenieros", "azul", "ingenieros", 7.26, -70.74, "compania"),
+        UnidadPlantilla("Convoy logístico", "azul", "transporte", 7.27, -70.72),
+        UnidadPlantilla("Depósito Guasdualito", "azul", "deposito", 7.25, -70.74),
+        UnidadPlantilla("Aeropuerto de Guasdualito", "azul", "base_aerea", 7.2333, -70.7333),
+        _de("ejercito", _grupo("Mi-35M (Aviación del Ejército)", "azul", "helo_ataque", 2, 7.2333, -70.7333,
+                               base="Aeropuerto de Guasdualito")),
+        _de("ejercito", _grupo("Mi-17 (Aviación del Ejército, transporte de tropas)", "azul", "helo_transporte", 2,
+                               7.2333, -70.7333, base="Aeropuerto de Guasdualito")),
+        UnidadPlantilla("Radar de vigilancia fronteriza del CODAI", "azul", "radar", 7.30, -70.60),
+        _grupo("Drones de reconocimiento", "azul", "uav_reco", 2, 7.2333, -70.7333, base="Aeropuerto de Guasdualito"),
+        _grupo("Super Tucano (ataque ligero)", "azul", "a29", 2, 7.2333, -70.7333, base="Aeropuerto de Guasdualito"),
+        UnidadPlantilla("Destacamento GNB de frontera 1", "azul", "gnb_seguridad", 7.15, -70.78, "compania"),
+        UnidadPlantilla("Destacamento GNB de frontera 2", "azul", "gnb_seguridad", 7.08, -70.52, "compania"),
+        UnidadPlantilla("Puesto GNB en el puente", "azul", "gnb_seguridad", 7.22, -70.68, "seccion"),
+        _de("armada", UnidadPlantilla("Infantería de Marina fluvial", "azul", "infanteria", 7.10, -70.72, "compania")),
+        UnidadPlantilla("Milicia de Guasdualito", "azul", "milicia", 7.24, -70.76, "batallon"),
+        UnidadPlantilla("Milicia de La Victoria", "azul", "milicia", 7.20, -70.40, "compania"),
+        UnidadPlantilla("Columna irregular Norte", "rojo", "columna_irregular", 7.02, -70.50, "compania"),
+        UnidadPlantilla("Columna irregular Sur", "rojo", "columna_irregular", 6.88, -70.82, "compania"),
+        UnidadPlantilla("Columna irregular Este", "rojo", "columna_irregular", 7.00, -70.20, "compania"),
+        UnidadPlantilla("Columna irregular de montaña", "rojo", "columna_irregular", 6.85, -70.55, "compania"),
+        UnidadPlantilla("Campamento irregular Alfa", "rojo", "campamento_irregular", 6.93, -70.60),
+        UnidadPlantilla("Campamento irregular Bravo", "rojo", "campamento_irregular", 6.90, -70.30),
+        UnidadPlantilla("Lancha de abastecimiento irregular", "rojo", "lancha_irregular", 7.06, -70.66),
+        UnidadPlantilla("Célula clandestina de Guasdualito", "rojo", "celula_urbana", 7.27, -70.70, "equipo"),
+    ),
+    objetivos=(
+        ObjetivoPlantilla("azul", "destruir", "Destruir la columna irregular Norte", 20, unidad="Columna irregular Norte"),
+        ObjetivoPlantilla("azul", "destruir", "Destruir la columna irregular Sur", 20, unidad="Columna irregular Sur"),
+        ObjetivoPlantilla("azul", "destruir", "Destruir la columna irregular Este", 20, unidad="Columna irregular Este"),
+        ObjetivoPlantilla("azul", "destruir", "Cortar la logística: campamento Alfa", 20, unidad="Campamento irregular Alfa"),
+        ObjetivoPlantilla("azul", "destruir", "Cortar la logística: campamento Bravo", 20, unidad="Campamento irregular Bravo"),
+        ObjetivoPlantilla("azul", "neutralizar", "Cortar el abastecimiento por el río", 15,
+                          unidad="Lancha de abastecimiento irregular"),
+        ObjetivoPlantilla("azul", "proteger", "Mantener el depósito de Guasdualito", 25, unidad="Depósito Guasdualito",
+                          hasta_turno=16),
+        ObjetivoPlantilla("rojo", "destruir", "Hostigar y destruir el depósito de Guasdualito", 30,
+                          unidad="Depósito Guasdualito"),
+        ObjetivoPlantilla("rojo", "destruir", "Emboscar el convoy logístico", 20, unidad="Convoy logístico"),
+    ),
+)
+
+PLANTILLAS: dict[str, Plantilla] = {p.id: (replace(p, tipo_operacion=operaciones.POR_PLANTILLA[p.id])
+                                           if p.id in operaciones.POR_PLANTILLA else p) for p in [
+    _DEMO_LLANOS, _DEFENSA_3_ENERO, _ATAQUE_3_ENERO, _DEFENSA_CENTRAL, _INTERDICCION_LLANOS, _COSTA_ORIENTAL,
+    _OPERACION_CONJUNTA, _EJERCICIO_CONJUNTO, _ORDEN_INTERNO, _ANTIGUERRILLA]}
 
 
 def obtener(plantilla_id: str) -> Plantilla | None:
@@ -472,6 +722,10 @@ def crear_desde_plantilla(db: Session, plantilla_id: str) -> Escenario:
         esc.trafico_json = json.dumps(p.trafico)
     if p.doctrina:
         esc.doctrina_json = json.dumps(p.doctrina)
+    if p.perfil_rojo in perfil_adversario.PERFILES:
+        perfil_adversario.fijar(esc, p.perfil_rojo, p.nacion_rojo, p.nombre_rojo)
+    if p.tipo_operacion in operaciones.OPERACIONES:  # lo que la plantilla no fija lo pone el tipo de operacion
+        operaciones.aplicar(esc, p.tipo_operacion, doctrina=not p.doctrina, fases=not p.fases)
     db.add(esc)
     db.flush()
     from app.models.zona import Zona  # importacion tardia: evita el ciclo con los modelos
@@ -506,6 +760,7 @@ def crear_desde_plantilla(db: Session, plantilla_id: str) -> Escenario:
         if u.perfil_vuelo and u.perfil_vuelo in relieve.perfiles_permitidos(unidad):
             unidad.perfil_vuelo = u.perfil_vuelo
         unidad.personal, unidad.radio_km = u.personal, u.radio_km
+        unidad.componente = u.componente if u.componente in componentes.registro(u.bando) else ""
         for campo in ("combustible", "municion", "stock_combustible", "stock_municion"):
             valor = getattr(u, campo)
             if valor is not None:
@@ -632,6 +887,8 @@ def serializar_escenario(db: Session, esc: Escenario, nombre: str, descripcion: 
             d["perfil_vuelo"] = u.perfil_vuelo
         if u.personal is not None:
             d["personal"] = int(u.personal)
+        if u.componente:
+            d["componente"] = u.componente
         if u.radio_km is not None:
             d["radio_km"] = round(float(u.radio_km), 3)
         if con_estado:
@@ -669,6 +926,8 @@ def serializar_escenario(db: Session, esc: Escenario, nombre: str, descripcion: 
         "con_estado": bool(con_estado), "clima": esc.clima, "hora_inicio_min": esc.hora_inicio_min,
         "nacion_azul": esc.nacion_azul or "", "nacion_rojo": esc.nacion_rojo or "",
         "ia_azul": bool(esc.ia_azul), "ia_rojo": bool(esc.ia_rojo), "dia_noche": bool(esc.dia_noche),
+        "tipo_operacion": esc.tipo_operacion or "",
+        "perfil_rojo": esc.perfil_rojo or "", "nombre_rojo": esc.nombre_rojo or "",
         "ia_nivel": esc.ia_nivel or "normal", "enlace_datos": bool(esc.enlace_datos), "practica": bool(esc.practica), "historia": esc.historia, "doctrina": json.loads(esc.doctrina_json) if esc.doctrina_json else None,
         "conduce_azul": esc.conduce_azul or "alumnos", "conduce_rojo": esc.conduce_rojo or "alumnos",
         "fecha_inicio": esc.fecha_inicio, "turno_h": esc.turno_h, "turno_final": esc.turno_final,
@@ -715,6 +974,9 @@ def desde_dict(datos: dict) -> Plantilla:
             raise PlantillaInvalida(f"Clase de unidad desconocida: {clase!r}")
         if d.get("bando") not in ("azul", "rojo", "neutral"):
             raise PlantillaInvalida("Bando de unidad invalido")
+        motivo = componentes.error_de_exclusividad(clase, d["bando"])
+        if motivo:
+            raise PlantillaInvalida(motivo)
         nombre_u = str(d.get("nombre") or "").strip()
         if not nombre_u or nombre_u in vistos:
             raise PlantillaInvalida("Nombres de unidad vacios o repetidos")
@@ -738,6 +1000,7 @@ def desde_dict(datos: dict) -> Plantilla:
             en_tierra=bool(d.get("en_tierra")), base=d.get("base") or None,
             perfil_vuelo=d.get("perfil_vuelo") if d.get("perfil_vuelo") in relieve.PERFILES else None,
             personal=_entero_opcional(d.get("personal")), radio_km=_radio_opcional(d.get("radio_km")),
+            componente=d.get("componente") if d.get("componente") in componentes.registro(d["bando"]) else "",
         ))
     objetivos: list[ObjetivoPlantilla] = []
     for d in datos.get("objetivos") or []:
@@ -791,6 +1054,9 @@ def desde_dict(datos: dict) -> Plantilla:
         enlace_datos=bool(datos.get("enlace_datos")),
         practica=bool(datos.get("practica")),
         historia=datos.get("historia") if isinstance(datos.get("historia"), dict) else None,
+        tipo_operacion=datos.get("tipo_operacion") if datos.get("tipo_operacion") in operaciones.OPERACIONES else "",
+        perfil_rojo=datos.get("perfil_rojo") if datos.get("perfil_rojo") in perfil_adversario.PERFILES else "",
+        nombre_rojo=str(datos.get("nombre_rojo") or "")[:perfil_adversario.MAX_NOMBRE],
     )
 
 

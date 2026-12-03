@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse
 
 from app import auth, schemas, state
-from app.engine import armas, asw, catalogo, clima, fichas_armas, misiones, ota
+from app.engine import armas, asw, catalogo, clima, componentes, fichas_armas, misiones, operaciones, ota, perfil_adversario, territorio
 from app.engine import minas as minas_lib
 from app.engine import misiles as misiles_lib
 from app.engine import defensa_aerea
@@ -10,6 +10,21 @@ from app.engine import fotos_usuario, modelos_usuario
 from app.models.usuario import Usuario
 
 router = APIRouter(prefix="/api", tags=["catalogo"])
+
+
+@router.get("/componentes")
+def obtener_componentes(_: Usuario = Depends(auth.usuario_actual)):
+    """Componentes de la FANB (Ejército, Armada, Aviación, Guardia Nacional y Milicia) con sus familias de unidades."""
+    return {"componentes": componentes.publico(), "adversario": componentes.publico_adversario(),
+            "cadena_de_mando": list(componentes.CADENA_DE_MANDO), "redi": territorio.publico(),
+            "perfil_adversario": perfil_adversario.publico()}
+
+
+@router.get("/operaciones")
+def obtener_operaciones(_: Usuario = Depends(auth.usuario_actual)):
+    """Tipos de operación (orden interno, antiguerrilla, ejercicio conjunto…) con el cometido de cada componente."""
+    return {"operaciones": operaciones.publico(), "mando": operaciones.MANDO,
+            "roles": operaciones.NOMBRE_ROL, "modos": operaciones.NOMBRE_MODO}
 
 
 @router.get("/catalogo")

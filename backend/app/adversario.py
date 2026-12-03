@@ -26,6 +26,10 @@ Conducta (didactica y legible, no optima):
     enemigas se ataca primero con las aeronaves que pueden llevar misiles antirradiacion (si estan en tierra salen con
     esa carga; si la bateria alcanza mas lejos que esos misiles, entran rasantes, escondidas por el relieve) y con su
     guerra electronica interfiriendola. Suprimida esa defensa, sus objetivos quedan libres para el resto.
+
+Cada componente tiene ademas su conducta (engine/perfil_adversario.py): las fuerzas irregulares solo atacan con clara
+superioridad (emboscada) y se repliegan a su campamento ante una fuerza superior; la delincuencia organizada evade a
+las fuerzas de seguridad. Las convencionales maniobran con el nivel del director.
 """
 
 import logging
@@ -40,7 +44,8 @@ from app.engine import aeronaves as aeronaves_mod
 from app.engine import armas as armas_mod
 from app.engine import sistemas as sistemas_mod
 from app.engine import balisticos as balisticos_mod
-from app.engine import catalogo, defensa_aerea, geo, relieve
+from app.engine import catalogo, componentes, defensa_aerea, geo, relieve
+from app.engine import perfil_adversario
 from app.engine import guerra_electronica as ge_mod
 from app.engine import misiles as misiles_mod
 from app.engine import rutas as rutas_mod
@@ -295,6 +300,43 @@ class _Turno:
                 return (b.lat, b.lon)
         return None
 
+    def perfil(self, u) -> dict:
+        """Parametros de la IA para esta unidad: el nivel del director con la conducta de su componente."""
+        return perfil_adversario.ajustar_nivel(self.nivel, componentes.de_unidad(u))
+
+    def replegarse_ante_amenaza(self, u, n) -> bool:
+        """Conducta irregular o de evasion: ante una fuerza enemiga visible que puede batirla, cerca y superior, la
+        unidad se repliega a un refugio propio (campamento, deposito) mas lejos del enemigo, o se aleja de el. En su
+        refugio se queda oculta. True si decidio replegarse (no ataca este turno)."""
+        radio = n.get("repliegue_km") or 0
+        if not radio:
+            return False
+        amenazas = []
+        for e in self.enemigos:
+            # solo lo que se ve de el: su clase (no su fuerza ni su modelo)
+            if catalogo.obtener(e.clase, e.tipo).ataque_vs.get(tipo_efectivo(u), 0) <= 0:
+                continue
+            d = geo.distancia_km(u.lat, u.lon, e.lat, e.lon)
+            if d <= radio:
+                amenazas.append((d, e))
+        if not amenazas:
+            return False
+        d, e = min(amenazas, key=lambda x: x[0])
+        if u.municion > 0 and self.relacion(u, e) >= n["relacion"]:
+            return False  # superioridad local: emboscada (la decide terrestre)
+        refugios = [b for b in self.propias if b.tipo == "base" and b is not u
+                    and geo.distancia_km(b.lat, b.lon, e.lat, e.lon) > d + 5]
+        r = min(refugios, key=lambda b: geo.distancia_km(u.lat, u.lon, b.lat, b.lon), default=None)
+        if r is not None and u.tipo != "naval":
+            if geo.distancia_km(u.lat, u.lon, r.lat, r.lon) <= 2:
+                return True  # ya en su refugio: se queda oculta
+            if self.mover(u, r.lat, r.lon):
+                return True
+        lat, lon = geo.destino(u.lat, u.lon, _rumbo(e.lat, e.lon, u.lat, u.lon), max(10.0, radio))
+        if u.tipo == "naval" and self.terreno is not None and self.terreno.clase(lat, lon) != "agua":
+            return False
+        return self.mover(u, lat, lon)
+
     def amenazas(self):
         """Defensas antiaereas y cazas enemigos visibles con el alcance de su clase (lo que se puede saber de ellos);
         de un sistema de defensa aerea identificado (Buk, Pechora...) se conoce su alcance real. Tambien la defensa aerea
@@ -530,17 +572,20 @@ class _Turno:
             return  # sensores, defensa antiaerea (dispara sola) y apoyos: en posicion
         if not any(catalogo.perfil(u).ataque_vs.values()):
             return
+        n = self.perfil(u)
+        if self.replegarse_ante_amenaza(u, n):
+            return
         if (u.combustible < REABASTECER or u.municion < REABASTECER) and self.reabastecer(u):
             return
         blanco = self.mejor_blanco(u, u.alcance_km)
-        if blanco and u.municion > 0 and self.relacion(u, blanco) >= self.nivel["relacion"]:
+        if blanco and u.municion > 0 and self.relacion(u, blanco) >= n["relacion"]:
             if self.ordenar(u, tipo="atacar", objetivo_unidad_id=blanco.id):
                 return
         if self.ir_a_objetivo(u):
             return
         blanco = self.mejor_blanco(u)
-        if blanco and self.relacion(u, blanco) >= self.nivel["relacion"] and geo.distancia_km(u.lat, u.lon, blanco.lat, blanco.lon) < self.nivel["persecucion_km"]:
-            lat, lon = _punto_a_distancia(u, blanco.lat, blanco.lon, u.alcance_km * self.nivel["aproximacion"])
+        if blanco and self.relacion(u, blanco) >= n["relacion"] and geo.distancia_km(u.lat, u.lon, blanco.lat, blanco.lon) < n["persecucion_km"]:
+            lat, lon = _punto_a_distancia(u, blanco.lat, blanco.lon, u.alcance_km * n["aproximacion"])
             self.mover(u, lat, lon)
 
     def ir_a_objetivo(self, u) -> bool:
@@ -624,8 +669,11 @@ class _Turno:
             return self.convoy(u)
         if misiles_mod.lanza(u) and self.salva(u):
             return
+        n = self.perfil(u)
+        if self.replegarse_ante_amenaza(u, n):
+            return
         blanco = self.mejor_blanco(u, u.alcance_km)
-        if blanco and u.municion > 0 and self.ordenar(u, tipo="atacar", objetivo_unidad_id=blanco.id):
+        if blanco and u.municion > 0 and (not n.get("repliegue_km") or self.relacion(u, blanco) >= n["relacion"])                 and self.ordenar(u, tipo="atacar", objetivo_unidad_id=blanco.id):
             return
         if catalogo.opera_aeronaves(u):
             return self.base(u)

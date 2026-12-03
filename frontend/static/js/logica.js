@@ -1343,6 +1343,11 @@
     if (bando === "neutral") return "Neutrales (tráfico civil y países ajenos)";
     const base = bando === "azul" ? "Azul" : "Rojo";
     const n = nacionDe(bando, esc, naciones);
+    // pais imaginario o actor no estatal con el nombre que eligio el director (engine/perfil_adversario.py)
+    if (bando === "rojo" && esc && ["imaginario", "no_estatal"].includes(esc.perfil_rojo)) {
+      const nombre = (esc.nombre_rojo || "").trim() || (n ? n.nombre : esc.perfil_rojo === "no_estatal" ? "Grupo armado irregular" : "País Rojo (ficticio)");
+      return `${base} (${nombre})`;
+    }
     return n ? `${base} (${n.nombre})` : base;
   }
 
