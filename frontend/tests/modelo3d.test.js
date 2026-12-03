@@ -131,3 +131,18 @@ test("cada sprite tiene sus 24 rumbos en disco y las unidades de superficie llev
   assert.equal((buque.html.match(/<img /g) || []).length, 1); // sin formacion
   assert.match(buque.html, /<ellipse cx="0" cy="0"[^>]*rgba\(239,35,60/);
 });
+
+test("los modelos de la misma familia usan la imagen del modelo 3D real", () => {
+  assert.equal(M.spritePara({ modelo: "su35", clase: "caza" }), "su30");
+  assert.equal(M.spritePara({ modelo: "j16", clase: "caza" }), "su30");
+  assert.equal(M.spritePara({ modelo: "p8a", clase: "ataque" }), "b737");
+  assert.equal(M.spritePara({ modelo: "gerald_ford", clase: "portaaviones" }), "nimitz");
+  assert.equal(M.spritePara({ modelo: "mig21", clase: "caza" }), null);  // sin parecido: sigue con su malla
+});
+
+test("de muy cerca la imagen del modelo no se amplia hasta verse borrosa", () => {
+  const d = M.disposicion({ modelo: "nimitz", rumbo: 0, n: 1, base: 400 });
+  assert.ok(d.imagenes[0].lado <= 160 * 1.6 + 1);
+  const chico = M.disposicion({ modelo: "f16", rumbo: 0, n: 1, base: 50 });
+  assert.ok(chico.imagenes[0].lado < 160);  // de lejos no cambia nada
+});

@@ -1583,14 +1583,18 @@
 
   /** Factor de tamaño de miniaturas y simbolos: 0,35 de lejos (pais entero), 1 hacia el zoom 10, hasta 1,5 de cerca. */
   function escalaUnidad(zoom) {
-    return Math.max(0.35, Math.min(1.5, 0.75 + 0.15 * (zoom - 8)));
+    if (zoom <= 8) return Math.max(0.35, 0.75 + 0.15 * (zoom - 8));
+    // de cerca crecen de verdad (30 % por nivel de zoom, mientras el mapa se duplica): al acercarse se nota; el tope
+    // deja la miniatura en unos 150 px, lo que dan las imagenes de los modelos 3D (160 px) sin verse borrosas
+    return Math.min(ESCALA_MAX, 0.75 * 1.3 ** (zoom - 8));
   }
+  const ESCALA_MAX = 2.6;
 
   /** Factor de tamaño de las aeronaves en vuelo: de cerca (zoom 10 o mas) como las demas unidades; de lejos se achican
    * mas rapido (0,65 en el zoom 8, 0,45 en el 7, hasta 0,28), porque en un ataque hay decenas de grupos juntos. */
   function escalaAeronave(zoom) {
     if (zoom >= 10) return escalaUnidad(zoom);
-    return Math.max(0.28, escalaUnidad(10) - 0.2 * (10 - zoom));
+    return Math.max(0.28, escalaUnidad(10) - 0.3 * (10 - zoom));
   }
 
   /** Siluetas que dibuja un grupo aereo: la formacion completa de cerca, hasta 2 en el zoom 8 y una sola mas lejos

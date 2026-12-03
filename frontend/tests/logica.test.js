@@ -91,8 +91,9 @@ test("turnosReproducibles descarta el turno en curso (sin instantanea)", () => {
 test("escalaUnidad: las unidades se achican de lejos y crecen de cerca, dentro de un rango legible", () => {
   assert.equal(L.escalaUnidad(3), 0.35);
   assert.ok(L.escalaUnidad(6) < L.escalaUnidad(8) && L.escalaUnidad(8) < L.escalaUnidad(10));
-  assert.ok(Math.abs(L.escalaUnidad(10) - 1.05) < 1e-9);
-  assert.equal(L.escalaUnidad(18), 1.5);
+  assert.ok(Math.abs(L.escalaUnidad(10) - 0.75 * 1.3 ** 2) < 1e-9);  // de cerca crece 30 % por nivel de zoom
+  assert.ok(L.escalaUnidad(12) / L.escalaUnidad(11) > 1.29);
+  assert.equal(L.escalaUnidad(18), 2.6);  // tope: las imagenes de 160 px no se ven borrosas
   assert.ok(L.ZOOM_ROTULOS < L.ZOOM_ALCANCES);
 });
 

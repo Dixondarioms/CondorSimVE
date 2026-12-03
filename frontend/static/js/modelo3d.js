@@ -435,28 +435,30 @@
   //          buques se agrandan para que se vean en el mapa;
   //   suelo: unidad de superficie (una sola imagen, sin formacion); modelos y clases: unidades que usan el sprite.
   const SPRITES = {
-    f16: { marco: 9.6, modelos: ["f16_b70"] },
-    su30: { marco: 14 },
+    // `modelos`: tambien los de la misma familia (mismo avion o casi igual visto desde arriba): asi mas unidades
+    // muestran el modelo 3D real en lugar de la malla generica
+    f16: { marco: 9.6, modelos: ["f16_b70", "f16a"] },
+    su30: { marco: 14, modelos: ["su27", "su30mki", "su33", "su35", "j11b", "j15", "j16"] },  // la familia Flanker
     // modelos 3D con licencia libre (frontend/static/aeronaves/CREDITOS.md, tools/sprites3d/modelos.json)
     a29: { marco: 7.8, tam: 0.95 },
     at27: { marco: 9.15, tam: 0.95 },
     k8: { marco: 8.37, tam: 0.95, modelos: ["ataque_ligero"] },
     f22: { marco: 7.12, tam: 1.1 },
-    fa18: { marco: 7.39, tam: 1, modelos: ["fa18ef", "ea18g", "caza_embarcado"] },
-    f35: { marco: 7.29, tam: 1, modelos: ["f35a", "f35b"] },
-    mi17: { marco: 6.53, tam: 1.05, modelos: ["helo_transporte", "mi8amtsh"] },
-    mi24: { marco: 7.96, tam: 1, modelos: ["helo_ataque"] },
-    ah64: { marco: 7.43, tam: 1, modelos: ["ah64e"] },
-    mq1: { marco: 11.96, tam: 0.9 },
+    fa18: { marco: 7.39, tam: 1, modelos: ["fa18ef", "ea18g", "caza_embarcado", "fa18a", "fa18cd"] },
+    f35: { marco: 7.29, tam: 1, modelos: ["f35a", "f35b", "f35c"] },
+    mi17: { marco: 6.53, tam: 1.05, modelos: ["helo_transporte", "mi8amtsh", "mi171sh"] },
+    mi24: { marco: 7.96, tam: 1, modelos: ["helo_ataque", "mi24v"] },
+    ah64: { marco: 7.43, tam: 1, modelos: ["ah64e", "ah64a"] },
+    mq1: { marco: 11.96, tam: 0.9, modelos: ["mq1c"] },
     shahed136: { marco: 9.22, tam: 0.62 },
-    e2: { marco: 9.65, tam: 1.3, modelos: ["e2d"] },
-    b737: { marco: 8.39, tam: 1.6, clases: ["cisterna"] },
-    bmp3: { marco: 6.61, tam: 0.88, suelo: true, clases: ["blindado"] },
+    e2: { marco: 9.65, tam: 1.3, modelos: ["e2d", "e2c"] },
+    b737: { marco: 8.39, tam: 1.6, modelos: ["b737ng", "b737max", "p8a"], clases: ["cisterna"] },  // el P-8 es un 737
+    bmp3: { marco: 6.61, tam: 0.88, suelo: true, modelos: ["bmp2"], clases: ["blindado"] },
     "2s19": { marco: 6.83, tam: 0.9, suelo: true, modelos: ["msta_s"], clases: ["artilleria"] },
-    ural4320: { marco: 6.82, tam: 1.05, suelo: true, clases: ["transporte"] },
+    ural4320: { marco: 6.82, tam: 1.05, suelo: true, modelos: ["kamaz6350"], clases: ["transporte"] },
     ddg51: { marco: 6.17, tam: 1.7, suelo: true, modelos: ["arleigh_burke"], clases: ["destructor"] },
     ffg7: { marco: 6.23, tam: 1.5, suelo: true, clases: ["fragata"] },
-    nimitz: { marco: 6.42, tam: 2.2, suelo: true, clases: ["portaaviones"] },
+    nimitz: { marco: 6.42, tam: 2.2, suelo: true, modelos: ["gerald_ford"], clases: ["portaaviones"] },
   };
   const SPRITE_DE_MODELO = {};
   const SPRITE_DE_CLASE = {};
@@ -466,6 +468,8 @@
   }
   const propio = (obj, k) => k !== undefined && k !== null && Object.prototype.hasOwnProperty.call(obj, k);
   const PASO_RUMBO = 15;
+  const LADO_IMAGEN = 160; // px de cada imagen renderizada (tools/sprites3d)
+  const LADO_MAX_IMAGEN = 1.6; // ampliacion maxima en pantalla antes de que se note borrosa
   const MARCO_REF = 14; // el cuadro del Su-30 (28 m) equivale al tamaño base en pixeles
   const SEPARACION_M = 9; // metros que representa una unidad de la formacion
   const RUTA_SPRITES = "/static/aeronaves";
@@ -498,7 +502,9 @@
     const sp0 = SPRITES[modelo];
     if (sp0.suelo) n = 1;
     // con `tam`, la escala sale del tamaño en pantalla pedido; sin el, de los metros reales (cazas)
-    const ppm = sp0.tam ? (base * sp0.tam) / (2 * sp0.marco) : base / (2 * MARCO_REF);
+    let ppm = sp0.tam ? (base * sp0.tam) / (2 * sp0.marco) : base / (2 * MARCO_REF);
+    // las imagenes miden LADO_IMAGEN px: mas de LADO_MAX_IMAGEN veces eso se veria borroso (un portaaviones de cerca)
+    ppm = Math.min(ppm, (LADO_IMAGEN * LADO_MAX_IMAGEN) / (2 * sp0.marco));
     const lado = 2 * sp0.marco * ppm;
     const th = (((rumbo % 360) + 360) % 360) * (Math.PI / 180);
     const c = Math.cos(th), s = Math.sin(th);
