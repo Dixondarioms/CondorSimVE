@@ -3,12 +3,25 @@ from sqlalchemy.orm import Session
 
 from app import auth, schemas
 from app.db import get_db
-from app.engine import puestos
+from app.engine import componentes, puestos
 from app.models.usuario import Usuario
 from app.ws_manager import manager
 
 router = APIRouter(prefix="/api/usuarios", tags=["usuarios"])
 solo_instructor = auth.requiere_roles("instructor")
+
+
+def _aula(rol: str, componente: str | None, actual: str = "") -> str:
+    """Componente (aula) valido para el rol: vacio fuera de los bandos; 400 si no existe en el bando. Sin valor nuevo
+    se conserva el actual mientras siga existiendo en el bando (al pasar de azul a rojo vuelve al Estado Mayor Conjunto)."""
+    if rol not in puestos.BANDOS:
+        return ""
+    if componente is None:
+        return actual if actual in componentes.registro(rol) else ""
+    error = componentes.error_de_componente(componente, rol)
+    if error:
+        raise HTTPException(status_code=400, detail=error)
+    return componente
 
 
 @router.get("", response_model=list[schemas.UsuarioOut])
@@ -30,6 +43,7 @@ def crear(
         username=username, password_hash=auth.hash_password(payload.password), rol=payload.rol,
         # el puesto solo tiene sentido dentro de un bando
         puesto=payload.puesto if payload.rol in puestos.BANDOS else puestos.POR_DEFECTO,
+        componente=_aula(payload.rol, payload.componente),
         # la contrasena la eligio el instructor: el usuario la cambia al entrar por primera vez
         debe_cambiar_clave=True,
     )
@@ -65,6 +79,10 @@ async def actualizar(
         pierde_acceso = True  # la interfaz y los permisos cambian: que vuelva a entrar
     if usuario.rol not in puestos.BANDOS:
         usuario.puesto = puestos.POR_DEFECTO
+    aula = _aula(usuario.rol, payload.componente, usuario.componente)
+    if aula != usuario.componente:
+        usuario.componente = aula
+        pierde_acceso = True
     if payload.activo is not None and payload.activo != usuario.activo:
         usuario.activo = payload.activo
         pierde_acceso = True
@@ -106,6 +124,7 @@ def aprobar(
         usuario.puesto = payload.puesto
     if usuario.rol not in puestos.BANDOS:
         usuario.puesto = puestos.POR_DEFECTO
+    usuario.componente = _aula(usuario.rol, payload.componente if payload is not None else None, usuario.componente)
     usuario.aprobado = True
     usuario.activo = True
     db.commit()

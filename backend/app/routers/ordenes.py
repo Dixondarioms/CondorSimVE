@@ -77,7 +77,7 @@ def _crear_orden(payload: schemas.OrdenCreate, esc: Escenario, db: Session, usua
         raise HTTPException(status_code=400, detail="Solo una base aerea o un portaaviones puede lanzar grupos")
 
     clase = catalogo.perfil(unidad)
-    auth.exigir_funcion(usuario, puestos.funcion_de_orden(unidad, payload.tipo, clase))
+    auth.exigir_funcion(usuario, puestos.funcion_de_orden(unidad, payload.tipo, clase), unidad)
     area = None
     if payload.tipo == "patrullar" and payload.zona_id is not None:
         area = db.get(Zona, payload.zona_id)
@@ -496,7 +496,7 @@ async def cancelar_orden(
     unidad = db.get(Unidad, orden.unidad_id) if orden else None
     if orden is None or orden.escenario_id != esc.id or unidad.bando != usuario.rol:
         raise HTTPException(status_code=404, detail="Orden no encontrada")
-    auth.exigir_funcion(usuario, puestos.funcion_de_orden(unidad, orden.tipo, catalogo.perfil(unidad)))
+    auth.exigir_funcion(usuario, puestos.funcion_de_orden(unidad, orden.tipo, catalogo.perfil(unidad)), unidad)
     if orden.estado not in ("pendiente", "en_ejecucion"):
         raise HTTPException(status_code=400, detail="Esa orden ya terminó")
     # detener: la unidad deja de cumplir la orden y se queda donde esta (una aeronave, orbitando alli)

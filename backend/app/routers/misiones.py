@@ -39,7 +39,7 @@ def _preparar(payload: schemas.MisionIn, esc: Escenario, db: Session, usuario: U
         if catalogo.es_misil(u):
             raise HTTPException(status_code=400, detail="Un misil en vuelo no admite ordenes.")
         clase = catalogo.perfil(u)
-        auth.exigir_funcion(usuario, puestos.funcion_de_orden(u, "mision", clase))
+        auth.exigir_funcion(usuario, puestos.funcion_de_orden(u, "mision", clase), u)
         origen = (u.lat, u.lon, misiones_mod.velocidad_efectiva(u.velocidad_kmh, clase, clima_mod.contexto(db, esc), u.lat, u.lon), u.autonomia_km, u.combustible)
         turno, modelo, n = esc.turno_actual, u.modelo, u.aeronaves
         factor = relieve.FACTOR_CONSUMO.get(relieve.perfil_de(u), 1.0)
@@ -48,7 +48,7 @@ def _preparar(payload: schemas.MisionIn, esc: Escenario, db: Session, usuario: U
         base = db.get(Unidad, payload.base_id)
         if base is None or base.escenario_id != esc.id or base.bando != usuario.rol:
             raise HTTPException(status_code=404, detail="Base no encontrada")
-        auth.exigir_funcion(usuario, "despegar")
+        auth.exigir_funcion(usuario, "despegar", base)
         if not catalogo.opera_aeronaves(base) or base.estado != "activa":
             raise HTTPException(status_code=400, detail="Solo una base aerea en servicio puede lanzar misiones")
         m = catalogo.MODELOS.get(payload.modelo or "")
@@ -353,7 +353,7 @@ async def cancelar(mision_id: int, esc: Escenario = Depends(auth.escenario_dep),
     if m.estado not in misiones_mod.ACTIVAS:
         raise HTTPException(status_code=400, detail="La mision ya termino")
     u = db.get(Unidad, m.unidad_id) if m.unidad_id else None
-    auth.exigir_funcion(usuario, puestos.funcion_de_orden(u, "mision", catalogo.perfil(u)) if u else "despegar")
+    auth.exigir_funcion(usuario, puestos.funcion_de_orden(u, "mision", catalogo.perfil(u)) if u else "despegar", u)
     misiones_mod.abortar(m, db.query(Unidad).filter(Unidad.escenario_id == esc.id).all())
     setattr(esc, f"listo_{usuario.rol}", False)
     db.commit()

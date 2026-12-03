@@ -22,7 +22,7 @@ from app.models.unidad import Unidad
 from app.models.usuario import Usuario
 
 MAX_ENSAYOS = 3  # por bando y escenario
-_CAMPOS_ESCENARIO = ("clima", "azar", "semilla", "hora_inicio_min", "turno_actual", "sim_segundos", "velocidad", "nacion_azul", "nacion_rojo", "niebla",
+_CAMPOS_ESCENARIO = ("clima", "azar", "semilla", "hora_inicio_min", "turno_actual", "sim_segundos", "velocidad", "nacion_azul", "nacion_rojo", "perfil_rojo", "nombre_rojo", "niebla",
                      "logistica", "efectos_clima", "fuego_automatico", "ia_nivel", "dia_noche", "fecha_inicio", "turno_h",
                      "turno_final", "fases_json", "com_latencia_ms", "com_jitter_ms", "com_perdida_pct", "com_ordenes_pct")
 _REFERENCIAS = ("base_id", "blanco_id", "transporte_id")  # columnas de Unidad que apuntan a otra unidad

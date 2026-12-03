@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app import auth, schemas, state
 from app.db import get_db
-from app.engine import aar, catalogo, defensa_aerea, doctrina, puestos, relieve, tramos_pro, vision
+from app.engine import aar, catalogo, componentes, defensa_aerea, doctrina, puestos, relieve, tramos_pro, vision
 from app.engine import clima as clima_mod
 from app.engine import guerra_electronica as ge_mod
 from app.models.aar import Combate, RegistroLogistico
@@ -72,6 +72,11 @@ async def crear_unidad(
         raise HTTPException(status_code=400, detail="Indique la clase o el tipo de unidad")
     if payload.echelon not in catalogo.ESCALONES:
         raise HTTPException(status_code=400, detail="Escalon desconocido")
+    # la FANB y el adversario no comparten organizacion ni unidades exclusivas (engine/componentes.py)
+    motivo = componentes.error_de_exclusividad(clase.id, payload.bando) or \
+        componentes.error_de_componente(payload.componente, payload.bando)
+    if motivo:
+        raise HTTPException(status_code=400, detail=motivo)
     aeronaves = payload.aeronaves if clase.tipo == "aerea" else 1
     escalon = payload.echelon or (catalogo.escalon_grupo(aeronaves) if modelo and clase.tipo == "aerea" else clase.escalon)
 
@@ -107,6 +112,7 @@ async def crear_unidad(
         personal=payload.personal,
         radio_km=payload.radio_km if clase.infraestructura == "puente" else None,
         pista_m=payload.pista_m or None,
+        componente=payload.componente,
     )
     db.add(unidad)
     db.commit()
@@ -187,7 +193,7 @@ async def configurar_defensa(
     if usuario.rol != "instructor":
         if esc.estado == "finalizado":  # en tiempo real se ajusta tambien con el reloj detenido
             raise HTTPException(status_code=400, detail="El escenario ya finalizo")
-        auth.exigir_funcion(usuario, puestos.funcion_de_orden(unidad, "defensa", clase))
+        auth.exigir_funcion(usuario, puestos.funcion_de_orden(unidad, "defensa", clase), unidad)
     if payload.emitiendo is not None:
         unidad.emitiendo = payload.emitiendo
     if payload.fuego_libre is not None:
@@ -223,7 +229,7 @@ async def cambiar_perfil(
     if usuario.rol != "instructor":
         if esc.estado == "finalizado":  # en tiempo real se ajusta tambien con el reloj detenido
             raise HTTPException(status_code=400, detail="El escenario ya finalizo")
-        auth.exigir_funcion(usuario, puestos.funcion_de_orden(unidad, None, catalogo.obtener(unidad.clase, unidad.tipo)))
+        auth.exigir_funcion(usuario, puestos.funcion_de_orden(unidad, None, catalogo.obtener(unidad.clase, unidad.tipo)), unidad)
     unidad.perfil_vuelo = payload.perfil_vuelo
     db.commit()
     db.refresh(unidad)
@@ -250,7 +256,7 @@ async def cambiar_doctrina(
     if usuario.rol != "instructor":
         if esc.estado == "finalizado":
             raise HTTPException(status_code=400, detail="El escenario ya finalizo")
-        auth.exigir_funcion(usuario, puestos.funcion_de_orden(unidad, None, catalogo.obtener(unidad.clase, unidad.tipo)))
+        auth.exigir_funcion(usuario, puestos.funcion_de_orden(unidad, None, catalogo.obtener(unidad.clase, unidad.tipo)), unidad)
     doctrina.fijar_unidad(unidad, payload)
     db.commit()
     db.refresh(unidad)
@@ -340,6 +346,7 @@ async def cambiar_profundidad(
     unidad = db.get(Unidad, unidad_id)
     if unidad is None or unidad.escenario_id != esc.id or (usuario.rol != "instructor" and unidad.bando != usuario.rol):
         raise HTTPException(status_code=404, detail="Unidad no encontrada")
+    auth.exigir_aula(usuario, unidad)
     if not asw.es_submarino(unidad):
         raise HTTPException(status_code=400, detail="Solo los submarinos cambian de profundidad")
     if payload.get("profundidad") not in ("periscopica", "profunda"):
@@ -369,7 +376,7 @@ async def cambiar_velocidad(
     if unidad.estado != "activa":
         raise HTTPException(status_code=400, detail="La unidad ya no esta activa")
     if usuario.rol != "instructor":
-        auth.exigir_funcion(usuario, puestos.funcion_de_orden(unidad, None, catalogo.obtener(unidad.clase, unidad.tipo)))
+        auth.exigir_funcion(usuario, puestos.funcion_de_orden(unidad, None, catalogo.obtener(unidad.clase, unidad.tipo)), unidad)
     unidad.velocidad_modo = payload.velocidad
     db.commit()
     await manager.difundir_estado(db, esc)
@@ -388,6 +395,7 @@ async def cambiar_iff(
     unidad = db.get(Unidad, unidad_id)
     if unidad is None or unidad.escenario_id != esc.id or (usuario.rol != "instructor" and unidad.bando != usuario.rol):
         raise HTTPException(status_code=404, detail="Unidad no encontrada")
+    auth.exigir_aula(usuario, unidad)
     if unidad.tipo != "aerea" or catalogo.es_misil(unidad) or not isinstance(payload.get("iff"), bool):
         raise HTTPException(status_code=400, detail="Solo las aeronaves tienen IFF (encendido o apagado)")
     unidad.iff = payload["iff"]
@@ -410,6 +418,7 @@ async def cambiar_apresto(
     unidad = db.get(Unidad, unidad_id)
     if unidad is None or unidad.escenario_id != esc.id or (usuario.rol != "instructor" and unidad.bando != usuario.rol):
         raise HTTPException(status_code=404, detail="Unidad no encontrada")
+    auth.exigir_aula(usuario, unidad)
     if unidad.tipo != "aerea" or catalogo.es_misil(unidad) or catalogo.obtener(unidad.clase, unidad.tipo).se_consume:
         raise HTTPException(status_code=400, detail="Solo las aeronaves tienen apresto")
     if payload.get("minutos") not in aeronaves.APRESTOS:

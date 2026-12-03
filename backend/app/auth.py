@@ -12,7 +12,7 @@ from fastapi import Depends, HTTPException, Request, Response, WebSocket
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.engine import puestos
+from app.engine import componentes, puestos
 from app.models.asignacion import Asignacion
 from app.models.escenario import Escenario
 from app.models.usuario import IntentoLogin, Sesion, Usuario, ahora
@@ -245,6 +245,11 @@ def conductor(escenario_id: int, request: Request, db: Session = Depends(get_db)
     """Quien da ordenes por un bando: el alumno, por el suyo, o el instructor, por el bando que indica en la cabecera
     X-Conduce-Bando cuando el escenario se lo encarga."""
     if usuario.rol in puestos.BANDOS:
+        esc = db.get(Escenario, escenario_id)
+        if esc is not None and esc.conduccion(usuario.rol) == "ia":
+            # el bando lo conduce el adversario automatico: sus alumnos lo siguen, pero no le dan ordenes
+            raise HTTPException(status_code=403, detail="Su bando lo conduce el adversario automático (IA) en este "
+                                                        "escenario: puede seguirlo, pero no darle órdenes")
         return usuario
     bando = request.headers.get(CABECERA_CONDUCE, "")
     if usuario.rol == "instructor" and bando in puestos.BANDOS:
@@ -255,15 +260,30 @@ def conductor(escenario_id: int, request: Request, db: Session = Depends(get_db)
     raise HTTPException(status_code=403, detail="No autorizado para esta accion")
 
 
-def exigir_funcion(usuario: Usuario, funcion: str) -> None:
-    """403 si la reparticion del alumno dentro de su bando no tiene esa funcion (ver engine/puestos.py)."""
-    if puestos.puede(usuario.puesto, funcion):
-        return
-    quien = " o ".join(f"{p.nombre} ({p.sigla})" for p in puestos.responsables(funcion)) or "el Comandante"
-    raise HTTPException(
-        status_code=403,
-        detail=f"Esa accion corresponde a la reparticion {quien} de su bando; usted ocupa {puestos.obtener(usuario.puesto).nombre}",
-    )
+def exigir_funcion(usuario: Usuario, funcion: str, unidad=None) -> None:
+    """403 si la reparticion del alumno dentro de su aula no tiene esa funcion (ver engine/puestos.py), o si la unidad
+    pertenece a otro componente que el del aula (ver engine/componentes.py: cada componente trabaja como un aula con su
+    propio Estado Mayor; el aula del Estado Mayor Conjunto conduce todo el bando)."""
+    if not puestos.puede(usuario.puesto, funcion):
+        quien = " o ".join(f"{p.nombre} ({p.sigla})" for p in puestos.responsables(funcion)) or "el Comandante"
+        raise HTTPException(
+            status_code=403,
+            detail=f"Esa accion corresponde a la reparticion {quien} de su bando; usted ocupa {puestos.obtener(usuario.puesto).nombre}",
+        )
+    if funcion == "listo" and (getattr(usuario, "componente", "") or "") and usuario.rol in puestos.BANDOS:
+        raise HTTPException(
+            status_code=403,
+            detail=f"Esa decision es del {componentes.MANDO_CONJUNTO.get(usuario.rol, 'Estado Mayor Conjunto')}; usted "
+                   f"integra el {componentes.nombre_aula(usuario.componente, usuario.rol)}",
+        )
+    exigir_aula(usuario, unidad)
+
+
+def exigir_aula(usuario: Usuario, unidad) -> None:
+    """403 si la unidad pertenece a otro componente que el aula del alumno (instructores y Estado Mayor Conjunto: nunca)."""
+    motivo = componentes.error_de_aula(usuario, unidad) if usuario.rol in puestos.BANDOS else None
+    if motivo:
+        raise HTTPException(status_code=403, detail=motivo)
 
 
 def usuario_ws(websocket: WebSocket, db: Session) -> Usuario | None:

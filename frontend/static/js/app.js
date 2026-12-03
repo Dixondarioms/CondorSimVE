@@ -98,6 +98,11 @@
   /** Puesto del alumno dentro de su bando (los demas roles no tienen restricciones por puesto). */
   const puestoActual = () => (esAlumno() ? Logica.puestoDe(app.usuario.puesto).id : "comandante");
   const puedeFuncion = (f) => !esAlumno() || Logica.puestoPuede(puestoActual(), f);
+  /** Aula del alumno dentro del bando: "" = Estado Mayor Conjunto (todo el bando); si no, el componente que conduce. */
+  const aulaActual = () => (esAlumno() && app.usuario.componente) || "";
+  /** El aula del alumno conduce la unidad (el servidor es quien decide; esto solo adapta la interfaz). */
+  const delAula = (u) => !aulaActual() || (!!u && u.componente === aulaActual());
+  const nombreAula = () => (app.componentes ? Conjunto.nombreAula(app.usuario.rol === "rojo" ? app.componentes.adversario : app.componentes.fanb, aulaActual(), app.usuario.rol) : "");
   /** Bando cuya perspectiva se muestra (null = vista completa). */
   const bandoVista = () => {
     const v = app.data ? app.data.vista : null;
@@ -277,7 +282,8 @@
   function aplicarRol() {
     const rol = app.usuario.rol;
     $("mp-nombre").textContent = app.usuario.username;
-    $("mp-rol").textContent = esBando(rol) ? `${rol} · ${Logica.etiquetaPuesto(puestoActual())}` : rol;
+    $("mp-rol").textContent = esBando(rol) ? `${rol} · ${Logica.etiquetaPuesto(puestoActual())}${aulaActual() ? " · EM " + siglaComponente(rol, aulaActual()) : ""}` : rol;
+    if (aulaActual() && !app.componentes) cargarComponentes().then(() => { $("mp-rol").textContent = `${rol} · ${Logica.etiquetaPuesto(puestoActual())} · EM ${siglaComponente(rol, aulaActual())}`; }).catch(() => null);
     document.querySelectorAll(".solo-instructor").forEach((e) => (e.hidden = rol !== "instructor"));
     document.querySelectorAll(".solo-alumno").forEach((e) => (e.hidden = !esBando(rol)));
     document.querySelectorAll(".solo-control").forEach((e) => (e.hidden = !(rol === "instructor" || rol === "observador")));
@@ -286,8 +292,7 @@
     const puesto = Logica.puestoDe(puestoActual());
     $("puesto-nombre").textContent = Logica.etiquetaPuesto(puesto.id);
     $("puesto-desc").textContent = puesto.descripcion;
-    $("sec-orden").hidden = !esBando(rol) || !puesto.funciones.some((f) => f !== "listo");
-    $("sec-aviacion").hidden = !esBando(rol) || !puedeFuncion("despegar");
+    mostrarSeccionesDeOrden(app.data && app.data.escenario);
     if (app.chat) app.chat.configurarRol();
     activarPestana("fuerzas");
     app.waypoints = [];
@@ -302,6 +307,8 @@
     document.querySelectorAll(".pestanas button").forEach((b) => b.classList.toggle("activa", b.dataset.pestana === nombre));
     $("pest-fuerzas").hidden = nombre !== "fuerzas";
     $("pest-situacion").hidden = nombre !== "situacion";
+    $("pest-conjunto").hidden = nombre !== "conjunto";
+    if (nombre === "conjunto" && app.conjunto) { app.conjunto.cargar(); if (app.data) app.conjunto.render(app.data); }
     $("pest-pmo").hidden = nombre !== "pmo";
     $("pest-consola").hidden = nombre !== "consola" || !esInstructor();
     if (nombre === "situacion" && app.data) renderSituacion(app.data);
@@ -339,10 +346,26 @@
       sel.appendChild(grupo);
     }
     llenarSelect($("u-escalon"), [["", "Escalón: el de la clase"], ...cat.escalones.map((e) => [e, e])]);
+    filtrarClasesPorBando();
     aplicarDefectosClase();
     prepararCatalogoPropio();
     prepararFotos();
   }
+
+  /** La FANB y el adversario no comparten unidades exclusivas (Milicia y Guardia Nacional / guerrilla, bandas y bloqueos). */
+  function filtrarClasesPorBando() {
+    const bando = $("u-bando").value;
+    const sel = $("u-clase");
+    for (const o of sel.querySelectorAll("option")) {
+      const c = app.catalogo.clases.find((x) => x.id === o.value);
+      o.hidden = o.disabled = !!(c && c.solo_bando && c.solo_bando !== bando);
+    }
+    if (sel.selectedOptions[0] && sel.selectedOptions[0].disabled) {
+      const libre = [...sel.options].find((o) => !o.disabled);
+      if (libre) sel.value = libre.value;
+    }
+  }
+  $("u-bando").addEventListener("change", () => { if (app.catalogo) { filtrarClasesPorBando(); aplicarDefectosClase(); } });
 
   const modeloPorId = (id) => (app.catalogo && app.catalogo.modelos ? app.catalogo.modelos.find((m) => m.id === id) : null) || null;
 
@@ -1047,7 +1070,7 @@
     if (!esAlumno() || !app.data || !app.seleccion) return null;
     const u = app.porId.get(app.seleccion);
     if (!u || u.estado !== "activa" || u.tipo === "base") return null;
-    const propias = Logica.unidadesDelPuesto(app.data.unidades, bandoVista() || app.usuario.rol, puestoActual(), claseDe);
+    const propias = Logica.unidadesDelPuesto(app.data.unidades, bandoVista() || app.usuario.rol, puestoActual(), claseDe).filter(delAula);
     return propias.some((p) => p.id === u.id) ? u : null;
   }
 
@@ -1674,7 +1697,7 @@
   function alternarEnLote(id) {
     const u = app.porId.get(id);
     if (!u || !esAlumno() || u.bando !== app.usuario.rol || u.estado !== "activa" || u.tipo === "base") return false;
-    if (!Logica.puestoPuede(puestoActual(), Logica.funcionDeOrden(u, null, claseDe(u)))) return false;
+    if (!Logica.puestoPuede(puestoActual(), Logica.funcionDeOrden(u, null, claseDe(u))) || !delAula(u)) return false;
     if (!app.unidadOrden) { seleccionar(id, "lista"); return true; }
     if (id === app.unidadOrden) return true;
     if (app.lote.has(id)) app.lote.delete(id); else app.lote.add(id);
@@ -1696,9 +1719,9 @@
         if (app.modoOrden === "interceptar") app.intercepcion.clave = "";
       } else if (origen === "mapa" && app.modoOrden === "apoyar" && propia && app.unidadOrden && id !== app.unidadOrden && u.tipo !== "base") {
         objetivo.value = String(id);
-      } else if (propia && Logica.operaAeronaves(u)) {
+      } else if (propia && Logica.operaAeronaves(u) && delAula(u)) {
         app.baseSeleccionada = id;
-      } else if (propia && u.estado === "activa" && u.tipo !== "base" && Logica.puestoPuede(puestoActual(), Logica.funcionDeOrden(u, null, claseDe(u)))) {
+      } else if (propia && u.estado === "activa" && u.tipo !== "base" && delAula(u) && Logica.puestoPuede(puestoActual(), Logica.funcionDeOrden(u, null, claseDe(u)))) {
         if (app.unidadOrden !== id) { app.unidadOrden = id; app.lote.clear(); app.waypoints = []; app.obraSitio = null; app.patrullaPunto = null; app.interferenciaPunto = null; dibujarWaypoints(); if (app.modoOrden === "construir") dibujarSitioObra(); }
       }
     } else if (esInstructor() && u) {
@@ -1716,6 +1739,8 @@
     b.type = "button";
     b.className = "oob-item" + (u.estado !== "activa" && !extra.contacto ? " inactiva" : "");
     b.dataset.id = String(u.id);
+    const colorComp = app.conjunto && u.componente ? app.conjunto.color(u.componente) : "";
+    if (colorComp) { b.style.borderLeft = `3px solid ${colorComp}`; b.title = u.componente; }
     const est = extra.contacto ? { texto: `contacto T${extra.turno}`, clase: "fuego" } : Logica.estadoUnidad(u, pendientes());
     b.innerHTML = `<span class="simbolo">${simboloSvg(u.sidc, 20)}</span>`
       + `<span class="nom">${escapar(u.nombre)}</span><span class="estado-mini">${escapar(est.texto)}</span><i class="punto ${est.clase}"></i>`;
@@ -1836,7 +1861,8 @@
     $("oob-titulo").textContent = vista ? `Orden de batalla · ${nombreDeBando(vista)}` : "Orden de batalla · Ambos bandos";
     // el director ve tambien a los neutrales (trafico civil y paises ajenos) si los hay
     const bandos = vista ? [vista] : ["azul", "rojo", ...(data.unidades.some((u) => u.bando === "neutral") ? ["neutral"] : [])];
-    const filtrar = (lista) => Logica.filtrarUnidades(lista, app.filtroOOB);
+    const filtrar = (lista) => Logica.filtrarUnidades(lista, app.filtroOOB)
+      .filter((u) => !app.filtroComp || !u.componente || u.componente === app.filtroComp);
     for (const b of bandos) {
       const propias = filtrar(data.unidades.filter((u) => u.bando === b));
       if (vista) {
@@ -2177,7 +2203,7 @@
   /** Puede encender/apagar el radar o liberar/retener el fuego de esta unidad (instructor, o el puesto que la conduce). */
   function puedeDefensa(u) {
     if (esInstructor()) return true;
-    return esAlumno() && u.bando === app.usuario.rol && Logica.puestoPuede(puestoActual(), Logica.funcionDeOrden(u, "defensa", claseDe(u)));
+    return esAlumno() && u.bando === app.usuario.rol && delAula(u) && Logica.puestoPuede(puestoActual(), Logica.funcionDeOrden(u, "defensa", claseDe(u)));
   }
 
   // ---------- aviacion: envio de grupos de caza ----------
@@ -2200,14 +2226,15 @@
   function actualizarNuevaOrden(data) {
     if (!esAlumno()) return;
     const bando = bandoVista() || app.usuario.rol;
-    const propias = Logica.unidadesDelPuesto(data.unidades, bando, puestoActual(), claseDe);
+    const propias = Logica.unidadesDelPuesto(data.unidades, bando, puestoActual(), claseDe).filter(delAula);
     if (app.unidadOrden && !propias.some((u) => u.id === app.unidadOrden)) app.unidadOrden = null;
     for (const id of [...app.lote]) if (!propias.some((u) => u.id === id) || id === app.unidadOrden) app.lote.delete(id);
     $("o-lote").hidden = !app.unidadOrden || app.lote.size === 0;
     if (app.lote.size) $("o-lote-texto").textContent = `${app.lote.size + 1} unidades seleccionadas: la orden se emite a todas.`;
     const sel = app.porId.get(app.seleccion);
     const ajena = sel && sel.bando === bando && sel.estado === "activa" && sel.tipo !== "base" && !propias.some((p) => p.id === sel.id)
-      ? Logica.textoPuestoAjeno(sel, claseDe(sel)) : "";
+      ? (delAula(sel) ? Logica.textoPuestoAjeno(sel, claseDe(sel))
+        : `Esta unidad la conduce el Estado Mayor de ${siglaComponente(sel.bando, sel.componente)}; usted integra el ${nombreAula()}.`) : "";
     $("o-puesto").hidden = !ajena;
     $("o-puesto").textContent = ajena;
     const u = app.porId.get(app.unidadOrden);
@@ -2754,8 +2781,20 @@
     }
   }
 
+  /** Nueva orden y aviacion: solo para los alumnos cuyo puesto ordena unidades y cuyo bando no conduce la IA. */
+  function mostrarSeccionesDeOrden(esc) {
+    const rol = app.usuario.rol;
+    const puesto = Logica.puestoDe(puestoActual());
+    const conIa = esAlumno() && !!esc && esc[`conduccion_${rol}`] === "ia";
+    $("sec-orden").hidden = !esBando(rol) || conIa || !puesto.funciones.some((f) => f !== "listo");
+    $("sec-aviacion").hidden = !esBando(rol) || conIa || !puedeFuncion("despegar");
+    const aviso = $("aviso-ia-propia");
+    if (aviso) aviso.hidden = !conIa;
+  }
+
   function actualizarPie(data) {
     const esc = data.escenario;
+    mostrarSeccionesDeOrden(esc);
     actualizarPausaAuto(esc);
     for (const bando of ["azul", "rojo"]) {
       const el = $(`estado-${bando}`);
@@ -3150,6 +3189,7 @@
     renderCola(data);
     renderObjetivos(data);
     renderSituacion(data);
+    if (app.conjunto) app.conjunto.render(data);
     if (app.pmo) app.pmo.render(data);
     if (app.tiem) app.tiem.render(data);
     if (app.doctrina) app.doctrina.render(data);
@@ -3347,6 +3387,50 @@
       recargarEscenarios: () => cargarEscenarios(app.escenarioId),
     });
     $("pmo-bando").addEventListener("change", () => app.tiem.dibujarLista());
+    app.conjunto = Conjunto.crear({
+      api, bandoVista, esInstructor, nombreBando: (b) => nombreDeBando(b), simbolo: simboloSvg,
+      seleccionada: () => app.seleccion,
+      // cada componente trabaja como un aula: ordena sus unidades; el aula del Estado Mayor Conjunto, todas las del bando
+      puedeOrdenar: (bando, comp) => esAlumno() && app.usuario.rol === bando && (!aulaActual() || aulaActual() === comp),
+      aula: aulaActual,
+      // la Comandancia en Jefe (Comandante y JEM del aula conjunta azul) o el director fijan rol y modo de cada componente
+      puedeMandar: () => esInstructor() || (esAlumno() && app.usuario.rol === "azul" && !aulaActual() && puedeFuncion("listo")),
+      // el cometido lo precisan tambien el Comandante y el JEM del aula del propio componente
+      puedeCometido: (comp) => esInstructor() || (esAlumno() && app.usuario.rol === "azul" && puedeFuncion("listo")
+        && (!aulaActual() || aulaActual() === comp)),
+      aplicarOperacion: (cuerpo) => api("PUT", rutaEsc("/operacion"), cuerpo),
+      aplicarAdversario: (cuerpo) => api("PUT", rutaEsc("/adversario"), cuerpo).then((r) => { toast(`Adversario: ${r.nombre || "sin nombre"}`, true); return r; }),
+      elegir: (id, modificador) => {
+        const u = app.porId && app.porId.get(id);
+        seleccionar(id, "lista", modificador);
+        if (u && u.estado !== "destruida" && !modificador && app.map) app.map.panTo([u.lat, u.lon]);
+      },
+      elegirVarias: (ids, nombre) => {
+        const validos = ids.filter((i) => app.porId.has(i));
+        if (!validos.length) return;
+        app.lote.clear();
+        seleccionar(validos[0], "lista");
+        for (const id of validos.slice(1)) alternarEnLote(id);
+        $("o-formacion").checked = true;
+        toast(`${nombre}: ${validos.length} unidades elegidas; la orden se da a todas en formación.`, true);
+      },
+      alCargar: (fanb, adversario) => {
+        app.componentes = { fanb, adversario };
+        const sel = $("oob-componente");
+        if (sel && sel.options.length <= 1) {
+          for (const [titulo, lista] of [["FANB", fanb], ["Adversario", adversario]]) {
+            const grupo = document.createElement("optgroup");
+            grupo.label = titulo;
+            for (const c of lista) grupo.appendChild(new Option(c.nombre, c.id));
+            sel.appendChild(grupo);
+          }
+        }
+        if (app.data) renderOOB(app.data);
+      },
+    });
+    app.conjunto.conectar();
+    app.conjunto.cargar();
+    $("oob-componente").addEventListener("change", () => { app.filtroComp = $("oob-componente").value; if (app.data) renderOOB(app.data); });
     app.misiones = Misiones.crear({
       api, toast, rutaEsc, usuario: () => app.usuario, datos: () => app.data, catalogo: () => app.catalogo,
       capaBorrador: app.capas.preview, capaRutas: app.capas.misiones, puede: puedeFuncion, claseDe,
@@ -3696,6 +3780,37 @@
     return sel;
   }
 
+  /** Componentes de cada bando (GET /api/componentes), para elegir el aula de los alumnos. */
+  async function cargarComponentes() {
+    if (app.componentes) return app.componentes;
+    const c = await api("GET", "/api/componentes", undefined, true);
+    app.componentes = { fanb: c.componentes, adversario: c.adversario || [] };
+    return app.componentes;
+  }
+  const componentesDe = (rol) => (!app.componentes ? [] : rol === "rojo" ? app.componentes.adversario : app.componentes.fanb);
+  const siglaComponente = (rol, id) => (componentesDe(rol).find((c) => c.id === id) || {}).siglas || (id || "").toUpperCase();
+
+  /** Aula del alumno dentro de su bando: Estado Mayor Conjunto (vacio) o el Estado Mayor de un componente. */
+  function llenarAulas(sp, rol, valor) {
+    sp.textContent = "";
+    const o = document.createElement("option");
+    o.value = ""; o.textContent = rol === "rojo" ? "Mando conjunto del adversario" : "Estado Mayor Conjunto (Comandancia en Jefe)";
+    sp.appendChild(o);
+    for (const c of componentesDe(rol)) {
+      const x = document.createElement("option");
+      x.value = c.id; x.textContent = `EM ${c.siglas} · ${c.nombre}`; sp.appendChild(x);
+    }
+    sp.value = componentesDe(rol).some((c) => c.id === valor) ? valor : "";
+  }
+
+  function selectAula(rol, valor, etiqueta) {
+    const sp = document.createElement("select");
+    sp.title = "Aula: el Estado Mayor Conjunto conduce todo el bando; el de un componente, solo sus unidades";
+    sp.setAttribute("aria-label", etiqueta);
+    llenarAulas(sp, rol, valor);
+    return sp;
+  }
+
   function selectPuesto(valor, etiqueta) {
     const sp = document.createElement("select");
     sp.title = "Repartición del TIEM dentro del bando";
@@ -3741,6 +3856,8 @@
   }
 
   async function cargarUsuarios() {
+    await cargarComponentes().catch(() => null);
+    llenarAulas($("nu-componente"), $("nu-rol").value, $("nu-componente").value);
     const todos = await api("GET", "/api/usuarios", undefined, true);
     pintarSolicitudes(todos.filter((u) => u.aprobado === false));
     const usuarios = todos.filter((u) => u.aprobado !== false);
@@ -3770,6 +3887,9 @@
         const sp = selectPuesto(u.puesto, `Puesto de ${u.username}`);
         sp.addEventListener("change", () => api("PATCH", `/api/usuarios/${u.id}`, { puesto: sp.value }).finally(cargarUsuarios));
         item.appendChild(sp);
+        const sa = selectAula(u.rol, u.componente || "", `Aula de ${u.username}`);
+        sa.addEventListener("change", () => api("PATCH", `/api/usuarios/${u.id}`, { componente: sa.value }).finally(cargarUsuarios));
+        item.appendChild(sa);
       }
       item.appendChild(boton("Clave", async () => {
         const clave = await pedirClave(u.username);
@@ -3802,7 +3922,7 @@
         try { await api("PUT", rutaEsc("/usuarios"), { usuario_ids: ids }); } catch (_) { chk.checked = !chk.checked; }
       });
       const et = document.createElement("span");
-      et.textContent = `${u.username} (${u.rol}${esBando(u.rol) ? " · " + Logica.puestoDe(u.puesto).sigla : ""})`;
+      et.textContent = `${u.username} (${u.rol}${esBando(u.rol) ? " · " + (u.componente ? siglaComponente(u.rol, u.componente) + " " : "") + Logica.puestoDe(u.puesto).sigla : ""})`;
       item.append(chk, et);
       ul.appendChild(item);
     }
@@ -4185,9 +4305,15 @@
     } catch (_) { /* toast ya mostrado */ }
   });
 
+  $("nu-rol").addEventListener("change", () => {
+    llenarAulas($("nu-componente"), $("nu-rol").value, "");
+    $("nu-componente").hidden = !esBando($("nu-rol").value);
+  });
+
   $("btn-crear-usuario").addEventListener("click", async () => {
     try {
-      await api("POST", "/api/usuarios", { username: $("nu-user").value.trim(), password: $("nu-pass").value, rol: $("nu-rol").value, puesto: $("nu-puesto").value });
+      await api("POST", "/api/usuarios", { username: $("nu-user").value.trim(), password: $("nu-pass").value, rol: $("nu-rol").value, puesto: $("nu-puesto").value,
+        componente: esBando($("nu-rol").value) ? $("nu-componente").value : "" });
       $("nu-user").value = ""; $("nu-pass").value = "";
       toast("Usuario creado", true);
       cargarUsuarios();

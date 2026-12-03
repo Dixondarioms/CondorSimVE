@@ -72,6 +72,9 @@ class Escenario(Base):
     enlace_datos: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     # ejercicio de practica: el alumno maneja el reloj (pone en marcha, detiene, cambia la velocidad), como en el Tutorial
     practica: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # tipo de operacion de la FANB (engine/operaciones.py) y cambios de la Comandancia en Jefe al plan de sus componentes
+    tipo_operacion: Mapped[str] = mapped_column(String(30), default="", server_default="")
+    plan_operacion_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     # estado del mar (engine/mar.py): calmo | moderado | grueso | muy_grueso
     estado_mar: Mapped[str] = mapped_column(String(12), default="calmo", server_default="calmo")
     # fuego amigo e IFF (engine/iff.py): la defensa aerea propia con armas libres tira a las aeronaves con el IFF apagado
@@ -96,6 +99,10 @@ class Escenario(Base):
     # identidad nacional de cada bando (ver engine/naciones.py); "" = sin especificar (se muestra "Azul"/"Rojo")
     nacion_azul: Mapped[str] = mapped_column(String(20), default="venezuela")
     nacion_rojo: Mapped[str] = mapped_column(String(20), default="")
+    # perfil del adversario (engine/perfil_adversario.py): estado_real | imaginario | no_estatal ("" = sin definir)
+    # y el nombre del pais imaginario o del actor no estatal
+    perfil_rojo: Mapped[str] = mapped_column(String(12), default="", server_default="")
+    nombre_rojo: Mapped[str] = mapped_column(String(80), default="", server_default="")
 
     # quien conduce cada bando (a eleccion del instructor): "alumnos" | "instructor"; el adversario automatico se
     # enciende aparte con ia_azul / ia_rojo y tiene prioridad (ver la propiedad `conduccion`)

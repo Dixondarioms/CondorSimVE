@@ -27,6 +27,8 @@ class UsuarioOut(BaseModel):
     username: str
     rol: str
     puesto: str = "comandante"
+    # aula dentro del bando: "" = Estado Mayor Conjunto; si no, el componente (engine/componentes.py)
+    componente: str = ""
     activo: bool
     aprobado: bool = True
     debe_cambiar_clave: bool = False
@@ -51,6 +53,7 @@ class AprobacionIn(BaseModel):
 
     rol: Rol | None = None
     puesto: Puesto | None = None
+    componente: str | None = Field(default=None, max_length=20)
 
 
 class UsuarioCreate(BaseModel):
@@ -58,12 +61,14 @@ class UsuarioCreate(BaseModel):
     password: str = Field(min_length=1, max_length=200)
     rol: Rol
     puesto: Puesto = "comandante"
+    componente: str = Field("", max_length=20)
 
 
 class UsuarioUpdate(BaseModel):
     password: str | None = Field(default=None, max_length=200)
     rol: Rol | None = None
     puesto: Puesto | None = None
+    componente: str | None = Field(default=None, max_length=20)
     activo: bool | None = None
 
 
@@ -95,6 +100,8 @@ class EscenarioOut(BaseModel):
     trafico: dict | None = None  # trafico civil que genero el director (engine/trafico.py)
     nacion_azul: str = ""
     nacion_rojo: str = ""
+    perfil_rojo: str = ""  # engine/perfil_adversario.py
+    nombre_rojo: str = ""
     # comunicaciones simuladas: solo las ve el instructor (state.estado_para las quita al resto)
     com_latencia_ms: int = 0
     com_jitter_ms: int = 0
@@ -106,6 +113,8 @@ class EscenarioOut(BaseModel):
     fuego_automatico: bool = True
     enlace_datos: bool = False
     practica: bool = False  # ejercicio de practica: el alumno maneja el reloj
+    tipo_operacion: str = ""  # engine/operaciones.py
+    plan_operacion_json: str | None = None  # cambios de la Comandancia en Jefe al plan de los componentes
     estado_mar: str = "calmo"  # engine/mar.py
     fuego_amigo: bool = False  # engine/iff.py
     ia_azul: bool = False
@@ -295,6 +304,8 @@ class UnidadCreate(BaseModel):
     personal: int | None = Field(default=None, ge=0, le=200000)
     # puentes: radio del tramo que corta su destruccion
     radio_km: float | None = Field(default=None, gt=0, le=20)
+    # componente de la FANB (engine/componentes.py); vacio = el que corresponde a su clase
+    componente: str = Field(default="", max_length=20)  # se valida contra el bando en el router
     # bases aereas y PRO: largo de la pista (PRO: solo en un tramo de carretera apto o en un aerodromo; 0 = sin pista)
     pista_m: float | None = Field(default=None, ge=0, le=6000)
 
@@ -360,6 +371,7 @@ class UnidadOut(BaseModel):
     bando: str
     tipo: str
     clase: str = ""
+    componente: str = ""
     modelo: str = ""
     aeronaves: int = 1
     en_tierra: bool = False
