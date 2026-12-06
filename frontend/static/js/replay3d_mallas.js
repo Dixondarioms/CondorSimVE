@@ -1,10 +1,36 @@
-/* Repeticion en 3D: el modelo de cada unidad. Las miniaturas del mapa (js/modelo3d.js + js/miniaturas.js) pasadas a
- * three.js, en los colores de su bando; sin modelo, una figura simple. */
+/* Repeticion en 3D: el modelo de cada unidad. Si hay modelo 3D real (static/modelos3d/<id>.c3d, hechos con
+ * tools/sprites3d/exportar.mjs de los mismos modelos que las imagenes del mapa), ese, a su tamaño real; si no, las
+ * miniaturas del mapa (js/modelo3d.js + js/miniaturas.js) pasadas a three.js, en los colores de su bando; sin
+ * miniatura, una figura simple. Cada cuerpo dice su radio en la vista general (`radioVista`) y su radio real
+ * (`radioReal`): replay3d.js los agranda de lejos y, de muy cerca, los deja a su tamaño verdadero. */
 import * as THREE from "../vendor/three/three.module.min.js";
 import { L } from "./replay3d_base.js";
 
-/** Fabrica de cuerpos para una escena de `escala` (km de escena por unidad de tamaño). */
-export function crearMallas(escala) {
+/** Modelos 3D reales que hay en static/modelos3d (ids de las imagenes del mapa: Modelo3d.spritePara). */
+export const MODELOS_3D = ["a29", "at27", "k8", "f22", "fa18", "f35", "mi17", "mi24", "ah64", "mq1", "shahed136", "e2", "b737"];
+
+/** Trae los modelos reales que usan estas unidades (Map id -> datos de Replay3DLogica.leerC3d). Los que fallan
+ * quedan con su miniatura de siempre. */
+export async function cargarModelos(unidades) {
+  const M3 = window.Modelo3d;
+  const ids = new Set();
+  for (const u of unidades) {
+    const id = M3 && M3.spritePara ? M3.spritePara(u) : null;
+    if (id && MODELOS_3D.includes(id)) ids.add(id);
+  }
+  const modelos = new Map();
+  await Promise.all([...ids].map(async (id) => {
+    try {
+      const r = await fetch(`/static/modelos3d/${id}.c3d`);
+      const datos = r.ok ? L.leerC3d(await r.arrayBuffer()) : null;
+      if (datos) modelos.set(id, datos);
+    } catch (_) { /* sin el modelo: la miniatura */ }
+  }));
+  return modelos;
+}
+
+/** Fabrica de cuerpos para una escena de `escala` (km de escena por unidad de tamaño); `modelos`: los de cargarModelos. */
+export function crearMallas(escala, modelos = new Map()) {
   const formas = {
     aerea: new THREE.ConeGeometry(0.9 * escala, 2.6 * escala, 4).rotateX(Math.PI / 2),
     naval: new THREE.BoxGeometry(2.6 * escala, 0.8 * escala, 0.9 * escala),
@@ -57,12 +83,40 @@ export function crearMallas(escala) {
     return res;
   }
 
-  /** Malla 3D de la unidad (su modelo o su clase) o, si no tiene, una figura simple. */
+  /** Geometria (km de escena, tamaño real) de un modelo 3D real, una sola vez por modelo. */
+  const geometriasReales = new Map();
+  function geometriaReal(id) {
+    if (geometriasReales.has(id)) return geometriasReales.get(id);
+    const d = modelos.get(id);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(d.posiciones.map((v) => v / 1000), 3));  // metros -> km
+    g.setAttribute("normal", new THREE.BufferAttribute(d.normales, 3));
+    g.setAttribute("color", new THREE.BufferAttribute(d.colores, 3));
+    g.setIndex(new THREE.BufferAttribute(d.indices, 1));
+    const res = { g, radio: Math.max(d.largo, d.envergadura) / 2 / 1000 };
+    geometriasReales.set(id, res);
+    return res;
+  }
+
+  /** Malla 3D de la unidad (su modelo real, su miniatura o su clase) o, si no tiene, una figura simple. */
   function cuerpoDe(u) {
     const id = M3 ? M3.mallaPara(u) : null;
     const geo = id ? geometriaDe(id, u.bando) : null;
+    const tam = (geo && geo.alto / TAM_MALLA) || 1;
     const g = new THREE.Group();
     const materiales = [];
+    const real = M3 && M3.spritePara ? M3.spritePara(u) : null;
+    if (real && modelos.has(real)) {
+      // pintura del modelo con un toque del color del bando (de lejos se distingue quien es quien)
+      const color = L.colorBando(u.bando);
+      const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.25, emissive: color, emissiveIntensity: 0.14 });
+      const gr = geometriaReal(real);
+      const malla = new THREE.Mesh(gr.g, mat);
+      malla.castShadow = true;
+      g.add(malla);
+      return { g, materiales: [mat], alto: gr.radio, radioVista: TAM_MALLA * tam, radioReal: gr.radio, tam,
+        giraFijo: false, modelo3d: true, real: true };
+    }
     if (geo) {
       if (geo.opaca) {
         const mat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.75, metalness: 0.1 });
@@ -75,12 +129,14 @@ export function crearMallas(escala) {
         g.add(new THREE.Mesh(geo.clara, mat));
       }
       if (geo.rumbo != null) g.rotation.y = -geo.rumbo * Math.PI / 180;
-      return { g, materiales, alto: geo.alto, giraFijo: geo.rumbo != null, modelo3d: true };
+      return { g, materiales, alto: geo.alto, radioVista: geo.alto, radioReal: L.radioRealKm(u.tipo, tam), tam,
+        giraFijo: geo.rumbo != null, modelo3d: true };
     }
     const color = L.colorBando(u.bando);
     const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.25 });
     g.add(new THREE.Mesh(formas[u.tipo] || formas.terrestre, mat));
-    return { g, materiales: [mat], alto: 1.2 * escala, giraFijo: false, modelo3d: false, colorBase: color };
+    return { g, materiales: [mat], alto: 1.2 * escala, radioVista: 1.2 * escala, radioReal: L.radioRealKm(u.tipo), tam: 1,
+      giraFijo: false, modelo3d: false, colorBase: color };
   }
 
   return { cuerpoDe, TAM_MALLA };

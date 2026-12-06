@@ -51,3 +51,10 @@ la librea original. Cómo se renderizó cada uno: `tools/sprites3d/modelos.json`
 | `nimitz_*.png` | Portaaviones (Nimitz) | USS Carl Vinson Nimitz Class | VinnyBoomBoom | CC BY 4.0 | https://www.thingiverse.com/thing:2104619 (copia: https://archive.org/details/thingiverse-2104619) |
 
 CC BY 4.0: https://creativecommons.org/licenses/by/4.0/ · CC0: https://creativecommons.org/publicdomain/zero/1.0/
+
+### Modelos de la vista 3D (diciembre de 2026)
+
+Los archivos `frontend/static/modelos3d/<id>.c3d` (a29, at27, k8, f22, fa18, f35, mi17, mi24, ah64, mq1, shahed136, e2
+y b737) son **versiones simplificadas** (unos 5.000 triángulos, a su tamaño real) de los mismos modelos de la tabla de
+arriba, con el mismo autor y licencia. Se hicieron con `tools/sprites3d/exportar.html`. Al Mi-17 le faltan las palas
+del rotor principal (así viene el modelo original).

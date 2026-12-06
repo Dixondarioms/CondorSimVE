@@ -212,3 +212,50 @@ test("la velocidad dice cuántos minutos del ejercicio pasan por segundo", () =>
   assert.equal(R.cuadrosPorSegundo(0, 120), 0);
   assert.equal(R.cuadrosPorSegundo(2, 0), 0);
 });
+
+test("las unidades se ven de lejos y se achican hasta su tamaño real al acercarse", () => {
+  const p = { radioVista: 1.5, radioReal: 0.0075, lado: 140, minRad: 0.016 };
+  assert.equal(R.radioVisible(154, p), 1.5);  // vista general: como siempre
+  assert.ok(R.radioVisible(30, p) < 1.5 && R.radioVisible(30, p) > R.radioVisible(5, p));  // se achica al acercarse
+  assert.ok(Math.abs(R.radioVisible(2, p) - 2 * 0.016) < 1e-9);  // de cerca: pixeles fijos en pantalla
+  assert.equal(R.radioVisible(0.3, p), 0.0075);  // muy cerca: su tamaño real, nunca menos
+  assert.equal(R.radioVisible(0, p), 0.0075);
+  assert.ok(R.radioRealKm("naval", 2) > R.radioRealKm("aerea") && R.radioRealKm("aerea") > R.radioRealKm("terrestre"));
+});
+
+test("lee los modelos 3D reales (.c3d) y rechaza archivos que no lo son", () => {
+  // un triangulo: 3 vertices, 3 indices
+  const nv = 3, ni = 3, al4 = (x) => (x + 3) & ~3;
+  const oNor = al4(28 + nv * 6), oCol = al4(oNor + nv * 3), oIdx = al4(oCol + nv * 3);
+  const buf = new ArrayBuffer(oIdx + ni * 2), dv = new DataView(buf);
+  "CND3".split("").forEach((c, i) => dv.setUint8(i, c.charCodeAt(0)));
+  dv.setUint32(4, nv, true); dv.setUint32(8, ni, true); dv.setFloat32(12, 0.001, true);
+  dv.setFloat32(16, 15, true); dv.setFloat32(20, 10, true); dv.setFloat32(24, 4, true);
+  new Int16Array(buf, 28, 9).set([0, 0, -7500, 5000, 0, 0, -5000, 0, 0]);
+  new Int8Array(buf, oNor, 9).set([0, 127, 0, 0, 127, 0, 0, 127, 0]);
+  new Uint8Array(buf, oCol, 9).set([255, 255, 255, 0, 0, 0, 188, 188, 188]);
+  new Uint16Array(buf, oIdx, 3).set([0, 1, 2]);
+  const m = R.leerC3d(buf);
+  assert.deepEqual([m.largo, m.envergadura, m.alto], [15, 10, 4]);
+  assert.ok(Math.abs(m.posiciones[2] + 7.5) < 1e-6);  // la proa, 7,5 m hacia -z
+  assert.equal(m.normales[1], 1);
+  assert.equal(m.colores[0], 1);
+  assert.ok(Math.abs(m.colores[6] - 0.5) < 0.01);  // 188 en sRGB es la mitad en lineal
+  assert.deepEqual([...m.indices], [0, 1, 2]);
+  assert.equal(R.leerC3d(new ArrayBuffer(40)), null);
+  assert.equal(R.leerC3d(buf.slice(0, oIdx)), null);  // cortado
+});
+
+test("cada modelo 3D real de la lista tiene su archivo, y no sobra ninguno", () => {
+  const fs = require("node:fs"), path = require("node:path");
+  const fuente = fs.readFileSync(path.join(__dirname, "../static/js/replay3d_mallas.js"), "utf8");
+  const lista = JSON.parse(fuente.match(/MODELOS_3D = (\[[^\]]*\])/)[1]);
+  const carpeta = path.join(__dirname, "../static/modelos3d");
+  const archivos = fs.readdirSync(carpeta).filter((f) => f.endsWith(".c3d")).map((f) => f.slice(0, -4));
+  assert.deepEqual([...archivos].sort(), [...lista].sort());
+  const M = require("../static/js/modelo3d.js");
+  for (const id of lista) {
+    assert.ok(M.tieneSprite(id), `${id} no es un modelo del mapa`);
+    assert.ok(R.leerC3d(new Uint8Array(fs.readFileSync(path.join(carpeta, `${id}.c3d`))).buffer), `${id}.c3d no se puede leer`);
+  }
+});

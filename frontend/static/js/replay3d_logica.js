@@ -346,10 +346,52 @@
   /** Pixeles por pixel de pantalla para cada calidad. */
   const resolucionPara = (calidad, dpr) => (calidad === "alta" ? Math.min(2, dpr || 1) : calidad === "media" ? 1 : 0.7);
 
+  // ---------------------------------------------------------------- tamaño de las unidades
+  /** Radio real aproximado (km) de una unidad sin modelo 3D real, segun su tipo y el tamaño relativo `tam` de su
+   * miniatura (1 = un caza de unos 15 m). Solo sirve para que de cerca no se vea mas grande que lo que es. */
+  function radioRealKm(tipo, tam = 1) {
+    const base = { aerea: 0.0075, terrestre: 0.004, naval: 0.05, base: 0.15 }[tipo] || 0.005;
+    return base * (tam || 1);
+  }
+  /** Radio (km) con que se dibuja una unidad a `d` km de la camara:
+   *  - lejos, como siempre: `radioVista` (vista general) achicandose con la raiz de la distancia;
+   *  - mas cerca, al menos `minRad` radianes (unos pixeles fijos en pantalla, para que se siga viendo);
+   *  - nunca menos que su radio real: de muy cerca se ve a su tamaño verdadero. */
+  function radioVisible(d, { radioVista, radioReal, lado, minRad }) {
+    const lejos = radioVista * Math.min(1, Math.sqrt(Math.max(0, d) / (lado * 1.1)));
+    return Math.max(radioReal, Math.min(lejos, Math.max(0, d) * minRad));
+  }
+
+  // ---------------------------------------------------------------- modelos 3D reales (.c3d)
+  /** Lee un modelo .c3d (tools/sprites3d/exportar.mjs): posiciones en metros (x estribor, y arriba, -z proa),
+   * normales, colores lineales (0-1), indices y medidas reales. Devuelve null si el archivo no es valido. */
+  function leerC3d(buf) {
+    if (!buf || buf.byteLength < 28) return null;
+    const dv = new DataView(buf);
+    if (String.fromCharCode(dv.getUint8(0), dv.getUint8(1), dv.getUint8(2), dv.getUint8(3)) !== "CND3") return null;
+    const nv = dv.getUint32(4, true), ni = dv.getUint32(8, true), escala = dv.getFloat32(12, true);
+    const al4 = (x) => (x + 3) & ~3;
+    const oPos = 28, oNor = al4(oPos + nv * 6), oCol = al4(oNor + nv * 3), oIdx = al4(oCol + nv * 3);
+    const anchoIdx = nv > 65535 ? 4 : 2;
+    if (buf.byteLength < oIdx + ni * anchoIdx) return null;
+    const P = new Int16Array(buf, oPos, nv * 3), N = new Int8Array(buf, oNor, nv * 3), C = new Uint8Array(buf, oCol, nv * 3);
+    const posiciones = new Float32Array(nv * 3), normales = new Float32Array(nv * 3), colores = new Float32Array(nv * 3);
+    const lineal = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));  // sRGB -> lineal
+    for (let i = 0; i < nv * 3; i++) {
+      posiciones[i] = P[i] * escala;
+      normales[i] = N[i] / 127;
+      colores[i] = lineal(C[i] / 255);
+    }
+    const indices = anchoIdx === 4 ? new Uint32Array(buf.slice(oIdx, oIdx + ni * 4)) : new Uint16Array(buf.slice(oIdx, oIdx + ni * 2));
+    return { posiciones, normales, colores, indices,
+      largo: dv.getFloat32(16, true), envergadura: dv.getFloat32(20, true), alto: dv.getFloat32(24, true) };
+  }
+
   const api = {
     limites, encuadrar, ampliar, proyectar, tamanoKm, unidadesEn, regionDeFoto, zoomPara, teselas, teselasDeLaRegion, lon2x, lat2y, colorBando, KM_GRADO, NO_UNIDAD,
     tipoDisparo, vueloDisparo, puntoDisparo, cupulaDe, luzPara, minutosDe, trayectoria, misionesDe, CLASES_AA, CLASES_RADAR,
     marcasDeTiempo, rotulosTapados, agruparCombates, distanciaKm, detecciones, deteccionesDelCuadro, estadoObjetivo, calidadInicial, calidadSegun, resolucionPara, CALIDADES, cuadrosPorSegundo,
+    radioRealKm, radioVisible, leerC3d,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.Replay3DLogica = api;

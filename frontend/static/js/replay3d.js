@@ -10,7 +10,7 @@ import * as THREE from "../vendor/three/three.module.min.js";
 import { OrbitControls } from "../vendor/three/OrbitControls.js";
 import { Disparos, crearCupula, Clima, ponerPuntos } from "./replay3d_efectos.js";
 import { L, $, EXAGERA, ALTURA_AVION_KM, LARGO_ESTELA, aviso, json, textura, etiqueta } from "./replay3d_base.js";
-import { crearMallas } from "./replay3d_mallas.js";
+import { crearMallas, cargarModelos } from "./replay3d_mallas.js";
 import { pintarFicha } from "./replay3d_ficha.js";
 import { crearGrabador } from "./replay3d_video.js";
 import { Cielo, Mar, crearRelieve } from "./replay3d_entorno.js";
@@ -63,7 +63,8 @@ async function iniciar() {
   const escena = new THREE.Scene();
   escena.background = new THREE.Color(0x9cc3e6);
   escena.fog = new THREE.Fog(0x9cc3e6, lado * 0.9, lado * 2.5);  // la bruma borra el borde del terreno de contexto
-  const camara = new THREE.PerspectiveCamera(50, cont.clientWidth / cont.clientHeight, 0.5, lado * 10);
+  // plano cercano de 2 m: de muy cerca las aeronaves se ven a su tamaño real (el buffer logaritmico aguanta el rango)
+  const camara = new THREE.PerspectiveCamera(50, cont.clientWidth / cont.clientHeight, 0.002, lado * 10);
   const controles = new OrbitControls(camara, render.domElement);
   controles.zoomToCursor = true;  // la rueda acerca hacia donde apunta el raton
   controles.maxPolarAngle = Math.PI * 0.47;
@@ -121,7 +122,11 @@ async function iniciar() {
 
   // ---------------------------------------------------------------- unidades
   const escala = Math.max(0.6, lado / 140);
-  const { cuerpoDe } = crearMallas(escala);  // el modelo 3D de cada unidad (replay3d_mallas.js)
+  aviso("Cargando los modelos 3D…");
+  const unicas = new Map();
+  for (const c of cuadros) for (const u of c.unidades || []) unicas.set(u.id, u);
+  const modelos = await cargarModelos([...unicas.values()]);  // los modelos reales que hacen falta (static/modelos3d)
+  const { cuerpoDe } = crearMallas(escala, modelos);  // el modelo 3D de cada unidad (replay3d_mallas.js)
 
   const objetos = new Map();
   const grupoUnidades = new THREE.Group();
@@ -855,11 +860,18 @@ async function iniciar() {
 
   /** Las unidades y sus nombres se achican al acercar la camara (como los iconos de un mapa): de lejos se ven, de
    * cerca no tapan todo. 1 = tamaño en la vista general. */
+  /** Lejos, cada unidad se agranda para que se vea; al acercarse se achica hasta su tamaño real (Replay3DLogica.
+   * radioVisible): ninguna baja de unos PX_MINIMO pixeles de radio en pantalla salvo que ya este a su tamaño verdadero. */
+  const PX_MINIMO = 14;
   function ajustarTamanos() {
+    const pxPorRad = render.domElement.clientHeight / (2 * Math.tan((camara.fov * Math.PI) / 360));
+    const minRad = PX_MINIMO / Math.max(1, pxPorRad);
     for (const o of objetos.values()) {
       if (!o.g.visible) continue;
       const d = camara.position.distanceTo(o.g.position);
-      const f = factorEn(o.g.position);
+      const m = o.malla;
+      const radio = L.radioVisible(d, { radioVista: m.radioVista, radioReal: m.radioReal, lado, minRad: minRad * Math.sqrt(m.tam || 1) });
+      const f = radio / m.alto;
       o.malla.g.scale.setScalar(f);
       const h = d * 0.022;  // el nombre conserva su tamaño en pantalla (unos 11 px de alto)
       o.rotulo.scale.set(o.rotulo.userData.relacion * h, h, 1);

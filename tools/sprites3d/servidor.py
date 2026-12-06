@@ -18,7 +18,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 AQUI = Path(__file__).resolve().parent
-NOMBRE_OK = re.compile(r"^[a-z0-9_]+\.png$")
+NOMBRE_OK = re.compile(r"^[a-z0-9_]+\.(png|c3d)$")  # imagenes del mapa (render.html) y modelos del visor 3D (exportar.html)
 
 
 def crear_manejador(modelos: dict[str, Path], salida: Path):

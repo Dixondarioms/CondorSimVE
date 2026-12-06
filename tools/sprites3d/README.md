@@ -35,3 +35,16 @@ comprimidos con meshopt), STL y OBJ. Parámetros extra del render:
 Los parámetros, autor, licencia y origen de cada modelo están en `modelos.json`; los modelos descargados quedan fuera
 del repositorio (en esta PC, `Documents\Modelos3D_Condor`). El `marco` y el tamaño en pantalla (`tam`) de cada uno van
 en `SPRITES` (`frontend/static/js/modelo3d.js`).
+
+## Modelos para la vista 3D (`exportar.html`)
+
+Los mismos modelos con licencia libre se convierten también en modelos livianos para la repetición y la vista en vivo
+en 3D (`frontend/static/modelos3d/<id>.c3d`, unos 5.000 triángulos y 100 KB cada uno, a su tamaño real):
+
+    python servidor.py --salida ..\..\frontend\static\modelos3d --modelo a29=C:\ruta\a29.stl ...
+
+Abra `http://127.0.0.1:8766/exportar.html?modelo=a29` y agregue los mismos parámetros de orientación de `modelos.json`
+(`arriba`, `nariz`, `rotz`, `color`, `pintar`). El largo real sale de `largo_real` en `modelos.json`; `triangulos=`
+cambia el detalle. La página muestra cuatro vistas para revisar y guarda el `.c3d`. Si agrega un modelo, súmelo a
+`MODELOS_3D` en `frontend/static/js/replay3d_mallas.js`. Los modelos sin licencia anotada o con licencia Sketchfab
+Standard **no** se exportan (el `.c3d` se versiona y se redistribuye con el programa).
