@@ -1,10 +1,11 @@
 import asyncio
+import hashlib
 import logging
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -167,12 +168,16 @@ app.mount("/static", StaticFiles(directory=FRONTEND_DIR / "static"), name="stati
 
 
 @app.get("/")
-def index():
+def index(request: Request):
     if not perfil_mod.operaciones():
         return FileResponse(FRONTEND_DIR / "index.html")
-    # CondorVeOperaciones: la misma pagina con su nombre y sin lo de aula (app/perfil.py)
-    html = (FRONTEND_DIR / "index.html").read_text(encoding="utf-8")
-    return HTMLResponse(perfil_mod.pagina_inicio(html))
+    # CondorVeOperaciones: la misma pagina con su nombre y sin lo de aula (app/perfil.py).
+    # Lleva ETag como la de FileResponse: el navegador revalida y recibe 304 si no cambio.
+    html = perfil_mod.pagina_inicio((FRONTEND_DIR / "index.html").read_text(encoding="utf-8"))
+    etag = '"' + hashlib.sha256(html.encode("utf-8")).hexdigest()[:32] + '"'
+    if etag in request.headers.get("if-none-match", ""):
+        return Response(status_code=304, headers={"ETag": etag})
+    return HTMLResponse(html, headers={"ETag": etag})
 
 
 @app.get("/api/perfil")

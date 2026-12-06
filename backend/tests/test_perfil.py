@@ -29,7 +29,11 @@ def test_el_perfil_de_operaciones_cambia_nombre_y_oculta_lo_de_aula(monkeypatch,
     c = api()
     assert c.get("/api/perfil").json() == {"perfil": "operaciones", "nombre": "CondorVeOperaciones",
                                            "descripcion": "Planificación y prueba de planes de operaciones"}
-    assert "perfil-operaciones" in c.get("/").text
+    inicio = c.get("/")
+    assert "perfil-operaciones" in inicio.text
+    # se revalida igual que la pagina del Cóndor: no-cache + ETag, y 304 si no cambio
+    assert inicio.headers["cache-control"] == "no-cache" and inicio.headers.get("etag")
+    assert c.get("/", headers={"If-None-Match": inicio.headers["etag"]}).status_code == 304
     # lo de aula queda marcado para ocultarlo
     for id_ in ("btn-banco", "btn-primeros-pasos", "sec-evaluacion", "rp-rubrica", "rp-diapositivas"):
         etiqueta = html.split(f'id="{id_}"')[0].rsplit("<", 1)[1] + html.split(f'id="{id_}"')[1].split(">")[0]
