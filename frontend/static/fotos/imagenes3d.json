@@ -161,6 +161,16 @@
       "pagina": "https://sketchfab.com/3d-models/df3d6b1359144a459d170abef262211d",
       "plataforma": "Sketchfab"
     },
+    "arrastrero": {
+      "foto": "/static/fotos/3d_arrastrero.jpg",
+      "modelo3d": "arrastrero",
+      "obra": "Trawler",
+      "autor": "JasperTobias",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/421f3239115c44539686fcb62835f115",
+      "plataforma": "Sketchfab"
+    },
     "as332": {
       "foto": "/static/fotos/3d_as332.jpg",
       "modelo3d": "as332",
@@ -291,6 +301,16 @@
       "pagina": "https://sketchfab.com/3d-models/32c3ca1705bc4c05b5ea3b9052241491",
       "plataforma": "Sketchfab"
     },
+    "bal_e": {
+      "foto": "/static/fotos/3d_bal_e.jpg",
+      "modelo3d": "bal_e",
+      "obra": "3K60 Bal-E",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/f808eb27a4af42309ec6b71343b871a6",
+      "plataforma": "Sketchfab"
+    },
     "bell206": {
       "foto": "/static/fotos/3d_bell206.jpg",
       "modelo3d": "bell206",
@@ -311,6 +331,46 @@
       "pagina": "https://sketchfab.com/3d-models/ef8fe75ae5f24975a13985fde96c07c0",
       "plataforma": "Sketchfab"
     },
+    "bm21": {
+      "foto": "/static/fotos/3d_bm21.jpg",
+      "modelo3d": "bm21",
+      "obra": "BM-21 GRAD (LOW POLY)",
+      "autor": "lm9241221",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/0a358a81e71140d7b0446c2fb25291cc",
+      "plataforma": "Sketchfab"
+    },
+    "bm30": {
+      "foto": "/static/fotos/3d_bm30.jpg",
+      "modelo3d": "bm30",
+      "obra": "Low poly Bm 30 Smerch",
+      "autor": "S1Priv",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/dac1ee1eeae04770a3d4cdff83351d6c",
+      "plataforma": "Sketchfab"
+    },
+    "brahmos": {
+      "foto": "/static/fotos/3d_brahmos.jpg",
+      "modelo3d": "brahmos",
+      "obra": "BrahMos",
+      "autor": "RoboRail1",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/49f3b35abf064c32ad0fa5804342eb9c",
+      "plataforma": "Sketchfab"
+    },
+    "brdm2": {
+      "foto": "/static/fotos/3d_brdm2.jpg",
+      "modelo3d": "brdm2",
+      "obra": "BRDM-2",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/4f455fa62f3149259d4c4a9a155f747a",
+      "plataforma": "Sketchfab"
+    },
     "bt67": {
       "foto": "/static/fotos/3d_bt67.jpg",
       "modelo3d": "bt67",
@@ -319,6 +379,26 @@
       "licencia": "CC BY 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
       "pagina": "https://sketchfab.com/3d-models/1668ac86c20b4c3eb2a04d22959a87e1",
+      "plataforma": "Sketchfab"
+    },
+    "btr80a": {
+      "foto": "/static/fotos/3d_btr80a.jpg",
+      "modelo3d": "btr80a",
+      "obra": "BTR-80",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/044fd9d120d74f2ca68eef451959fcb9",
+      "plataforma": "Sketchfab"
+    },
+    "buk_m3": {
+      "foto": "/static/fotos/3d_buk_m3.jpg",
+      "modelo3d": "buk_m3",
+      "obra": "Buk-M3 9K317 SAM",
+      "autor": "Jeyhun1985",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/923878eda87a4b28bae10799023086c5",
       "plataforma": "Sketchfab"
     },
     "c130h": {
@@ -371,6 +451,26 @@
       "pagina": "https://sketchfab.com/3d-models/056cfd8c9b984719b1f96fd7829c981d",
       "plataforma": "Sketchfab"
     },
+    "caesar": {
+      "foto": "/static/fotos/3d_caesar.jpg",
+      "modelo3d": "caesar",
+      "obra": "CAESAR SPG",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/35e840605e9c41f581e920c2eeaee6ca",
+      "plataforma": "Sketchfab"
+    },
+    "carga_general": {
+      "foto": "/static/fotos/3d_carga_general.jpg",
+      "modelo3d": "carga_general",
+      "obra": "Small Cargo Ship",
+      "autor": "588276",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/6362d3e9b11e4396aaafa854c3aa6f06",
+      "plataforma": "Sketchfab"
+    },
     "ch47f": {
       "foto": "/static/fotos/3d_ch47.jpg",
       "modelo3d": "ch47",
@@ -389,6 +489,56 @@
       "licencia": "CC BY 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
       "pagina": "https://sketchfab.com/3d-models/38eef86b42b449a7bbfa7853f2f4688d",
+      "plataforma": "Sketchfab"
+    },
+    "charles_de_gaulle": {
+      "foto": "/static/fotos/3d_charles_de_gaulle.jpg",
+      "modelo3d": "charles_de_gaulle",
+      "obra": "Charles De Gaulle Aircraft Carrier",
+      "autor": "MirzaArrafiERV_45",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/4ed9674d1adf406bb1b358dd4a8c93a1",
+      "plataforma": "Sketchfab"
+    },
+    "contenedores_np": {
+      "foto": "/static/fotos/3d_contenedores_np.jpg",
+      "modelo3d": "contenedores_np",
+      "obra": "Container Ship",
+      "autor": "RM02",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/aaa41cca946b4a08bc08cf692b7757be",
+      "plataforma": "Sketchfab"
+    },
+    "crucero": {
+      "foto": "/static/fotos/3d_crucero.jpg",
+      "modelo3d": "crucero",
+      "obra": "BGM-109 Tomahawk missile",
+      "autor": "rickslash",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/da71eb1c023b444aba15ff37710e9613",
+      "plataforma": "Sketchfab"
+    },
+    "crucero_turistico": {
+      "foto": "/static/fotos/3d_crucero_turistico.jpg",
+      "modelo3d": "crucero_turistico",
+      "obra": "Cruise Ship",
+      "autor": "farhad.Guli",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/bb782326932e4c179e34f3d6c8e36b86",
+      "plataforma": "Sketchfab"
+    },
+    "d30": {
+      "foto": "/static/fotos/3d_d30.jpg",
+      "modelo3d": "d30",
+      "obra": "D-30 howitzer",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/0f37641766054d9c9ff0666158b26426",
       "plataforma": "Sketchfab"
     },
     "dhc6": {
@@ -601,6 +751,16 @@
       "pagina": "https://sketchfab.com/3d-models/026f4759765d44fea875def97d077c7a",
       "plataforma": "Sketchfab"
     },
+    "ferry": {
+      "foto": "/static/fotos/3d_ferry.jpg",
+      "modelo3d": "ferry",
+      "obra": "Scandlines Hybrid Ferry",
+      "autor": "gmanisdabossatbeastmode",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/e73c8075916b4e9784299a0a806704f7",
+      "plataforma": "Sketchfab"
+    },
     "ge_aereo": {
       "foto": "/static/fotos/3d_il20.jpg",
       "modelo3d": "il20",
@@ -611,6 +771,16 @@
       "pagina": "https://sketchfab.com/3d-models/dbaeb6d5138448b7b47b9006dc5f244d",
       "plataforma": "Sketchfab"
     },
+    "gepard": {
+      "foto": "/static/fotos/3d_gepard.jpg",
+      "modelo3d": "gepard",
+      "obra": "Low poly Flakpanzer gepard",
+      "autor": "S1Priv",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/43d276c929184ad6822d9b868e1dbd26",
+      "plataforma": "Sketchfab"
+    },
     "globaleye": {
       "foto": "/static/fotos/3d_globaleye.jpg",
       "modelo3d": "globaleye",
@@ -619,6 +789,16 @@
       "licencia": "CC BY 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
       "pagina": "https://sketchfab.com/3d-models/26d1e0ba74f44f50b7a2717e2c4396b5",
+      "plataforma": "Sketchfab"
+    },
+    "granelero": {
+      "foto": "/static/fotos/3d_granelero.jpg",
+      "modelo3d": "granelero",
+      "obra": "Bulk Carrier - TFCC HERITAGE - IBEE Corp",
+      "autor": "Gwenael_Herve",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/e78b4f1fdc094a63bb7d6c24d8e7e7dd",
       "plataforma": "Sketchfab"
     },
     "gripen": {
@@ -661,6 +841,16 @@
       "pagina": "https://sketchfab.com/3d-models/9c4ee54ca28e44d7a4604be112acab9f",
       "plataforma": "Sketchfab"
     },
+    "harpoon": {
+      "foto": "/static/fotos/3d_harpoon.jpg",
+      "modelo3d": "harpoon",
+      "obra": "RGM-84 Harpoon, Simple",
+      "autor": "Planetrix23",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/ec6bdf6f296346a8823d43c76712ee63",
+      "plataforma": "Sketchfab"
+    },
     "hawk": {
       "foto": "/static/fotos/3d_hawk.jpg",
       "modelo3d": "hawk",
@@ -669,6 +859,36 @@
       "licencia": "CC BY 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
       "pagina": "https://sketchfab.com/3d-models/cce874fc92f947b5adaa44158525facf",
+      "plataforma": "Sketchfab"
+    },
+    "himars": {
+      "foto": "/static/fotos/3d_himars.jpg",
+      "modelo3d": "himars",
+      "obra": "M142 HIMARS | FREE MODEL",
+      "autor": "Denys.Cherkasov",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/9335f45a54e74ffea9301acf17615630",
+      "plataforma": "Sketchfab"
+    },
+    "hmmwv": {
+      "foto": "/static/fotos/3d_hmmwv.jpg",
+      "modelo3d": "hmmwv",
+      "obra": "Ukrainian modified Humvee",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/e804fc759a744e4f9b96348713d5933a",
+      "plataforma": "Sketchfab"
+    },
+    "hq9": {
+      "foto": "/static/fotos/3d_hq9.jpg",
+      "modelo3d": "hq9",
+      "obra": "Chinese HQ-9",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/246c635701c0421ca02e67202a6494e9",
       "plataforma": "Sketchfab"
     },
     "il38": {
@@ -689,6 +909,16 @@
       "licencia": "CC BY 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
       "pagina": "https://sketchfab.com/3d-models/ab71a5f790f940798cc755246a7a8a7f",
+      "plataforma": "Sketchfab"
+    },
+    "invincible": {
+      "foto": "/static/fotos/3d_invincible.jpg",
+      "modelo3d": "invincible",
+      "obra": "Aircraft Carrier - HMS Invincible LowPoly",
+      "autor": "maurib98",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/12183310779843179ee29880d104b0d9",
       "plataforma": "Sketchfab"
     },
     "j10c": {
@@ -761,6 +991,16 @@
       "pagina": "https://sketchfab.com/3d-models/9b31733ceed24be49b2f621487b35ea9",
       "plataforma": "Sketchfab"
     },
+    "kalibr": {
+      "foto": "/static/fotos/3d_kalibr.jpg",
+      "modelo3d": "kalibr",
+      "obra": "Sizzler SS-N-27 Kalibr 3M-54",
+      "autor": "mmickel",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/63fc0ac8032c42e3bfd3e548192d5a9c",
+      "plataforma": "Sketchfab"
+    },
     "kc10": {
       "foto": "/static/fotos/3d_kc10.jpg",
       "modelo3d": "kc10",
@@ -801,6 +1041,36 @@
       "pagina": "https://sketchfab.com/3d-models/7035bc90046f41f49a474d215f619c69",
       "plataforma": "Sketchfab"
     },
+    "kilo636": {
+      "foto": "/static/fotos/3d_kilo636.jpg",
+      "modelo3d": "kilo636",
+      "obra": "Kilo Class Submarine",
+      "autor": "ArtBlender",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/b7b2b557ebfa422b961d44b546369b08",
+      "plataforma": "Sketchfab"
+    },
+    "kub_sa6": {
+      "foto": "/static/fotos/3d_kub_sa6.jpg",
+      "modelo3d": "kub_sa6",
+      "obra": "2K12 Kub",
+      "autor": "ultrakill",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/4e2e8506c9e546b3b7da1554db8185bc",
+      "plataforma": "Sketchfab"
+    },
+    "kuznetsov": {
+      "foto": "/static/fotos/3d_kuznetsov.jpg",
+      "modelo3d": "kuznetsov",
+      "obra": "Admiral Kuznetsov Aircraft Carrier (Prop)",
+      "autor": "mansoorsajidp",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/825917092d784fc285bc6c31d2b6e7d8",
+      "plataforma": "Sketchfab"
+    },
     "l39": {
       "foto": "/static/fotos/3d_l39.jpg",
       "modelo3d": "l39",
@@ -819,6 +1089,76 @@
       "licencia": "CC BY 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
       "pagina": "https://sketchfab.com/3d-models/d8a934c43fd34f9c873ed54c296e2939",
+      "plataforma": "Sketchfab"
+    },
+    "lav25": {
+      "foto": "/static/fotos/3d_lav25.jpg",
+      "modelo3d": "lav25",
+      "obra": "LAV-25",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/968b0681119a4b3e82d94bb085a790be",
+      "plataforma": "Sketchfab"
+    },
+    "leopard2a6": {
+      "foto": "/static/fotos/3d_leopard2a6.jpg",
+      "modelo3d": "leopard2a6",
+      "obra": "Leopard 2A6 Main Battle Tank",
+      "autor": "MirzaArrafiERV_45",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/3440ba1ba8ce48469ae489a99eaca45c",
+      "plataforma": "Sketchfab"
+    },
+    "m109a7": {
+      "foto": "/static/fotos/3d_m109a7.jpg",
+      "modelo3d": "m109a7",
+      "obra": "M109 PALADIN ARTILLERY",
+      "autor": "MirzaArrafiERV_45",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/3de0572475d54f7b9da18d6ed26b4a10",
+      "plataforma": "Sketchfab"
+    },
+    "m113": {
+      "foto": "/static/fotos/3d_m113.jpg",
+      "modelo3d": "m113",
+      "obra": "M113",
+      "autor": "arc4de",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/7fe132c071584049b51d3569726021a0",
+      "plataforma": "Sketchfab"
+    },
+    "m1a2": {
+      "foto": "/static/fotos/3d_m1a2.jpg",
+      "modelo3d": "m1a2",
+      "obra": "General Dynamics M1A2 Abrams Main Battle Tank",
+      "autor": "MirzaArrafiERV_45",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/10a16c96ca8b4ebc855915f5d5202046",
+      "plataforma": "Sketchfab"
+    },
+    "m2a3": {
+      "foto": "/static/fotos/3d_m2a3.jpg",
+      "modelo3d": "m2a3",
+      "obra": "M2 Bradley IFV",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/ab022158ab5f4fbfa55d4142db7595ab",
+      "plataforma": "Sketchfab"
+    },
+    "m777": {
+      "foto": "/static/fotos/3d_m777.jpg",
+      "modelo3d": "m777",
+      "obra": "M777 howitzer",
+      "autor": "miloschnack",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/2a2c381888ef4e4790ed883cddda0aca",
       "plataforma": "Sketchfab"
     },
     "mb339": {
@@ -941,6 +1281,16 @@
       "pagina": "https://sketchfab.com/3d-models/61911bc14a1445359e2f1847717b4bb6",
       "plataforma": "Sketchfab"
     },
+    "mim23": {
+      "foto": "/static/fotos/3d_mim23.jpg",
+      "modelo3d": "mim23",
+      "obra": "Mim-23 Hawk SAM air defence system (game-ready)",
+      "autor": "crazyyuan",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/8728909b6ce24ef8baeffabbf5bae8f4",
+      "plataforma": "Sketchfab"
+    },
     "mirage2000": {
       "foto": "/static/fotos/3d_mirage2000.jpg",
       "modelo3d": "mirage2000",
@@ -959,6 +1309,36 @@
       "licencia": "CC BY 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
       "pagina": "https://sketchfab.com/3d-models/9f7ea1b8ca934986833ab8f265f4b661",
+      "plataforma": "Sketchfab"
+    },
+    "mistral": {
+      "foto": "/static/fotos/3d_mistral.jpg",
+      "modelo3d": "mistral",
+      "obra": "Panhard VBL Mistral",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/dbe6f308939a4394913a1eb00e3b52a5",
+      "plataforma": "Sketchfab"
+    },
+    "mistral_bpc": {
+      "foto": "/static/fotos/3d_mistral_bpc.jpg",
+      "modelo3d": "mistral_bpc",
+      "obra": "MISTRAL CLASS LHD",
+      "autor": "MirzaArrafiERV_45",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/200f78ee68b44788833f097b88d5aad3",
+      "plataforma": "Sketchfab"
+    },
+    "molniya": {
+      "foto": "/static/fotos/3d_molniya.jpg",
+      "modelo3d": "molniya",
+      "obra": "Tarantul-class corvette",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/d1a31d73de034e298c80ac3e74f789dc",
       "plataforma": "Sketchfab"
     },
     "mq1": {
@@ -991,6 +1371,16 @@
       "pagina": "https://sketchfab.com/3d-models/cf00a682505f479a903e9600cce051f7",
       "plataforma": "Sketchfab"
     },
+    "nasams": {
+      "foto": "/static/fotos/3d_nasams.jpg",
+      "modelo3d": "nasams",
+      "obra": "NASAMS AMRAAM Launcher (Textured)",
+      "autor": "xFORTUNAx",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/cfebef3005a743f0885fdc6f7b8bd9e9",
+      "plataforma": "Sketchfab"
+    },
     "nh90": {
       "foto": "/static/fotos/3d_nh90.jpg",
       "modelo3d": "nh90",
@@ -999,6 +1389,16 @@
       "licencia": "CC BY 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
       "pagina": "https://sketchfab.com/3d-models/ab261bf86f604c79b6a65912170bf13f",
+      "plataforma": "Sketchfab"
+    },
+    "nona_svk": {
+      "foto": "/static/fotos/3d_nona_svk.jpg",
+      "modelo3d": "nona_svk",
+      "obra": "2S9 - USSR",
+      "autor": "Mr_Chiko",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/91a29e198bf94cf9bd5a4283bfa2abe0",
       "plataforma": "Sketchfab"
     },
     "orlan10": {
@@ -1021,6 +1421,16 @@
       "pagina": "https://sketchfab.com/3d-models/8a869980e8e941d39338592d75be2e7f",
       "plataforma": "Sketchfab"
     },
+    "p18": {
+      "foto": "/static/fotos/3d_p18.jpg",
+      "modelo3d": "p18",
+      "obra": "P-18 Terek Radar (Spoon Rest D) on Ural-4320",
+      "autor": "xFORTUNAx",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/5958ea3b6776430e9df24e5cb1b2d5bc",
+      "plataforma": "Sketchfab"
+    },
     "p3c": {
       "foto": "/static/fotos/3d_p3c.jpg",
       "modelo3d": "p3c",
@@ -1041,6 +1451,26 @@
       "pagina": "https://sketchfab.com/3d-models/99bbe3cce23248cf88fb5be6c4808c59",
       "plataforma": "Sketchfab"
     },
+    "pantsir_s1": {
+      "foto": "/static/fotos/3d_pantsir_s1.jpg",
+      "modelo3d": "pantsir_s1",
+      "obra": "Russian Pantsir-S1",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/6a32352b302848508774583a58659211",
+      "plataforma": "Sketchfab"
+    },
+    "patriot": {
+      "foto": "/static/fotos/3d_patriot.jpg",
+      "modelo3d": "patriot",
+      "obra": "Patriot Launcher (MAN 8x8) with PAC-2 Missiles",
+      "autor": "xFORTUNAx",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/c02eb6f436074d62a6d24ac8dc79f04b",
+      "plataforma": "Sketchfab"
+    },
     "pc7": {
       "foto": "/static/fotos/3d_pc7.jpg",
       "modelo3d": "pc7",
@@ -1049,6 +1479,26 @@
       "licencia": "CC BY 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
       "pagina": "https://sketchfab.com/3d-models/b13c98ceef134febac09dacc51c005f7",
+      "plataforma": "Sketchfab"
+    },
+    "penero": {
+      "foto": "/static/fotos/3d_penero.jpg",
+      "modelo3d": "penero",
+      "obra": "Fishing boat",
+      "autor": "mirorizman",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/f66f216e8907428785a085b03c9330a3",
+      "plataforma": "Sketchfab"
+    },
+    "petrolero_vlcc": {
+      "foto": "/static/fotos/3d_petrolero_vlcc.jpg",
+      "modelo3d": "petrolero_vlcc",
+      "obra": "Tanker Ship",
+      "autor": "ArtBlender",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/96ebf61af42b4062ae98a6ad848e1a25",
       "plataforma": "Sketchfab"
     },
     "q400": {
@@ -1081,6 +1531,46 @@
       "pagina": "https://sketchfab.com/3d-models/dd87adcff26b46e58639e9256f5301c4",
       "plataforma": "Sketchfab"
     },
+    "s300vm": {
+      "foto": "/static/fotos/3d_s300vm.jpg",
+      "modelo3d": "s300vm",
+      "obra": "S-300 5P85 Launcher with 9M83 Missiles",
+      "autor": "xFORTUNAx",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/da2204450fda471a949e4100e62e14a4",
+      "plataforma": "Sketchfab"
+    },
+    "s400": {
+      "foto": "/static/fotos/3d_s400.jpg",
+      "modelo3d": "s400",
+      "obra": "S-400 Triumf missile launcher truck",
+      "autor": "Chenzoss",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/c2631f0da36b49cda7d7f849b373283f",
+      "plataforma": "Sketchfab"
+    },
+    "s60_57mm": {
+      "foto": "/static/fotos/3d_s60_57mm.jpg",
+      "modelo3d": "s60_57mm",
+      "obra": "AZP S-60 57mm anti-aircraft gun",
+      "autor": "jloiacono82",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/7ce574634e064d19874cb4bcf172978a",
+      "plataforma": "Sketchfab"
+    },
+    "s75_sa2": {
+      "foto": "/static/fotos/3d_s75_sa2.jpg",
+      "modelo3d": "s75_sa2",
+      "obra": "SAM S-75 \"Dvina\"",
+      "autor": "manyakasia",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/ed7d4831832d499482a6aa9620a858e4",
+      "plataforma": "Sketchfab"
+    },
     "sa227_elint": {
       "foto": "/static/fotos/3d_sa227.jpg",
       "modelo3d": "sa227",
@@ -1089,6 +1579,16 @@
       "licencia": "CC BY 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
       "pagina": "https://sketchfab.com/3d-models/eb8574a0debb4a6b8b18774abf2a6328",
+      "plataforma": "Sketchfab"
+    },
+    "scorpion90": {
+      "foto": "/static/fotos/3d_scorpion90.jpg",
+      "modelo3d": "scorpion90",
+      "obra": "FV101 SCORPION (LOW POLY)",
+      "autor": "lm9241221",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/fe34707c337541cf86128686056048b9",
       "plataforma": "Sketchfab"
     },
     "sf260": {
@@ -1111,6 +1611,26 @@
       "pagina": "https://www.thingiverse.com/thing:5807626",
       "plataforma": "Thingiverse"
     },
+    "shandong": {
+      "foto": "/static/fotos/3d_shandong.jpg",
+      "modelo3d": "shandong",
+      "obra": "Chinese Aircraft Carrier",
+      "autor": "businessyuen",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/f9ddadfc6988414fa15da2cb1b1de545",
+      "plataforma": "Sketchfab"
+    },
+    "sovremenny": {
+      "foto": "/static/fotos/3d_sovremenny.jpg",
+      "modelo3d": "sovremenny",
+      "obra": "Sovremenny-class destroyer",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/bff5725e43b44a7595827c50b0b5f5cd",
+      "plataforma": "Sketchfab"
+    },
     "sp2h_neptune": {
       "foto": "/static/fotos/3d_sp2h_neptune.jpg",
       "modelo3d": "sp2h_neptune",
@@ -1119,6 +1639,16 @@
       "licencia": "CC BY 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
       "pagina": "https://sketchfab.com/3d-models/3ddd00be9a31482785c6882f36686171",
+      "plataforma": "Sketchfab"
+    },
+    "stryker": {
+      "foto": "/static/fotos/3d_stryker.jpg",
+      "modelo3d": "stryker",
+      "obra": "M1126 Stryker (low-poly)",
+      "autor": "ScurvyWoof",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/66eef8e96a3f477eba57e656ce8ac7a0",
       "plataforma": "Sketchfab"
     },
     "su24": {
@@ -1181,6 +1711,36 @@
       "pagina": "https://sketchfab.com/3d-models/d5d22b4b37944f0e9bb1e77ede028f2f",
       "plataforma": "Sketchfab"
     },
+    "t72b1": {
+      "foto": "/static/fotos/3d_t72b1.jpg",
+      "modelo3d": "t72b1",
+      "obra": "T-72B3 Main Battle Tank",
+      "autor": "MirzaArrafiERV_45",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/dfe130dfce724c30958cec51f2bd86b7",
+      "plataforma": "Sketchfab"
+    },
+    "t90a": {
+      "foto": "/static/fotos/3d_t90a.jpg",
+      "modelo3d": "t90a",
+      "obra": "T-90",
+      "autor": "tnikita",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/f21acfb4ef1b4e74b91c2348cbf6e2e2",
+      "plataforma": "Sketchfab"
+    },
+    "tamandare": {
+      "foto": "/static/fotos/3d_tamandare.jpg",
+      "modelo3d": "tamandare",
+      "obra": "Meko 200 frigate",
+      "autor": "ammar_ssr",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/dfe0ada3acdd471a8478550c2611d1c7",
+      "plataforma": "Sketchfab"
+    },
     "tb2": {
       "foto": "/static/fotos/3d_tb2.jpg",
       "modelo3d": "tb2",
@@ -1201,6 +1761,16 @@
       "pagina": "https://sketchfab.com/3d-models/fd95c85e2452490cbe32f80175498441",
       "plataforma": "Sketchfab"
     },
+    "ticonderoga": {
+      "foto": "/static/fotos/3d_ticonderoga.jpg",
+      "modelo3d": "ticonderoga",
+      "obra": "Ticonderoga Missile Cruiser",
+      "autor": "waelXcm",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/397bd2b7bcd946e4b508869f4ca1e1cf",
+      "plataforma": "Sketchfab"
+    },
     "tiger": {
       "foto": "/static/fotos/3d_tiger.jpg",
       "modelo3d": "tiger",
@@ -1209,6 +1779,16 @@
       "licencia": "CC BY 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
       "pagina": "https://sketchfab.com/3d-models/a8ae9b61995a49a1a2fa2de57e8ce4ef",
+      "plataforma": "Sketchfab"
+    },
+    "tor_m2e": {
+      "foto": "/static/fotos/3d_tor_m2e.jpg",
+      "modelo3d": "tor_m2e",
+      "obra": "9K331 Tor-M1",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/3098265903054ae8b8bdc1536835c3db",
       "plataforma": "Sketchfab"
     },
     "tornado": {
@@ -1251,6 +1831,16 @@
       "pagina": "https://sketchfab.com/3d-models/c0f87ce4c461451a96e9d0a0990831b3",
       "plataforma": "Sketchfab"
     },
+    "type054a": {
+      "foto": "/static/fotos/3d_type054a.jpg",
+      "modelo3d": "type054a",
+      "obra": "Type-054A Class Frigate",
+      "autor": "MirzaArrafiERV_45",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/948cca64a5274644a35e4600e023d61d",
+      "plataforma": "Sketchfab"
+    },
     "typhoon": {
       "foto": "/static/fotos/3d_typhoon.jpg",
       "modelo3d": "typhoon",
@@ -1259,6 +1849,16 @@
       "licencia": "CC BY 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
       "pagina": "https://sketchfab.com/3d-models/84c33660f1824d14babc9267967af865",
+      "plataforma": "Sketchfab"
+    },
+    "u209": {
+      "foto": "/static/fotos/3d_u209.jpg",
+      "modelo3d": "u209",
+      "obra": "Submarine Type 209",
+      "autor": "rafifebem",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/808e841bd7804b438164c7b95c9bf70f",
       "plataforma": "Sketchfab"
     },
     "uav_armado": {
@@ -1289,6 +1889,26 @@
       "licencia": "CC BY 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
       "pagina": "https://sketchfab.com/3d-models/854bf0feee5b42dc92ac5329976f7942",
+      "plataforma": "Sketchfab"
+    },
+    "virginia": {
+      "foto": "/static/fotos/3d_virginia.jpg",
+      "modelo3d": "virginia",
+      "obra": "VIRGINIA CLASS USS SAN FRANCISCO SSN-810 SUBMARI",
+      "autor": "MirzaArrafiERV_45",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/6b0b602041d145698ad44a6d00f35cb6",
+      "plataforma": "Sketchfab"
+    },
+    "wasp": {
+      "foto": "/static/fotos/3d_wasp.jpg",
+      "modelo3d": "wasp",
+      "obra": "USS WASP LHD-1",
+      "autor": "MirzaArrafiERV_45",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/bf391bb56fbf44c4a924cb6a5bd8bf81",
       "plataforma": "Sketchfab"
     },
     "wildcat": {
@@ -1349,6 +1969,36 @@
       "licencia": "CC BY 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
       "pagina": "https://sketchfab.com/3d-models/43d8641e790c45cbb698773cbc9ad51c",
+      "plataforma": "Sketchfab"
+    },
+    "zsu23_4": {
+      "foto": "/static/fotos/3d_zsu23_4.jpg",
+      "modelo3d": "zsu23_4",
+      "obra": "Lowpoly Zsu-23-4",
+      "autor": "S1Priv",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/53bea8003bfc4a80b429d4f1f5d9206c",
+      "plataforma": "Sketchfab"
+    },
+    "ztz99a": {
+      "foto": "/static/fotos/3d_ztz99a.jpg",
+      "modelo3d": "ztz99a",
+      "obra": "ZTZ-99A2",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/6d0a293a050347fe81c405b7c0f21e64",
+      "plataforma": "Sketchfab"
+    },
+    "zu23_2": {
+      "foto": "/static/fotos/3d_zu23_2.jpg",
+      "modelo3d": "zu23_2",
+      "obra": "ZU - 23, зенитная установка, ЗУ-23, зенитка",
+      "autor": "LuckySkink9661",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/fdae5a37901941fea3a02578506072a3",
       "plataforma": "Sketchfab"
     }
   }

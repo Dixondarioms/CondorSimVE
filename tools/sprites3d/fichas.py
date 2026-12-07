@@ -1,14 +1,15 @@
-"""Imagenes de la ficha de las aeronaves desde sus modelos 3D: la misma pose, luz y fondo para todas.
+"""Imagenes de la ficha de las unidades desde sus modelos 3D: la misma pose, luz y fondo para todas.
 
     cd tools/sprites3d && npm install                       # una vez (three.js)
-    python tools/sprites3d/fichas.py                        # todas las aeronaves con modelo 3D
+    python tools/sprites3d/fichas.py                        # todos los modelos del catalogo con modelo 3D
     python tools/sprites3d/fichas.py mig29 c130             # solo esas (ids de modelos.json)
     python tools/sprites3d/fichas.py --componer             # rehace las JPG desde los PNG ya dibujados (sin navegador)
     python tools/sprites3d/fichas.py --modelos D:\\Modelos3D_Condor
 
-Para cada modelo de modelos.json que es una aeronave del catalogo, abre render.html?modo=ficha en Chrome o Edge
-sin ventana (WebGL por software): el avion queda en 3/4 desde adelante a la izquierda y un poco arriba, con la
-orientacion de modelos.json (nariz, arriba, rotz, roty, pintar, color, dobles). El PNG (fondo transparente) queda en
+Para cada modelo de modelos.json que es un modelo del catalogo (aeronave, buque, vehiculo o misil), abre
+render.html?modo=ficha en Chrome o Edge sin ventana (WebGL por software): la unidad queda en 3/4 desde adelante a
+la izquierda y un poco arriba, con la orientacion de modelos.json (nariz, arriba, rotz, roty, pintar, color, dobles,
+sin, recorte). El PNG (fondo transparente) queda en
 tools/sprites3d/salida/fichas/ y se compone, como las fotos de referencia, sobre el fondo comun de las fotos del
 simulador (tools/fotos/fotos_referencia.py: colocar) en frontend/static/fotos/3d_<id>.jpg.
 
@@ -75,15 +76,23 @@ MISMO_AVION = {
     "harop": ["merodeadora"],       # IAI Harop
     "il20": ["ge_aereo"],           # el Il-20, casi igual al Il-22 del catalogo
 }
-# Modelos 3D de aeronaves que no sirven para la ficha (la unidad sigue con su foto)
+# Modelos 3D que no sirven para la ficha (la unidad sigue con su foto)
 SIN_IMAGEN = {
     "mi17": "el modelo no trae las palas del rotor principal",
+    "bmp3": "modelo de impresion 3D, sin pintura ni detalle: la foto se ve mejor",
+    "ural4320": "modelo de impresion 3D, sin pintura ni detalle: la foto se ve mejor",
+    "nimitz": "modelo de impresion 3D, sin pintura ni detalle: la foto se ve mejor",
 }
 # Correcciones de orientacion para la ficha sobre los parametros de modelos.json (en la vista de 3/4 se nota lo que
 # desde arriba no: un avion al reves o volando de cola)
 CORRECCIONES: dict[str, dict[str, str]] = {
     "dhc6": {"dobles": "1", "normales": "1"},  # caras y normales invertidas: se veia hueco y oscuro
     "bell212": {"azimut": "65"},  # a 50 grados una pala apunta a la camara y el rotor parece un muñon
+    # antenas, cables o vientos muy largos agrandan el cuadro y el vehiculo queda chico
+    "scorpion90": {"sin": "Object_3,Object_2"},
+    "p18": {"sin": "Object_10"},
+    "patriot": {"sin": "Object_13"},
+    "hmmwv": {"sin": "Object_22"},
 }
 
 sys.path.insert(0, str(AQUI))
@@ -109,15 +118,15 @@ def leer_modelos() -> dict:
 
 
 def destinos(modelos: dict, catalogo=None) -> dict[str, list[str]]:
-    """{id del modelo 3D: [ids del catalogo que muestran su imagen]}: las aeronaves del catalogo con ese mismo id y
-    las de MISMO_AVION; no los buques ni los terrestres, ni los de SIN_IMAGEN."""
+    """{id del modelo 3D: [ids del catalogo que muestran su imagen]}: el modelo del catalogo con ese mismo id
+    (aeronave, buque, vehiculo o misil) y los de MISMO_AVION; no los de SIN_IMAGEN."""
     catalogo = catalogo or _catalogo()
-    aereo = {m.id for m in catalogo.MODELOS.values() if catalogo.CLASES[m.clase].tipo == "aerea"}
+    del_catalogo = set(catalogo.MODELOS)
     salida = {}
     for id_ in modelos:
         if id_ in SIN_IMAGEN:
             continue
-        ids = [id_] if id_ in aereo else [i for i in MISMO_AVION.get(id_, []) if i in aereo]
+        ids = [id_] if id_ in del_catalogo else [i for i in MISMO_AVION.get(id_, []) if i in del_catalogo]
         if ids:
             salida[id_] = ids
     return salida
@@ -244,14 +253,18 @@ def quitar_fotos_reemplazadas(entradas: dict, fotos) -> list[str]:
     """Quita las fotos de Wikimedia de los modelos que ahora usan la imagen del modelo 3D (archivo, original y
     entrada de referencias.json) y rehace su tabla de creditos."""
     m = fotos.leer_manifiesto()
-    quitadas = []
+    quitadas, archivos = [], set()
     for id_ in entradas:
         e = m["modelos"].pop(id_, None)
         if e:
-            nombre = Path(e["foto"]).name
-            (fotos.FOTOS / nombre).unlink(missing_ok=True)
-            (fotos.ORIGINALES / nombre).unlink(missing_ok=True)
+            archivos.add(Path(e["foto"]).name)
             quitadas.append(id_)
+    # el archivo se borra solo si nadie mas lo usa (p. ej. la foto de una clase que salio de ese modelo)
+    en_uso = {Path(e["foto"]).name for seccion in m.values() if isinstance(seccion, dict)
+              for e in seccion.values() if isinstance(e, dict) and "foto" in e}
+    for nombre in archivos - en_uso:
+        (fotos.FOTOS / nombre).unlink(missing_ok=True)
+        (fotos.ORIGINALES / nombre).unlink(missing_ok=True)
     if quitadas:
         fotos.escribir_manifiesto(m)
         fotos.escribir_creditos(m)
@@ -305,7 +318,7 @@ def hoja_de_contactos(ids: list[str], ruta: Path = CONTACTOS, columnas: int = 8)
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("ids", nargs="*", help="ids de modelos.json (por defecto, todas las aeronaves del catalogo)")
+    ap.add_argument("ids", nargs="*", help="ids de modelos.json (por defecto, todos los modelos del catalogo)")
     ap.add_argument("--modelos", default=str(MODELOS_3D), help="carpeta con los originales (una subcarpeta por id)")
     ap.add_argument("--componer", action="store_true", help="no dibujar: rehacer las JPG desde los PNG ya hechos")
     args = ap.parse_args()
@@ -315,7 +328,7 @@ def main() -> int:
     pedidos = args.ids or list(dest)
     for i in pedidos:
         if i not in dest:
-            raise SystemExit(f"{i}: no es una aeronave del catalogo con modelo 3D en modelos.json"
+            raise SystemExit(f"{i}: no es un modelo del catalogo con modelo 3D en modelos.json"
                              + (f" ({SIN_IMAGEN[i]})" if i in SIN_IMAGEN else ""))
     fallos = [] if args.componer else renderizar(pedidos, modelos, Path(args.modelos))
     fotos = _herramienta_fotos()

@@ -65,7 +65,11 @@ def test_el_manifiesto_del_repositorio_es_valido_y_sin_fotos_huerfanas(herramien
         pytest.skip("todavia no hay imagenes de los modelos 3D")
     entradas = json.loads(ruta.read_text(encoding="utf-8"))["modelos"]
     modelos3d = herramienta.leer_modelos()
-    referencias = json.loads(catalogo.RUTA_REFERENCIAS.read_text(encoding="utf-8"))["modelos"]
+    todas = json.loads(catalogo.RUTA_REFERENCIAS.read_text(encoding="utf-8"))
+    referencias = todas["modelos"]
+    # una foto de Wikimedia que sigue usando otra entrada (p. ej. la de una clase) se queda
+    compartidas = {Path(e["foto"]).name for sec in todas.values() if isinstance(sec, dict)
+                   for e in sec.values() if isinstance(e, dict) and "foto" in e}
     for id_, e in entradas.items():
         assert catalogo._referencia_valida(e, id_, catalogo.RUTA_FOTOS), id_
         assert catalogo.MODELOS[id_].foto == e["foto"] and catalogo.MODELOS[id_].credito["tipo"] == "modelo3d", id_
@@ -73,7 +77,7 @@ def test_el_manifiesto_del_repositorio_es_valido_y_sin_fotos_huerfanas(herramien
         assert (e["autor"], e["licencia"]) == (m["autor"], m["licencia"]) and e["pagina"] in m["origen"], id_
         assert e["plataforma"] in ("Sketchfab", "Thingiverse"), id_
         assert id_ not in referencias, f"{id_}: sigue con foto de Wikimedia"
-        assert not (FOTOS / f"ref_{id_}.jpg").exists(), f"{id_}: quedo su foto de Wikimedia"
+        assert f"ref_{id_}.jpg" in compartidas or not (FOTOS / f"ref_{id_}.jpg").exists(), f"{id_}: quedo su foto"
     en_uso = {Path(e["foto"]).name for e in entradas.values()}
     assert {p.name for p in FOTOS.glob("3d_*.jpg")} == en_uso
     creditos = (FOTOS / "CREDITOS.md").read_text(encoding="utf-8")
@@ -81,12 +85,17 @@ def test_el_manifiesto_del_repositorio_es_valido_y_sin_fotos_huerfanas(herramien
     assert not (FOTOS / "f16.jpg").exists() and not (FOTOS / "su30.jpg").exists()
 
 
-def test_solo_aeronaves_y_los_parecidos_conservan_su_foto(herramienta):
+def test_modelos_del_catalogo_y_los_parecidos_conservan_su_foto(herramienta):
     dest = herramienta.destinos(herramienta.leer_modelos(), catalogo)
     ids = {i for lista in dest.values() for i in lista}
-    assert all(catalogo.CLASES[catalogo.MODELOS[i].clase].tipo == "aerea" for i in ids)
-    # buques y terrestres con modelo 3D quedan con su foto
+    assert ids <= set(catalogo.MODELOS)
+    # aeronaves, buques, vehiculos y misiles con su propio modelo 3D
+    tipos = {catalogo.CLASES[catalogo.MODELOS[i].clase].tipo for i in ids}
+    assert {"aerea", "naval", "terrestre"} <= tipos
+    assert dest["kuznetsov"] == ["kuznetsov"] and dest["t90a"] == ["t90a"] and dest["brahmos"] == ["brahmos"]
+    # los modelos de impresion 3D sin pintura (y los que no son un modelo del catalogo) quedan con su foto
     assert not {"bmp3", "ural4320", "nimitz", "ddg51", "ffg7", "2s19"} & set(dest)
+    assert not {"buk_m2e", "tiuna", "contenedores_feeder", "petrolero_aframax", "atunero"} & ids
     # los modelos 3D sin modelo del catalogo con su id van al modelo que es ese mismo avion
     assert dest["c130"] == ["c130h"] and dest["harop"] == ["merodeadora"]
     # los de la familia que solo se parecen conservan su foto
@@ -105,6 +114,26 @@ def test_credito_y_origen_del_modelo(herramienta):
     c = herramienta.credito({"modelo": "K8", "autor": "Y", "licencia": "CC0",
                              "origen": "https://www.thingiverse.com/thing:1 (copia: https://archive.org/x)"})
     assert c["plataforma"] == "Thingiverse" and c["url_licencia"].endswith("/zero/1.0/")
+
+
+def test_no_se_borra_una_foto_que_otra_entrada_sigue_usando(herramienta, tmp_path):
+    """La foto de un modelo que pasa a la imagen 3D se queda si una clase la usa (zu23_2 y su clase)."""
+    import types
+    fotos = types.SimpleNamespace(FOTOS=tmp_path / "f", ORIGINALES=tmp_path / "o")
+    for d in (fotos.FOTOS, fotos.ORIGINALES):
+        d.mkdir()
+        (d / "ref_a.jpg").write_bytes(b"x")
+        (d / "ref_b.jpg").write_bytes(b"x")
+    m = {"modelos": {"a": {"foto": "/static/fotos/ref_a.jpg"}, "b": {"foto": "/static/fotos/ref_b.jpg"}},
+         "clases": {"c": {"foto": "/static/fotos/ref_a.jpg"}}}
+    guardado = {}
+    fotos.leer_manifiesto = lambda: m
+    fotos.escribir_manifiesto = lambda x: guardado.update(x)
+    fotos.escribir_creditos = lambda x: None
+    assert sorted(herramienta.quitar_fotos_reemplazadas({"a": {}, "b": {}}, fotos)) == ["a", "b"]
+    assert (fotos.FOTOS / "ref_a.jpg").exists() and (fotos.ORIGINALES / "ref_a.jpg").exists()
+    assert not (fotos.FOTOS / "ref_b.jpg").exists() and not (fotos.ORIGINALES / "ref_b.jpg").exists()
+    assert guardado["modelos"] == {} and "c" in guardado["clases"]
 
 
 def test_partes_del_modelo_prefieren_la_copia_libre(herramienta, tmp_path):

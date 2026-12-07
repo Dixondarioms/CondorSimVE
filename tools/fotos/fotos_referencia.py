@@ -21,7 +21,7 @@ con --uniformar. Sin `rembg`, se guarda la foto tal cual.
 La hoja tools/fotos/salida/candidatas.html muestra, por unidad, las candidatas numeradas y la elegida; con
 --elegir <clave>=<numero> se cambia por otra. Donde la FANB tiene el equipo se busca primero el venezolano; para
 el resto (destructor, portaaviones, guerra electronica...) se usa un ejemplo real como imagen de referencia.
-Las aeronaves con modelo 3D no buscan foto: usan la imagen dibujada desde su modelo (tools/sprites3d/fichas.py,
+Los modelos con modelo 3D no buscan foto: usan la imagen dibujada desde su modelo (tools/sprites3d/fichas.py,
 frontend/static/fotos/imagenes3d.json). Despues de descargar, reinicie el servidor.
 """
 
@@ -40,7 +40,7 @@ from PIL import Image
 RAIZ = Path(__file__).resolve().parents[2]
 FOTOS = RAIZ / "frontend" / "static" / "fotos"
 MANIFIESTO = FOTOS / "referencias.json"
-IMAGENES_3D = FOTOS / "imagenes3d.json"  # aeronaves con imagen de su modelo 3D (tools/sprites3d/fichas.py)
+IMAGENES_3D = FOTOS / "imagenes3d.json"  # modelos con imagen de su modelo 3D (tools/sprites3d/fichas.py)
 CREDITOS = FOTOS / "CREDITOS.md"
 SALIDA = Path(__file__).resolve().parent / "salida"
 ORIGINALES = Path(__file__).resolve().parent / "originales"  # fotos reducidas sin encuadrar (para --uniformar)

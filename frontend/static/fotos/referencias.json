@@ -89,14 +89,6 @@
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:USS_Arleigh_Burke_(DDG_51)_steams_through_the_Mediterranean_Sea.jpg"
     },
-    "arrastrero": {
-      "foto": "/static/fotos/ref_arrastrero.jpg",
-      "obra": "Brixham Trawler BM482 off Berry Head",
-      "autor": "Partonez",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Brixham_Trawler_BM482_off_Berry_Head.jpg"
-    },
     "as532": {
       "foto": "/static/fotos/ref_as532.jpg",
       "obra": "Eurocopter AS532 Cougar",
@@ -145,14 +137,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Biman_Bangladesh_Airlines_Boeing_787_Dreamliner_2.jpg"
     },
-    "bal_e": {
-      "foto": "/static/fotos/ref_bal_e.jpg",
-      "obra": "MAKS2015part6-29",
-      "autor": "Vitaly V. Kuzmin",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:MAKS2015part6-29.jpg"
-    },
     "bastion_p": {
       "foto": "/static/fotos/ref_bastion_p.jpg",
       "obra": "K-300P Bastion-P",
@@ -168,22 +152,6 @@
       "licencia": "CC BY-SA 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Agusta-Bell_412_6O-AAG_in_flight,_used_by_Gamtecs_for_Somali_Air_Force_pilot_training.jpg"
-    },
-    "bm21": {
-      "foto": "/static/fotos/ref_bm21.jpg",
-      "obra": "UA BM-21 Grad August 2024",
-      "autor": "Unknown authorUnknown author",
-      "licencia": "CC BY 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:UA_BM-21_Grad_August_2024.jpg"
-    },
-    "bm30": {
-      "foto": "/static/fotos/ref_bm30.jpg",
-      "obra": "BM-30 Smerch ARMY-2018",
-      "autor": "Boevaya mashina",
-      "licencia": "CC BY-SA 3.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:BM-30_Smerch_ARMY-2018.jpg"
     },
     "bmp2": {
       "foto": "/static/fotos/ref_bmp2.jpg",
@@ -209,30 +177,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Meriam_40_mm_L-70.jpg"
     },
-    "brahmos": {
-      "foto": "/static/fotos/ref_brahmos.jpg",
-      "obra": "BrahMos missile at Engineering Technologies 2012 02",
-      "autor": "Mike1979 Russia",
-      "licencia": "CC BY-SA 3.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:BrahMos_missile_at_Engineering_Technologies_2012_02.jpg"
-    },
-    "brdm2": {
-      "foto": "/static/fotos/ref_brdm2.jpg",
-      "obra": "BRDM-2 in Korolyov Moscow Oblast",
-      "autor": "Dmitry Ivanov.",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:BRDM-2_in_Korolyov_Moscow_Oblast.jpg"
-    },
-    "btr80a": {
-      "foto": "/static/fotos/ref_btr80a.jpg",
-      "obra": "BTR-80A (3)",
-      "autor": "Vitaly V. Kuzmin",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:BTR-80A_(3).jpg"
-    },
     "buk_m2e": {
       "foto": "/static/fotos/ref_buk_m2e.jpg",
       "obra": "BUK-M2E VEN",
@@ -240,14 +184,6 @@
       "licencia": "CC BY-SA 2.0",
       "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:BUK-M2E_VEN.jpg"
-    },
-    "buk_m3": {
-      "foto": "/static/fotos/ref_buk_m3.jpg",
-      "obra": "9A317ME Buk-M3-Viking ARMY-2022",
-      "autor": "Boevaya mashina",
-      "licencia": "CC BY-SA 3.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:9A317ME_Buk-M3-Viking_ARMY-2022.jpg"
     },
     "buyan_m": {
       "foto": "/static/fotos/ref_buyan_m.jpg",
@@ -289,14 +225,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Colombian_Air_Force_CASA_C-295_FAC_1283_(8447853573).jpg"
     },
-    "caesar": {
-      "foto": "/static/fotos/ref_caesar.jpg",
-      "obra": "CAESAR-openphotonet PICT6026",
-      "autor": "Daniel Steger (Lausanne, Switzerland)",
-      "licencia": "CC BY-SA 1.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/1.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:CAESAR-openphotonet_PICT6026.JPG"
-    },
     "capana": {
       "foto": "/static/fotos/ref_capana.jpg",
       "obra": "Buque de desembarque tipo LST clase Capana - T-63 Goajira",
@@ -304,14 +232,6 @@
       "licencia": "CC BY-SA 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Buque_de_desembarque_tipo_LST_clase_Capana_-_T-63_Goajira.JPG"
-    },
-    "carga_general": {
-      "foto": "/static/fotos/ref_carga_general.jpg",
-      "obra": "General cargo ship 'Resilient Africa' (IMO 9257204) at the anchorage of the Port of Haifa, Israel - 2023-09-29 (DSC0354 - DSC0377; vignetting removal; G'MIC Median Blend (23 images) except for sea, Tone Enhance).guetzli",
-      "autor": "DmitTrix",
-      "licencia": "CC BY 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:General_cargo_ship_%27Resilient_Africa%27_(IMO_9257204)_at_the_anchorage_of_the_Port_of_Haifa,_Israel_-_2023-09-29_(DSC0354_-_DSC0377;_vignetting_removal;_G%27MIC_Median_Blend_(23_images)_except_for_sea,_Tone_Enhance).guetzli.jpg"
     },
     "caza_embarcado": {
       "foto": "/static/fotos/ref_caza_embarcado.jpg",
@@ -329,14 +249,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by/3.0/rs/deed.en",
       "pagina": "https://commons.wikimedia.org/wiki/File:CH-92A_Serbia.jpg"
     },
-    "charles_de_gaulle": {
-      "foto": "/static/fotos/ref_charles_de_gaulle.jpg",
-      "obra": "French aircraft carrier Charles de Gaulle (R91) underway on 24 April 2019 (190424-M-BP588-1005)",
-      "autor": "U.S. Marine Corps photo by Maj. Joshua Smith",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:French_aircraft_carrier_Charles_de_Gaulle_(R91)_underway_on_24_April_2019_(190424-M-BP588-1005).jpg"
-    },
     "cn235": {
       "foto": "/static/fotos/ref_cn235.jpg",
       "obra": "CASA CN-235 of Royal Moroccan Air Force",
@@ -353,14 +265,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:BF_Fortaleza_(IMO_9130432)_River_Thames_2020.jpg"
     },
-    "contenedores_np": {
-      "foto": "/static/fotos/ref_contenedores_np.jpg",
-      "obra": "S Santiago (ship, 2006)",
-      "autor": "Andrew Bowden from London, United Kingdon",
-      "licencia": "CC BY-SA 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:S_Santiago_(ship,_2006).jpg"
-    },
     "crotale": {
       "foto": "/static/fotos/ref_crotale.jpg",
       "obra": "Crotale system",
@@ -368,30 +272,6 @@
       "licencia": "Public domain",
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:Crotale_system.jpg"
-    },
-    "crucero": {
-      "foto": "/static/fotos/ref_crucero.jpg",
-      "obra": "BGM-109 Tomahawk Ship-launched Cruise Missile underview",
-      "autor": "Cliff",
-      "licencia": "CC BY 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:BGM-109_Tomahawk_Ship-launched_Cruise_Missile_underview.jpg"
-    },
-    "crucero_turistico": {
-      "foto": "/static/fotos/ref_crucero_turistico.jpg",
-      "obra": "Vision of The Seas cruise ship by Royal Caribbean International, in Alaska",
-      "autor": "Matthew T Rader",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Vision_of_The_Seas_cruise_ship_by_Royal_Caribbean_International,_in_Alaska.jpg"
-    },
-    "d30": {
-      "foto": "/static/fotos/ref_d30.jpg",
-      "obra": "D-30 of the Croatian Army",
-      "autor": "MORH/ T. Brandt",
-      "licencia": "CC BY 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:D-30_of_the_Croatian_Army.jpg"
     },
     "dagger": {
       "foto": "/static/fotos/ref_dagger.jpg",
@@ -537,14 +417,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Boeing_FA-18F_Super_Hornet_at_take_off_Danish_Air_Show_2014-06-22_aligned.jpg"
     },
-    "ferry": {
-      "foto": "/static/fotos/ref_ferry.jpg",
-      "obra": "Terminal de Conferry",
-      "autor": "Jujovar2010",
-      "licencia": "CC BY-SA 3.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Terminal_de_Conferry.JPG"
-    },
     "fmtv": {
       "foto": "/static/fotos/ref_fmtv.jpg",
       "obra": "Oshkosh FMTV trucks of Israel Defense Forces",
@@ -569,14 +441,6 @@
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:Nave_Bergamini_3.JPG"
     },
-    "gepard": {
-      "foto": "/static/fotos/ref_gepard.jpg",
-      "obra": "Flugabwehrkanonenpanzer Gepard",
-      "autor": "Rainer Lippert",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Flugabwehrkanonenpanzer_Gepard.jpg"
-    },
     "gerald_ford": {
       "foto": "/static/fotos/ref_gerald_ford.jpg",
       "obra": "USS Gerald R. Ford (CVN-78) underway on 8 April 2017",
@@ -584,14 +448,6 @@
       "licencia": "Public domain",
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:USS_Gerald_R._Ford_(CVN-78)_underway_on_8_April_2017.JPG"
-    },
-    "granelero": {
-      "foto": "/static/fotos/ref_granelero.jpg",
-      "obra": "Bulk carrier Sea Smile at the Kwinana Bulk Terminal, June 2022 01",
-      "autor": "Calistemon",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Bulk_carrier_Sea_Smile_at_the_Kwinana_Bulk_Terminal,_June_2022_01.jpg"
     },
     "grigorovich": {
       "foto": "/static/fotos/ref_grigorovich.jpg",
@@ -624,14 +480,6 @@
       "licencia": "CC0",
       "url_licencia": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
       "pagina": "https://commons.wikimedia.org/wiki/File:French_Air_Force_EC725_lift_off.jpg"
-    },
-    "harpoon": {
-      "foto": "/static/fotos/ref_harpoon.jpg",
-      "obra": "RGM-84A Harpoon Parow 2024",
-      "autor": "Boevaya mashina",
-      "licencia": "CC BY-SA 3.0 de",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
-      "pagina": "https://commons.wikimedia.org/wiki/File:RGM-84A_Harpoon_Parow_2024.JPG"
     },
     "helo_ataque": {
       "foto": "/static/fotos/ref_helo_ataque.jpg",
@@ -681,30 +529,6 @@
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:IAI_Heron_1_in_flight_2.JPEG"
     },
-    "himars": {
-      "foto": "/static/fotos/ref_himars.jpg",
-      "obra": "180614-A-IY962-102 - M142 High Mobility Artillery Rocket System (HIMARS) firing during Saber Strike 18 (Image 4 of 7)",
-      "autor": "Charles Rosemond",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:180614-A-IY962-102_-_M142_High_Mobility_Artillery_Rocket_System_(HIMARS)_firing_during_Saber_Strike_18_(Image_4_of_7).jpg"
-    },
-    "hmmwv": {
-      "foto": "/static/fotos/ref_hmmwv.jpg",
-      "obra": "Bulgarian M1114 HMMWV in Kabul",
-      "autor": "SGT Teddy Wade",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Bulgarian_M1114_HMMWV_in_Kabul.JPG"
-    },
-    "hq9": {
-      "foto": "/static/fotos/ref_hq9.jpg",
-      "obra": "Chinese HQ-9 launcher",
-      "autor": "Jian Kang",
-      "licencia": "CC BY 3.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Chinese_HQ-9_launcher.jpg"
-    },
     "igla_s": {
       "foto": "/static/fotos/ref_igla_s.jpg",
       "obra": "IGLA-S MANPADS at IDELF-2008",
@@ -720,14 +544,6 @@
       "licencia": "CC BY 2.0",
       "url_licencia": "https://creativecommons.org/licenses/by/2.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:RK-3452_Ilyushin_IL-78MKI_Indian_AF_78_Sqdn._(2993322560).jpg"
-    },
-    "invincible": {
-      "foto": "/static/fotos/ref_invincible.jpg",
-      "obra": "HMS Invincible (R05) Dragon Hammer 90",
-      "autor": "Camera Operator: PH1 TURNER II",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:HMS_Invincible_(R05)_Dragon_Hammer_90.jpg"
     },
     "iris_t_slm": {
       "foto": "/static/fotos/ref_iris_t_slm.jpg",
@@ -769,14 +585,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:J-16_%D0%90%D0%B2%D0%B8%D0%B0%D0%B4%D0%B0%D1%80%D1%82%D1%812021_11.jpg"
     },
-    "kalibr": {
-      "foto": "/static/fotos/ref_kalibr.jpg",
-      "obra": "3M-14E submarine launched land attack cruise missile from Kalibr-PLE-Club-S system 02",
-      "autor": "This file comes from http://vitalykuzmin.net and is copyrighted.Note: All photos on...",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:3M-14E_submarine_launched_land_attack_cruise_missile_from_Kalibr-PLE-Club-S_system_02.jpg"
-    },
     "kamaz6350": {
       "foto": "/static/fotos/ref_kamaz6350.jpg",
       "obra": "KamAZ-6350 truck, 2011",
@@ -817,14 +625,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Kh-35UE_Armia_2018.jpg"
     },
-    "kilo636": {
-      "foto": "/static/fotos/ref_kilo636.jpg",
-      "obra": "B-261 Novorossiysk, 2020",
-      "autor": "Unknown authorUnknown author",
-      "licencia": "CC BY 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:B-261_Novorossiysk,_2020.jpg"
-    },
     "kingair": {
       "foto": "/static/fotos/ref_kingair.jpg",
       "obra": "Iraqi AF King Air 350",
@@ -857,22 +657,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by/2.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:KAI_KT-1_Woongbi_Peru.jpg"
     },
-    "kub_sa6": {
-      "foto": "/static/fotos/ref_kub_sa6.jpg",
-      "obra": "2K12 Kub pic2",
-      "autor": "AlfvanBeem",
-      "licencia": "CC0",
-      "url_licencia": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-      "pagina": "https://commons.wikimedia.org/wiki/File:2K12_Kub_pic2.JPG"
-    },
-    "kuznetsov": {
-      "foto": "/static/fotos/ref_kuznetsov.jpg",
-      "obra": "Admiral Kuznetsov aircraft carrier",
-      "autor": "Ministry of Defence",
-      "licencia": "CC BY 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Admiral_Kuznetsov_aircraft_carrier.jpg"
-    },
     "l15": {
       "foto": "/static/fotos/ref_l15.jpg",
       "obra": "Hongdu L-15 Falcon",
@@ -889,14 +673,6 @@
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:L-159_ALCA_8384.JPG"
     },
-    "lav25": {
-      "foto": "/static/fotos/ref_lav25.jpg",
-      "obra": "LAV-25 USMC",
-      "autor": "Lance Cpl. Kamran Sadaghiani, U.S. Marine Corps",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:LAV-25_USMC.JPG"
-    },
     "lch": {
       "foto": "/static/fotos/ref_lch.jpg",
       "obra": "HAL Prachand",
@@ -904,14 +680,6 @@
       "licencia": "CC BY-SA 2.0",
       "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:HAL_Prachand.jpg"
-    },
-    "leopard2a6": {
-      "foto": "/static/fotos/ref_leopard2a6.jpg",
-      "obra": "UA Leopard 2A6 04",
-      "autor": "ArmyInform",
-      "licencia": "CC BY 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:UA_Leopard_2A6_04.jpg"
     },
     "lucas": {
       "foto": "/static/fotos/ref_lucas.jpg",
@@ -929,38 +697,6 @@
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:ARV_Mariscal_Sucre_(F-21)_-_1987-09857.jpg"
     },
-    "m109a7": {
-      "foto": "/static/fotos/ref_m109a7.jpg",
-      "obra": "M109A7 Paladin self-propelled howitzer",
-      "autor": "Sebastian Saarloos",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:M109A7_Paladin_self-propelled_howitzer.jpg"
-    },
-    "m113": {
-      "foto": "/static/fotos/ref_m113.jpg",
-      "obra": "US M113 in Samarra Iraq",
-      "autor": "Staff Sgt. Shane A. Cuomo, U.S. Air Force",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:US_M113_in_Samarra_Iraq.jpg"
-    },
-    "m1a2": {
-      "foto": "/static/fotos/ref_m1a2.jpg",
-      "obra": "M1A2 Abrams firing",
-      "autor": "Sgt. Joaquin Vasquez-Duran",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:M1A2_Abrams_firing.jpg"
-    },
-    "m2a3": {
-      "foto": "/static/fotos/ref_m2a3.jpg",
-      "obra": "M2a3-bradley07",
-      "autor": "Shane A. Cuomo, U.S. Air Force",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:M2a3-bradley07.jpg"
-    },
     "m346": {
       "foto": "/static/fotos/ref_m346.jpg",
       "obra": "Alenia Aermacchi T-346A",
@@ -968,14 +704,6 @@
       "licencia": "CC BY-SA 2.0",
       "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Alenia_Aermacchi_T-346A.jpg"
-    },
-    "m777": {
-      "foto": "/static/fotos/ref_m777.jpg",
-      "obra": "M777 Howitzer - 1",
-      "autor": "mark6mauno",
-      "licencia": "CC BY 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:M777_Howitzer_-_1.jpg"
     },
     "m_shorad": {
       "foto": "/static/fotos/ref_m_shorad.jpg",
@@ -1049,14 +777,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Mi-8AMTSh_1.jpg"
     },
-    "mim23": {
-      "foto": "/static/fotos/ref_mim23.jpg",
-      "obra": "MIM-23 Hawk",
-      "autor": "Unknown authorUnknown author",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:MIM-23_Hawk.jpg"
-    },
     "mirage5": {
       "foto": "/static/fotos/ref_mirage5.jpg",
       "obra": "Dassault Mirage 5BA - 26 juin 1988 - Chièvres AB",
@@ -1064,30 +784,6 @@
       "licencia": "CC BY 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Dassault_Mirage_5BA_-_26_juin_1988_-_Chi%C3%A8vres_AB.JPG"
-    },
-    "mistral": {
-      "foto": "/static/fotos/ref_mistral.jpg",
-      "obra": "Mistral Atlas launcher of the Hungarian Armed Forces cropped",
-      "autor": "Admiralis-generalis-Aladeen",
-      "licencia": "CC0",
-      "url_licencia": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Mistral_Atlas_launcher_of_the_Hungarian_Armed_Forces_cropped.jpg"
-    },
-    "mistral_bpc": {
-      "foto": "/static/fotos/ref_mistral_bpc.jpg",
-      "obra": "French amphibious assault ship Mistral (L9013) underway in the Mediterranean Sea on 24 June 2020 (200624-M-IR130-1284)",
-      "autor": "U.S. Marine Corps photo by Cpl. Gary Jayne",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:French_amphibious_assault_ship_Mistral_(L9013)_underway_in_the_Mediterranean_Sea_on_24_June_2020_(200624-M-IR130-1284).JPG"
-    },
-    "molniya": {
-      "foto": "/static/fotos/ref_molniya.jpg",
-      "obra": "Prydniprovia corvette 2012 G1",
-      "autor": "George Chernilevsky",
-      "licencia": "CC BY 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Prydniprovia_corvette_2012_G1.jpg"
     },
     "moskit": {
       "foto": "/static/fotos/ref_moskit.jpg",
@@ -1113,14 +809,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by/3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Ukrainian_2S19_Msta-S_self-propelled_howitzers.JPG"
     },
-    "nasams": {
-      "foto": "/static/fotos/ref_nasams.jpg",
-      "obra": "NASAMS launcher Mk2 in Ductch service 2",
-      "autor": "Defencie Nederlands",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:NASAMS_launcher_Mk2_in_Ductch_service_2.jpg"
-    },
     "nebo_m": {
       "foto": "/static/fotos/ref_nebo_m.jpg",
       "obra": "Nebo-M RLM-ME Army-2016",
@@ -1136,14 +824,6 @@
       "licencia": "Public domain",
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:USS_Nimitz_(CVN-68).jpg"
-    },
-    "nona_svk": {
-      "foto": "/static/fotos/ref_nona_svk.jpg",
-      "obra": "2S23 Nona-SVK",
-      "autor": "Smell U Later",
-      "licencia": "CC BY-SA 3.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:2S23_Nona-SVK.jpg"
     },
     "nsm": {
       "foto": "/static/fotos/ref_nsm.jpg",
@@ -1193,14 +873,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:20170624_OV-10_Bronco_Krakow_9287.jpg"
     },
-    "p18": {
-      "foto": "/static/fotos/ref_p18.jpg",
-      "obra": "P-18 radar at Klokovo Air Base",
-      "autor": "Vitaly V. Kuzmin",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:P-18_radar_at_Klokovo_Air_Base.jpg"
-    },
     "p8a": {
       "foto": "/static/fotos/ref_p8a.jpg",
       "obra": "P-8A Poseidon Executes Training Flight (9341127)",
@@ -1216,22 +888,6 @@
       "licencia": "CC BY-SA 3.0",
       "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Longliner_Argenova-XXI.jpg"
-    },
-    "pantsir_s1": {
-      "foto": "/static/fotos/ref_pantsir_s1.jpg",
-      "obra": "Astrakhan Victory Day Parade (May 9 2015) Pantsir-S1 P5090721 2185",
-      "autor": "Alexxx1979",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Astrakhan_Victory_Day_Parade_(May_9_2015)_Pantsir-S1_P5090721_2185.jpg"
-    },
-    "patriot": {
-      "foto": "/static/fotos/ref_patriot.jpg",
-      "obra": "JASDF MIM-104 Patriot PAC-2 M901 Launching Station(49-3157, launch mode) right side view at JGSDF Camp Nihonbara October 1, 2017",
-      "autor": "Hunini",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:JASDF_MIM-104_Patriot_PAC-2_M901_Launching_Station(49-3157,_launch_mode)_right_side_view_at_JGSDF_Camp_Nihonbara_October_1,_2017.jpg"
     },
     "pc21": {
       "foto": "/static/fotos/ref_pc21.jpg",
@@ -1257,14 +913,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Pechora-2M_-_missile_launcher_1.jpg"
     },
-    "penero": {
-      "foto": "/static/fotos/ref_penero.jpg",
-      "obra": "Peñero en Bahia de Juan Griego, Venezuela",
-      "autor": "Wilfredor",
-      "licencia": "CC BY-SA 3.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Pe%C3%B1ero_en_Bahia_de_Juan_Griego,_Venezuela.jpg"
-    },
     "petrolero_aframax": {
       "foto": "/static/fotos/ref_petrolero_aframax.jpg",
       "obra": "Brosen luckylady gdansk",
@@ -1272,14 +920,6 @@
       "licencia": "CC BY 2.5",
       "url_licencia": "https://creativecommons.org/licenses/by/2.5",
       "pagina": "https://commons.wikimedia.org/wiki/File:Brosen_luckylady_gdansk.jpg"
-    },
-    "petrolero_vlcc": {
-      "foto": "/static/fotos/ref_petrolero_vlcc.jpg",
-      "obra": "VLCC Esso Wilhelmshaven",
-      "autor": "Murgatroyd49",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:VLCC_Esso_Wilhelmshaven.jpg"
     },
     "peykaap": {
       "foto": "/static/fotos/ref_peykaap.jpg",
@@ -1377,38 +1017,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:%D0%97%D0%A3%D0%A0_5%D0%9228_%D0%BD%D0%B0_%D0%BF%D1%83%D1%81%D0%BA%D0%BE%D0%B2%D0%BE%D0%B9_%D1%83%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BA%D0%B5_5%D0%9F72%D0%92_%D0%97%D0%A0%D0%9A_%D0%A1-200%D0%92_%D0%92%D0%B5%D0%B3%D0%B0_-_%D0%9F%D0%B0%D1%80%D0%BA%D0%B0_%D0%9F%D0%B0%D1%82%D1%80%D0%B8%D0%BE%D1%82_02.jpg"
     },
-    "s300vm": {
-      "foto": "/static/fotos/ref_s300vm.jpg",
-      "obra": "9A83ME TEL - Antey-2500 SAM 02",
-      "autor": "Vitaly V. Kuzmin",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:9A83ME_TEL_-_Antey-2500_SAM_02.jpg"
-    },
-    "s400": {
-      "foto": "/static/fotos/ref_s400.jpg",
-      "obra": "S-400 Triumf launch vehicle",
-      "autor": "Droni4ch",
-      "licencia": "CC BY 3.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:S-400_Triumf_launch_vehicle.JPG"
-    },
-    "s60_57mm": {
-      "foto": "/static/fotos/ref_s60_57mm.jpg",
-      "obra": "Skarżysko 57 mm S-60 01",
-      "autor": "Zala",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Skar%C5%BCysko_57_mm_S-60_01.jpg"
-    },
-    "s75_sa2": {
-      "foto": "/static/fotos/ref_s75_sa2.jpg",
-      "obra": "SAM S-75 Dvina. ЗРК С-75 \"Двина\" (7322067464)",
-      "autor": "Andrey Korchagin from St. Petersburg, Russia",
-      "licencia": "CC BY-SA 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:SAM_S-75_Dvina._%D0%97%D0%A0%D0%9A_%D0%A1-75_%22%D0%94%D0%B2%D0%B8%D0%BD%D0%B0%22_(7322067464).jpg"
-    },
     "san_antonio": {
       "foto": "/static/fotos/ref_san_antonio.jpg",
       "obra": "US Navy 110609-N-VL218-336 The amphibious transport dock ships USS San Antonio (LPD 17) and USS New York (LPD 21) are underway together in the Atla",
@@ -1424,14 +1032,6 @@
       "licencia": "CC BY-SA 3.0",
       "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Scorpene_Tunku_Abdul_Rahman.jpg"
-    },
-    "scorpion90": {
-      "foto": "/static/fotos/ref_scorpion90.jpg",
-      "obra": "UAE Army FV101 Scorpion at IDEX 2023",
-      "autor": "Mztourist",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:UAE_Army_FV101_Scorpion_at_IDEX_2023.jpg"
     },
     "sea_harrier": {
       "foto": "/static/fotos/ref_sea_harrier.jpg",
@@ -1449,22 +1049,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Shahed_129_(4).jpg"
     },
-    "shandong": {
-      "foto": "/static/fotos/ref_shandong.jpg",
-      "obra": "Type 002 aircraft carrier of People's Liberation Army Navy",
-      "autor": "Tyg728",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Type_002_aircraft_carrier_of_People%27s_Liberation_Army_Navy.jpg"
-    },
-    "sovremenny": {
-      "foto": "/static/fotos/ref_sovremenny.jpg",
-      "obra": "A port view of the Soviet Sovremenny class destroyer BEZUPRECHNY underway. The ship is observing NATO ships participating in exercise NORTHERN WEDDING '86 DN-SC-87-04473",
-      "autor": "PHC Jeff Hilton",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:A_port_view_of_the_Soviet_Sovremenny_class_destroyer_BEZUPRECHNY_underway._The_ship_is_observing_NATO_ships_participating_in_exercise_NORTHERN_WEDDING_%2786_DN-SC-87-04473.jpg"
-    },
     "stinger": {
       "foto": "/static/fotos/ref_stinger.jpg",
       "obra": "2nd LAAD Marines fire an FIM-92 Stinger",
@@ -1472,14 +1056,6 @@
       "licencia": "Public domain",
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:2nd_LAAD_Marines_fire_an_FIM-92_Stinger.jpg"
-    },
-    "stryker": {
-      "foto": "/static/fotos/ref_stryker.jpg",
-      "obra": "Fort Irwin National Training Center - Stryker - 3",
-      "autor": "Jarek Tuszyński",
-      "licencia": "CC BY-SA 3.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Fort_Irwin_National_Training_Center_-_Stryker_-_3.jpg"
     },
     "su27": {
       "foto": "/static/fotos/ref_su27.jpg",
@@ -1545,30 +1121,6 @@
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:T-6A_Texan_II.jpg"
     },
-    "t72b1": {
-      "foto": "/static/fotos/ref_t72b1.jpg",
-      "obra": "T-72B1 1",
-      "autor": "Vitaly V. Kuzmin",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:T-72B1_1.jpg"
-    },
-    "t90a": {
-      "foto": "/static/fotos/ref_t90a.jpg",
-      "obra": "T-90A & T-72B3 mod. 2014 - TankBiathlon14part1-45",
-      "autor": "Vitaly V. Kuzmin",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:T-90A_%26_T-72B3_mod._2014_-_TankBiathlon14part1-45.jpg"
-    },
-    "tamandare": {
-      "foto": "/static/fotos/ref_tamandare.jpg",
-      "obra": "Fragata Tamandaré operando no Mar Argentino",
-      "autor": "PaCattaneo",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Fragata_Tamandar%C3%A9_operando_no_Mar_Argentino.png"
-    },
     "tb3": {
       "foto": "/static/fotos/ref_tb3.jpg",
       "obra": "Bayraktar TB3 on the runway of TCG Anadolu - 2",
@@ -1577,22 +1129,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Bayraktar_TB3_on_the_runway_of_TCG_Anadolu_-_2.jpg"
     },
-    "ticonderoga": {
-      "foto": "/static/fotos/ref_ticonderoga.jpg",
-      "obra": "The Ticonderoga-class cruiser USS Chosin (14973399964)",
-      "autor": "Tony Hisgett from Birmingham, UK",
-      "licencia": "CC BY 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:The_Ticonderoga-class_cruiser_USS_Chosin_(14973399964).jpg"
-    },
-    "tor_m2e": {
-      "foto": "/static/fotos/ref_tor_m2e.jpg",
-      "obra": "Tor M2E maks2009",
-      "autor": "Allocer",
-      "licencia": "CC BY-SA 3.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Tor_M2E_maks2009.jpg"
-    },
     "type052d": {
       "foto": "/static/fotos/ref_type052d.jpg",
       "obra": "Changsha(长沙, 173) in hong kong",
@@ -1600,14 +1136,6 @@
       "licencia": "CC BY 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Changsha(%E9%95%BF%E6%B2%99,_173)_in_hong_kong.jpg"
-    },
-    "type054a": {
-      "foto": "/static/fotos/ref_type054a.jpg",
-      "obra": "Jiangkai II (Type 054A) Class Frigate",
-      "autor": "Congressional Research Service (informe RL33153)",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Jiangkai_II_(Type_054A)_Class_Frigate.JPG"
     },
     "type21": {
       "foto": "/static/fotos/ref_type21.jpg",
@@ -1624,14 +1152,6 @@
       "licencia": "CC BY-SA 3.0",
       "url_licencia": "http://creativecommons.org/licenses/by-sa/3.0/",
       "pagina": "https://commons.wikimedia.org/wiki/File:U_Boot_212_HDW_1.jpg"
-    },
-    "u209": {
-      "foto": "/static/fotos/ref_u209.jpg",
-      "obra": "Type 209 Submarine",
-      "autor": "rhk111",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Type_209_Submarine.jpg"
     },
     "uav_reco": {
       "foto": "/static/fotos/ref_uav_reco.jpg",
@@ -1657,14 +1177,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Ural-4320,_12._Internationales_Maritimes-Fahrzeugtreffen,_Ribnitz-Damgarten_(_1060471).jpg"
     },
-    "virginia": {
-      "foto": "/static/fotos/ref_virginia.jpg",
-      "obra": "USS Virginia (SSN-774) bravo sea trials",
-      "autor": "U.S. Navy photo by Journalist 2nd Class Christina M. Shaw (RELEASED)",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:USS_Virginia_(SSN-774)_bravo_sea_trials.jpg"
-    },
     "vn4": {
       "foto": "/static/fotos/ref_vn4.jpg",
       "obra": "NORINCO VN-4 4x4 VEN",
@@ -1672,14 +1184,6 @@
       "licencia": "CC BY-SA 2.0",
       "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:NORINCO_VN-4_4x4_VEN.jpg"
-    },
-    "wasp": {
-      "foto": "/static/fotos/ref_wasp.jpg",
-      "obra": "US Navy 120130-N-XB816-078 Amphibious assault ship USS Wasp (LHD 1) gets underway for Exercise Bold Alligator 2012 (BA2012)",
-      "autor": "U.S. Navy photo by Engineman 2nd Class Jason Howard",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:US_Navy_120130-N-XB816-078_Amphibious_assault_ship_USS_Wasp_(LHD_1)_gets_underway_for_Exercise_Bold_Alligator_2012_(BA2012).jpg"
     },
     "wingloong2": {
       "foto": "/static/fotos/ref_wingloong2.jpg",
@@ -1720,30 +1224,6 @@
       "licencia": "CC BY 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Z-20_Airshow_China_2022_fly.jpg"
-    },
-    "zsu23_4": {
-      "foto": "/static/fotos/ref_zsu23_4.jpg",
-      "obra": "ZSU 23-4 'Shilka' mobile anti-aircraft vehicle - Museum of Army Flying, Hampshire, England",
-      "autor": "Acabashi",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:ZSU_23-4_%27Shilka%27_mobile_anti-aircraft_vehicle_-_Museum_of_Army_Flying,_Hampshire,_England.jpg"
-    },
-    "ztz99a": {
-      "foto": "/static/fotos/ref_ztz99a.jpg",
-      "obra": "ZTZ-99A MBT 20170902",
-      "autor": "Tyg728",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:ZTZ-99A_MBT_20170902.jpg"
-    },
-    "zu23_2": {
-      "foto": "/static/fotos/ref_zu23_2.jpg",
-      "obra": "ZU-23-2 in Saint Petersburg",
-      "autor": "One half 3544",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:ZU-23-2_in_Saint_Petersburg.jpg"
     }
   },
   "clases": {
