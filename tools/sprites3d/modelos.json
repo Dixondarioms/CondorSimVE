@@ -203,5 +203,102 @@
   "parametros": "&nariz=-x&pintar=1&color=6b7558&largo=10&marco=auto&pasos=24&px=256",
   "largo_real": 40.03,
   "nota_3d": "largo con el rotor (como el Mi-24)"
+ },
+ "f15": {
+  "modelo": "F15",
+  "autor": "manilov.ap",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/41f899ab2bef4cc3a1a40929569d5f96",
+  "parametros": "&roty=58&nariz=+z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 19.43
+ },
+ "ch47": {
+  "modelo": "Boeing CH-47 Chinook Military Transport Aircraft",
+  "autor": "MirzaArrafiERV_45",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/cdac73e931f6482e86960a326fef73bf",
+  "parametros": "&nariz=+z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 30.1,
+  "nota_3d": "largo con los rotores"
+ },
+ "kc135": {
+  "modelo": "Boeing KC-135R Stratotanker",
+  "autor": "MirzaArrafiERV_45",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/86f1e11310e546db9bf323fa1a62f069",
+  "parametros": "&nariz=+z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 41.53
+ },
+ "e3": {
+  "modelo": "Boeing E-3A Sentry AWACS",
+  "autor": "MirzaArrafiERV_45",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/ea83f2a9677d42dab9b3f53eddd3562e",
+  "parametros": "&nariz=-x&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 46.61
+ },
+ "b52": {
+  "modelo": "Boeing B-52 Stratofortress",
+  "autor": "bohmerang",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/38b0c64bd552431394efa8625d7f5144",
+  "parametros": "&nariz=-z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 48.5
+ },
+ "c17": {
+  "modelo": "C17",
+  "autor": "manilov.ap",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/0ea680cbc9f244978e3fab3793dd5a77",
+  "parametros": "&roty=56&nariz=+z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 53.04
+ },
+ "a10": {
+  "modelo": "A-10 Thunderbolt II",
+  "autor": "AIRMANMagazine",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/9521ff6ba5d448958ea45a89e94ab23d",
+  "parametros": "&nariz=-z&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 16.26
+ },
+ "mig29": {
+  "modelo": "Mikoyan Mig 29 M2 Jet Righter - Toshueyi",
+  "autor": "jonathanto99",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/b56167496a6346fb822af1294cf2e521",
+  "parametros": "&nariz=+z&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 17.32
+ },
+ "su25": {
+  "modelo": "Su-25",
+  "autor": "tnikita",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/88b71eb848cf4418a95dff497c07cefc",
+  "parametros": "&nariz=+z&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 15.53
+ },
+ "tb2": {
+  "modelo": "Ukrainian Bayraktar TB2",
+  "autor": "42manako",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/9738e42238894e5bbc51646c79eadec7",
+  "parametros": "&nariz=+z&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 6.5
+ },
+ "rq4": {
+  "modelo": "RQ4_global_hawk",
+  "autor": "kio00",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/dd87adcff26b46e58639e9256f5301c4",
+  "parametros": "&nariz=+z&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 14.5
+ },
+ "mohajer6": {
+  "modelo": "Qods Mohajer-6 - Iranian Surveillance UAV drone",
+  "autor": "flightclubua",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/454fa50f1c95418ca25e54d44148bb33",
+  "parametros": "&nariz=+z&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 5.7
  }
 }
