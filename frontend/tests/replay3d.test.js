@@ -272,3 +272,32 @@ test("cada modelo 3D real de la lista tiene su archivo, y no sobra ninguno", () 
     assert.ok(R.leerC3d(new Uint8Array(fs.readFileSync(path.join(carpeta, `${id}.c3d`))).buffer), `${id}.c3d no se puede leer`);
   }
 });
+
+test("foto detallada: el sector crece con la distancia y solo se pide si gana nitidez", () => {
+  const base = { mppBase: 150, mppMin: R.mppTesela(12, 8) };
+  assert.ok(Math.abs(base.mppMin - 37.85) < 0.1);  // zoom 12 a 8° de latitud: unos 38 m por pixel
+  const cerca = R.sectorDetalle({ x: 10, z: -4 }, 20, base);
+  assert.equal(cerca.lado, 50);
+  assert.equal(cerca.x0, -15);
+  assert.equal(cerca.z1, 21);
+  assert.equal(cerca.mpp, base.mppMin);  // no mas fino que la tesela mas detallada
+  assert.equal(R.sectorDetalle({ x: 0, z: 0 }, 200, base), null);  // de lejos la foto general ya alcanza
+  assert.equal(R.sectorDetalle({ x: 0, z: 0 }, 0.1, base).lado, 3);  // un minimo aunque la camara este encima
+});
+
+test("foto detallada: se renueva al correrse o al cambiar mucho la distancia", () => {
+  const a = R.sectorDetalle({ x: 0, z: 0 }, 10, { mppBase: 150, mppMin: 30 });
+  assert.equal(R.renovarDetalle(null, a), true);
+  assert.equal(R.renovarDetalle(a, null), false);
+  assert.equal(R.renovarDetalle(a, R.sectorDetalle({ x: 2, z: 1 }, 11, { mppBase: 150, mppMin: 30 })), false);
+  assert.equal(R.renovarDetalle(a, R.sectorDetalle({ x: 6, z: 0 }, 10, { mppBase: 150, mppMin: 30 })), true);
+  assert.equal(R.renovarDetalle(a, R.sectorDetalle({ x: 0, z: 0 }, 4, { mppBase: 150, mppMin: 30 })), true);
+});
+
+test("limitesDe es la inversa de proyectar", () => {
+  const lim = { s: 8, n: 11, w: -68, e: -64 };
+  const l = R.limitesDe({ x0: -20, x1: 30, z0: -10, z1: 40 }, lim);
+  const no = R.proyectar(l.n, l.w, lim), se = R.proyectar(l.s, l.e, lim);
+  assert.ok(Math.abs(no.x + 20) < 1e-9 && Math.abs(no.z + 10) < 1e-9);
+  assert.ok(Math.abs(se.x - 30) < 1e-9 && Math.abs(se.z - 40) < 1e-9);
+});

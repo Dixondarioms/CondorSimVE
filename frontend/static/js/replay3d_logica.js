@@ -111,6 +111,37 @@
     return rel ? { id: rel.id, carpeta: "tiles", z_min: rel.z_min || 2, z_max: rel.z, bbox: rel.bbox } : null;
   }
 
+  /** Metros de terreno por pixel de una tesela de zoom `z` a la latitud `lat`. */
+  const mppTesela = (z, lat) => 40075016 * Math.cos(lat * Math.PI / 180) / (256 * 2 ** z);
+
+  /** Sector con foto detallada alrededor del punto que mira la camara (`centro` {x, z} en km de escena, `dist` km de
+   * la camara a ese punto): un cuadrado de lado proporcional a la distancia. `mppBase`: m/px de la foto general;
+   * `mppMin`: m/px de la tesela mas fina que hay; `px`: ancho de la foto del sector. null si casi no gana nitidez. */
+  function sectorDetalle(centro, dist, { mppBase, mppMin, px = 2048, minimo = 3, factor = 2.5 }) {
+    const lado = Math.max(minimo, dist * factor);
+    const mpp = Math.max(mppMin, (lado * 1000) / px);
+    if (!(mpp < mppBase / 1.5)) return null;
+    return { x0: centro.x - lado / 2, x1: centro.x + lado / 2, z0: centro.z - lado / 2, z1: centro.z + lado / 2, lado, mpp };
+  }
+
+  /** Si hay que pedir la foto de `nuevo` en lugar de la de `actual`: el centro se corrio mas de un quinto del lado o
+   * el tamano cambio mas de 1,7 veces (al acercarse o alejarse). */
+  function renovarDetalle(actual, nuevo) {
+    if (!nuevo) return false;
+    if (!actual) return true;
+    const dx = Math.abs((nuevo.x0 + nuevo.x1) - (actual.x0 + actual.x1)) / 2;
+    const dz = Math.abs((nuevo.z0 + nuevo.z1) - (actual.z0 + actual.z1)) / 2;
+    const r = nuevo.lado / actual.lado;
+    return Math.max(dx, dz) > actual.lado * 0.2 || r > 1.7 || r < 1 / 1.7;
+  }
+
+  /** Rectangulo en km de escena ({x0, x1, z0, z1}) a lat/lon {s, w, n, e}: la inversa de proyectar. */
+  function limitesDe(rect, lim) {
+    const lat0 = (lim.s + lim.n) / 2, lon0 = (lim.w + lim.e) / 2;
+    const kmLon = KM_GRADO * Math.cos(lat0 * Math.PI / 180);
+    return { n: lat0 - rect.z0 / KM_GRADO, s: lat0 - rect.z1 / KM_GRADO, w: lon0 + rect.x0 / kmLon, e: lon0 + rect.x1 / kmLon };
+  }
+
   const lon2x = (lon, z) => (lon + 180) / 360 * 2 ** z;
   const lat2y = (lat, z) => {
     const r = lat * Math.PI / 180;
@@ -421,7 +452,7 @@
     limites, encuadrar, ampliar, proyectar, tamanoKm, unidadesEn, regionDeFoto, zoomPara, teselas, teselasDeLaRegion, lon2x, lat2y, colorBando, KM_GRADO, NO_UNIDAD,
     tipoDisparo, vueloDisparo, puntoDisparo, cupulaDe, luzPara, minutosDe, trayectoria, misionesDe, CLASES_AA, CLASES_RADAR,
     marcasDeTiempo, rotulosTapados, agruparCombates, distanciaKm, detecciones, deteccionesDelCuadro, estadoObjetivo, calidadInicial, calidadSegun, resolucionPara, CALIDADES, cuadrosPorSegundo,
-    radioRealKm, radioVisible, leerC3d, avanceEn,
+    radioRealKm, radioVisible, leerC3d, avanceEn, mppTesela, sectorDetalle, renovarDetalle, limitesDe,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.Replay3DLogica = api;

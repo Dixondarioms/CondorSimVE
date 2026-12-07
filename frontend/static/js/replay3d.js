@@ -13,7 +13,7 @@ import { L, $, EXAGERA, ALTURA_AVION_KM, LARGO_ESTELA, aviso, json, textura, eti
 import { crearMallas, cargarModelos } from "./replay3d_mallas.js";
 import { pintarFicha } from "./replay3d_ficha.js";
 import { crearGrabador } from "./replay3d_video.js";
-import { Cielo, Mar, crearRelieve } from "./replay3d_entorno.js";
+import { Cielo, Mar, crearRelieve, FotoDetalle } from "./replay3d_entorno.js";
 
 /** El terreno de contexto cubre este multiplo del area del ejercicio: llega hasta donde la bruma ya lo borra. */
 const CONTEXTO = 4;
@@ -99,6 +99,8 @@ async function iniciar() {
   ]);
   const terreno = crearRelieve(alt, tam, foto && foto.tex);
   escena.add(terreno);
+  const detalle = new FotoDetalle();  // la foto mas fina del sector que se mira (ver pedirDetalle)
+  detalle.aplicarA(terreno.material);
   if (altGrande) {
     // sin los triangulos que caen bajo el area detallada (un borde de una celda de solape para que no quede rendija)
     const celda = tamGrande.ancho / (altGrande.ancho - 1);
@@ -106,8 +108,41 @@ async function iniciar() {
     const contexto = crearRelieve(altGrande, tamGrande, fotoGrande && fotoGrande.tex, { hueco, bajar: 0.05 });
     contexto.castShadow = false;
     escena.add(contexto);
+    detalle.aplicarA(contexto.material);
   }
   $("atribucion").textContent = `${foto ? foto.fuente + " · " : ""}Relieve: SRTM/GMTED (exagerado ×${EXAGERA})`;
+
+  // foto detallada: al acercarse se pide la foto de teselas mas finas del sector que mira la camara (la general es
+  // una sola imagen para toda el area: de cerca se ve borrosa). Se revisa cada medio segundo, un pedido a la vez.
+  const mppBase = foto ? (tam.ancho * 1000) / foto.tex.image.width : Infinity;
+  let sectorActual = null, pidiendoDetalle = false, ultimaRevision = 0;
+  async function pedirDetalle(ahora) {
+    if (pidiendoDetalle || ahora - ultimaRevision < 500) return;
+    ultimaRevision = ahora;
+    const px = nivelCalidad === "baja" ? 1024 : 2048;
+    const centro = { x: controles.target.x, z: controles.target.z };
+    // la region con la foto mas fina en el punto que se mira (puede ser mas detallada que la de la foto general)
+    const punto = L.limitesDe({ x0: centro.x, x1: centro.x, z0: centro.z, z1: centro.z }, lim);
+    const region = L.regionDeFoto(mapas, punto);
+    if (!region || region.carpeta !== "tiles_sat") { detalle.objetivo = 0; return; }
+    const nuevo = L.sectorDetalle(centro, camara.position.distanceTo(controles.target),
+      { mppBase, mppMin: L.mppTesela(region.z_max, punto.n), px });
+    if (!nuevo) { detalle.objetivo = 0; return; }
+    if (!L.renovarDetalle(sectorActual, nuevo)) { detalle.objetivo = 1; return; }
+    const limSector = L.limitesDe(nuevo, lim);
+    pidiendoDetalle = true;
+    try {
+      const r = await textura(limSector, mapas, { ancho: nuevo.lado, alto: nuevo.lado }, px);
+      if (r) {
+        sectorActual = nuevo;
+        detalle.poner(r.tex, nuevo);
+      }
+    } catch (e) {
+      console.warn("Foto detallada:", e);
+    } finally {
+      pidiendoDetalle = false;
+    }
+  }
 
   /** Altura del terreno (km de escena) en (lat, lon), interpolada en la grilla. */
   function alturaKm(lat, lon) {
@@ -933,6 +968,8 @@ async function iniciar() {
     const rayo = clima.actualizar(ahora, controles.target, Math.min(220, Math.max(6, camara.position.distanceTo(controles.target) * 0.9)));
     if (luzActual) hemi.intensity = ambienteDe(luzActual) + rayo;
     mar.actualizar(ahora);
+    pedirDetalle(ahora);
+    detalle.actualizar(dt);
     cielo.seguir(camara);
     render.render(escena, camara);
     if (video.activo()) video.componer(ahora);

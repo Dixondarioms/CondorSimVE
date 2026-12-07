@@ -152,3 +152,54 @@ export class Cielo {
     this.estrellas.position.copy(camara.position);
   }
 }
+
+/** Foto satelital detallada del sector que mira la camara, mezclada en el material del relieve (sin otra malla
+ *  encima: no hay parpadeo entre dos superficies). Fuera del sector, o donde la foto no tiene teselas (alfa 0), se ve
+ *  la foto general; el borde se funde suave. */
+export class FotoDetalle {
+  constructor() {
+    this.uniforms = {
+      detalleMapa: { value: null },
+      detalleRect: { value: new THREE.Vector4(0, 0, 1, 1) },  // x0, z0, x1, z1 en km de escena
+      detalleMezcla: { value: 0 },
+    };
+    this.objetivo = 0;
+  }
+
+  /** Agrega la mezcla al material (MeshStandardMaterial) de una malla de relieve. */
+  aplicarA(material) {
+    const u = this.uniforms;
+    material.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, u);
+      sh.vertexShader = "varying vec2 vPisoXZ;\n" + sh.vertexShader.replace("#include <begin_vertex>",
+        "#include <begin_vertex>\n  vPisoXZ = (modelMatrix * vec4(transformed, 1.0)).xz;");
+      sh.fragmentShader = "uniform sampler2D detalleMapa; uniform vec4 detalleRect; uniform float detalleMezcla; varying vec2 vPisoXZ;\n" +
+        sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+  {
+    vec2 uvD = (vPisoXZ - detalleRect.xy) / (detalleRect.zw - detalleRect.xy);
+    // se lee siempre (fuera de un if: los mipmaps necesitan las derivadas de los pixeles vecinos)
+    vec4 fotoD = texture2D(detalleMapa, vec2(clamp(uvD.x, 0.0, 1.0), 1.0 - clamp(uvD.y, 0.0, 1.0)));
+    float borde = smoothstep(0.0, 0.08, min(min(uvD.x, uvD.y), min(1.0 - uvD.x, 1.0 - uvD.y)));
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * fotoD.rgb, detalleMezcla * borde * fotoD.a);
+  }`);
+    };
+    material.customProgramCacheKey = () => "foto-detalle";
+    material.needsUpdate = true;
+  }
+
+  /** Pone la foto nueva del sector (la anterior se libera). */
+  poner(tex, rect) {
+    const viejo = this.uniforms.detalleMapa.value;
+    this.uniforms.detalleMapa.value = tex;
+    this.uniforms.detalleRect.value.set(rect.x0, rect.z0, rect.x1, rect.z1);
+    if (viejo && viejo !== tex) viejo.dispose();
+    this.objetivo = 1;
+  }
+
+  /** Aparece y desaparece suave (dt en segundos). */
+  actualizar(dt) {
+    const m = this.uniforms.detalleMezcla;
+    if (!this.uniforms.detalleMapa.value) { m.value = 0; return; }
+    m.value += Math.sign(this.objetivo - m.value) * Math.min(Math.abs(this.objetivo - m.value), dt * 2.5);
+  }
+}
