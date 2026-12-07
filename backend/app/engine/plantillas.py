@@ -24,6 +24,7 @@ from app.engine import catalogo, componentes, operaciones, perfil_adversario, re
 from app.models.escenario import Escenario
 from app.models.objetivo import Objetivo
 from app.models.unidad import Unidad
+from app.terreno import get_terreno
 
 log = logging.getLogger("uvicorn.error")
 
@@ -475,19 +476,19 @@ _OPERACION_CONJUNTA = Plantilla(
         UnidadPlantilla("Defensa antiaérea de la base", "azul", "antiaerea", 10.20, -67.53),
         # ---- Ejército ----
         _de("ejercito", UnidadPlantilla("Brigada de Infantería Valencia", "azul", "infanteria", 10.17, -68.00, "brigada")),
-        _de("ejercito", UnidadPlantilla("Brigada Blindada Maracay", "azul", "blindado", 10.15, -67.62, "brigada")),
-        _de("ejercito", UnidadPlantilla("Artillería de campaña", "azul", "artilleria", 10.21, -67.64, "batallon")),
+        _de("ejercito", UnidadPlantilla("Brigada Blindada Maracay", "azul", "blindado", 10.16, -67.592, "brigada")),
+        _de("ejercito", UnidadPlantilla("Artillería de campaña", "azul", "artilleria", 10.233, -67.631, "batallon")),
         _de("ejercito", UnidadPlantilla("Batallón de Ingenieros", "azul", "ingenieros", 10.17, -67.95, "batallon")),
         UnidadPlantilla("Igla-S Maracay", "azul", "antiaerea_portatil", 10.17, -67.58),
         _de("ejercito", UnidadPlantilla("Guerra electrónica central", "azul", "guerra_electronica", 10.22, -67.48)),
-        _de("ejercito", UnidadPlantilla("Convoy logístico del Ejército", "azul", "transporte", 10.20, -67.68)),
+        _de("ejercito", UnidadPlantilla("Convoy logístico del Ejército", "azul", "transporte", 10.241, -67.645)),
         _de("ejercito", UnidadPlantilla("Depósito logístico central", "azul", "deposito", 10.25, -67.60)),
         # ---- Armada ----
         UnidadPlantilla("Puerto Cabello", "azul", "puerto", 10.48, -68.01),
         UnidadPlantilla("Patrullero (Puerto Cabello)", "azul", "patrullero", 10.62, -68.05),
         UnidadPlantilla("Fragata de la Armada", "azul", "fragata", 10.78, -67.85),
         UnidadPlantilla("Submarino de la Armada", "azul", "submarino", 10.95, -67.50),
-        UnidadPlantilla("Batería costera de misiles", "azul", "lanzador_misiles", 10.50, -67.95),
+        UnidadPlantilla("Batería costera de misiles", "azul", "lanzador_misiles", 10.474, -67.972),
         _de("armada", UnidadPlantilla("Infantería de Marina (Puerto Cabello)", "azul", "infanteria", 10.47, -68.00,
                                       "batallon")),
         # ---- Guardia Nacional Bolivariana ----
@@ -589,7 +590,7 @@ _ORDEN_INTERNO = Plantilla(
         UnidadPlantilla("Destacamento GNB Puerto Cabello", "azul", "gnb_seguridad", 10.47, -68.06, "compania"),
         UnidadPlantilla("Planta Centro (Morón)", "azul", "termoelectrica", 10.49125, -68.15567),
         UnidadPlantilla("Refinería El Palito", "azul", "refineria", 10.48087, -68.12201),
-        _de("ejercito", UnidadPlantilla("Compañía de reconocimiento", "azul", "reconocimiento", 10.20, -67.75, "compania")),
+        _de("ejercito", UnidadPlantilla("Compañía de reconocimiento", "azul", "reconocimiento", 10.27, -67.72, "compania")),
         _de("ejercito", UnidadPlantilla("Batallón de infantería (reserva móvil)", "azul", "infanteria", 10.19, -67.95,
                                         "batallon")),
         UnidadPlantilla("Milicia de Valencia", "azul", "milicia", 10.18, -68.02, "batallon"),
@@ -603,11 +604,11 @@ _ORDEN_INTERNO = Plantilla(
         _de("armada", UnidadPlantilla("Infantería de Marina (seguridad del puerto)", "azul", "infanteria", 10.47, -68.00,
                                       "compania")),
         UnidadPlantilla("Bloqueo de la autopista (Los Guayos)", "rojo", "bloqueo_vial", 10.19, -67.93, "seccion"),
-        UnidadPlantilla("Bloqueo de la autopista (La Encrucijada)", "rojo", "bloqueo_vial", 10.24, -67.77, "seccion"),
+        UnidadPlantilla("Bloqueo de la autopista (La Encrucijada)", "rojo", "bloqueo_vial", 10.254, -67.782, "seccion"),
         UnidadPlantilla("Bloqueo de acceso a Morón", "rojo", "bloqueo_vial", 10.47, -68.17, "seccion"),
         UnidadPlantilla("Banda armada del sector sur", "rojo", "grupo_delictivo", 10.15, -67.96, "seccion"),
         UnidadPlantilla("Banda armada del sector este", "rojo", "grupo_delictivo", 10.26, -67.52, "seccion"),
-        UnidadPlantilla("Banda que rodea Planta Centro", "rojo", "grupo_delictivo", 10.50, -68.14, "seccion"),
+        UnidadPlantilla("Banda que rodea Planta Centro", "rojo", "grupo_delictivo", 10.486, -68.148, "seccion"),
     ),
     objetivos=(
         ObjetivoPlantilla("azul", "proteger", "Resguardar Planta Centro (Guardia Nacional)", 30,
@@ -745,15 +746,19 @@ def crear_desde_plantilla(db: Session, plantilla_id: str) -> Escenario:
                               densidad=c["densidad"], conocido_por="[]", creado_seg=0.0))
 
     unidades: dict[str, Unidad] = {}
+    terreno = get_terreno()
     for u in p.unidades:
         modelo = catalogo.MODELOS.get(u.modelo) if u.modelo else None
         c = catalogo.CLASES[u.clase]
         ref = modelo or c
+        # una plantilla (sobre todo las de los usuarios) puede traer unidades de tierra en un lago o buques en
+        # tierra: se ponen en el punto valido mas cercano, como exige crear una unidad a mano (routers/unidades.py)
+        lat, lon = (u.lat, u.lon) if c.id == "puente" else terreno.lugar_valido(c.tipo, u.lat, u.lon)
         unidad = Unidad(
             escenario_id=esc.id, nombre=u.nombre, bando=u.bando, tipo=c.tipo, clase=c.id,
             modelo=modelo.id if modelo else "", aeronaves=u.aeronaves if modelo else 1,
             echelon=u.escalon or (catalogo.escalon_grupo(u.aeronaves) if modelo and c.tipo == "aerea" else c.escalon),
-            lat=u.lat, lon=u.lon, fuerza=u.fuerza, velocidad_kmh=ref.velocidad_kmh, alcance_km=ref.alcance_km,
+            lat=lat, lon=lon, fuerza=u.fuerza, velocidad_kmh=ref.velocidad_kmh, alcance_km=ref.alcance_km,
             deteccion_km=ref.deteccion_km, autonomia_km=ref.autonomia_km, carga=c.carga_max,
             sidc=catalogo.generar_sidc(u.bando, c, u.escalon or (catalogo.escalon_grupo(u.aeronaves) if modelo and c.tipo == "aerea" else "")),
         )

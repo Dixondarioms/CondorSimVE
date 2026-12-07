@@ -290,6 +290,41 @@ class Terreno:
                 return True
         return False
 
+    def ubicacion_valida(self, tipo: str, lat: float, lon: float) -> bool:
+        """Una unidad de tierra (o una base) no puede estar en el agua; una naval solo en el agua."""
+        if tipo in ("terrestre", "base"):
+            return self.clase(lat, lon) != "agua"
+        if tipo == "naval":
+            return self.clase(lat, lon) == "agua"
+        return True
+
+    def lugar_valido(self, tipo: str, lat: float, lon: float, margen_km: float = 0.4,
+                     max_km: float = 40.0) -> tuple[float, float]:
+        """El punto en tierra mas cercano a (lat, lon) para una unidad de tierra o una base (las navales no se mueven:
+        pueden ir por un rio o fuera de los mapas de terreno). Si ya esta en tierra, el
+        mismo; si no, se busca en anillos cada 250 m (36 rumbos) uno que lo sea con `margen_km` alrededor (para no
+        quedar justo en la orilla). Sin terreno cargado, o si no hay ninguno a `max_km`, devuelve el mismo punto."""
+        if not self.disponible or tipo not in ("terrestre", "base") or self.ubicacion_valida(tipo, lat, lon):
+            return lat, lon
+        km_lat = 1 / 111.32
+        km_lon = 1 / (111.32 * max(0.05, math.cos(math.radians(lat))))
+
+        def holgado(a: float, b: float) -> bool:
+            if not self.ubicacion_valida(tipo, a, b):
+                return False
+            return all(self.ubicacion_valida(tipo, a + margen_km * km_lat * math.sin(i * math.pi / 2),
+                                             b + margen_km * km_lon * math.cos(i * math.pi / 2)) for i in range(4))
+
+        paso = 0.25
+        for k in range(1, int(max_km / paso) + 1):
+            r = k * paso
+            for i in range(36):
+                ang = i * math.pi / 18
+                a, b = lat + r * km_lat * math.sin(ang), lon + r * km_lon * math.cos(ang)
+                if holgado(a, b):
+                    return round(a, 5), round(b, 5)
+        return lat, lon
+
 
 def _cargar_grilla(carpeta: Path) -> Grilla | None:
     meta_path, datos_path = carpeta / "meta.json", carpeta / "clases.bin.z"

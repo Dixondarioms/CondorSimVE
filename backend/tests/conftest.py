@@ -95,6 +95,8 @@ def terreno_llano(monkeypatch):
     monkeypatch.setattr(adversario_mod, "get_terreno", lambda: TerrenoFalso())
     from app.engine import tiempo_real
     monkeypatch.setattr(tiempo_real, "get_terreno", lambda: TerrenoFalso())
+    from app.engine import plantillas as plantillas_mod
+    monkeypatch.setattr(plantillas_mod, "get_terreno", lambda: TerrenoFalso())
     monkeypatch.setattr(auth, "ITERACIONES", 1000)  # hash rapido solo en tests
     from app.engine import mar
     monkeypatch.setattr(mar, "_POR_ESCENARIO", {})  # el estado del mar de cada escenario: cada prueba empieza en calma
