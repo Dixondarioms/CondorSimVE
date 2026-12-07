@@ -96,9 +96,10 @@
       cuerpo.appendChild(el("p", "desc", m.descripcion || ""));
       const c = m.credito || {};
       const credito = el("small", "credito");
-      credito.append(!m.foto || m.foto.endsWith(".svg") ? "Imagen: " : c.obra ? `Foto de referencia (${c.obra}): ` : "Foto: ");
+      const pie = Logica.pieImagen(m.foto, c, "tarjeta");
+      credito.append(pie.prefijo);
       if (c.autor) {
-        const enlace = el("a", "", `${c.autor}, ${c.licencia || ""}`);
+        const enlace = el("a", "", pie.autor);
         if (c.pagina) enlace.href = c.pagina;
         enlace.target = "_blank";
         enlace.rel = "noopener noreferrer";

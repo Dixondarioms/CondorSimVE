@@ -42,6 +42,7 @@ def test_sin_archivo_no_cambia_nada(tmp_path):
 
 def test_aplica_clases_modelos_y_topes(tmp_path):
     caza_defensa = catalogo.CLASES["caza"].defensa
+    foto_f16 = catalogo.MODELOS["f16"].foto
     ruta = _escribir(tmp_path, {
         "_comentario": "se ignora",
         "clases": {"caza": {"velocidad_kmh": 950, "ataque_vs": {"aerea": 1.4}, "recarga_turnos": 2}},
@@ -58,7 +59,7 @@ def test_aplica_clases_modelos_y_topes(tmp_path):
     f16 = catalogo.MODELOS["f16"]
     assert f16.alcance_km == 90
     assert f16.ataque_vs == {"terrestre": 0.85, "aerea": 1.3, "naval": 0.9}
-    assert f16.foto == "/static/fotos/f16.jpg"
+    assert f16.foto == foto_f16  # la imagen no es un ajuste
     assert catalogo.MAX_AERONAVES_BANDO == 32
     assert resumen == {"clases": {"caza": ["ataque_vs", "recarga_turnos", "velocidad_kmh"]},
                        "modelos": {"f16": ["alcance_km", "ataque_vs"]}, "topes": ["MAX_AERONAVES_BANDO"]}
@@ -66,6 +67,7 @@ def test_aplica_clases_modelos_y_topes(tmp_path):
 
 def test_ignora_desconocidos_y_tipos_incorrectos(tmp_path, caplog):
     antes_caza = catalogo.CLASES["caza"]
+    foto_f16 = catalogo.MODELOS["f16"].foto
     ruta = _escribir(tmp_path, {
         "clases": {
             "no_existe": {"velocidad_kmh": 1},
@@ -82,7 +84,7 @@ def test_ignora_desconocidos_y_tipos_incorrectos(tmp_path, caplog):
 
     assert resumen == {"clases": {}, "modelos": {}, "topes": []}
     assert catalogo.CLASES["caza"] == antes_caza
-    assert catalogo.MODELOS["f16"].foto == "/static/fotos/f16.jpg"
+    assert catalogo.MODELOS["f16"].foto == foto_f16
     assert catalogo.MAX_AERONAVES_BANDO == 24 and catalogo.MAX_DRONES_BANDO == 16
     avisos = "\n".join(r.getMessage() for r in caplog.records)
     for texto in ("'no_existe'", "'nombre'", "velocidad_kmh", "despliegue_turnos", "defensa", "firma",

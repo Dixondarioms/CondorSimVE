@@ -15,7 +15,8 @@ export const MODELOS_3D = ["a29", "at27", "k8", "f22", "fa18", "f35", "mi17", "m
   "tiger", "nh90", "mv22", "akinci", "mig25", "mig31", "j7", "j20", "tejas", "f2", "fa50", "yak130", "f111f", "f117a",
   "ea6b", "mb339", "pc7", "t38", "h6k", "il38", "c390", "an26", "an124", "c5m", "dhc6", "a50u", "sa227", "p1",
   "as332", "ah1z", "aw101", "aw139", "orlan10", "ka27", "harop", "lancet3", "a320neo", "a340", "a350", "b777",
-  "atr72", "b747f", "q400"];
+  "atr72", "b747f", "q400", "jf17", "kf21", "a7e", "jh7", "pampa", "sp2h_neptune", "e99", "globaleye", "erieye",
+  "il20", "kc10", "bt67", "md83", "mh6m", "a129", "z10", "ch53e", "h125", "h145m", "bell206", "wildcat", "z9"];
 
 /** Trae los modelos reales que usan estas unidades (Map id -> datos de Replay3DLogica.leerC3d). Los que fallan
  * quedan con su miniatura de siempre. */

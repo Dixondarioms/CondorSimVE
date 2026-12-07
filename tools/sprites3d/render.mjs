@@ -3,6 +3,8 @@
  *   ?modelo=f16&modo=inspeccion          vistas superior, lateral y frontal (para elegir el eje de la proa)
  *   ?modelo=f16&modo=render&nariz=-z&largo=14.5&marco=13&pasos=24&px=256
  *                                        genera un PNG por rumbo (0, 15, ... 345) y los guarda via POST /guardar
+ *   ?modelo=f16&modo=ficha&nariz=-z      la imagen de la ficha (ficha_<id>.png, fondo transparente): 3/4 desde
+ *                                        adelante a la izquierda (?azimut=50&elevacion=18); la usa fichas.py
  *
  * Camara ortografica inclinada 42 grados y vista desde el sur, igual que el modelo procedural (modelo3d.js):
  * la proa apunta al "norte" de la imagen cuando el rumbo es 0 y gira en sentido horario. El tamaño es real
@@ -64,6 +66,8 @@ if (q.get("rotz")) modelo.rotation.z = (Number(q.get("rotz")) * Math.PI) / 180;
 if (q.get("roty")) modelo.rotation.y = (Number(q.get("roty")) * Math.PI) / 180;  // los que vienen girados en planta
 // ?pintar=1: un solo tono tambien para los glb (p. ej. para quitar escarapelas o libreas ajenas)
 if (q.get("pintar")) modelo.traverse((o) => { if (o.isMesh) o.material = pintura; });
+// ?normales=1: recalcula las normales desde las caras (modelos con normales invertidas, que se ven oscuros con luz)
+if (q.get("normales")) modelo.traverse((o) => { if (o.isMesh) o.geometry.computeVertexNormals(); });
 // ?dobles=1: caras visibles por ambos lados (modelos con partes de caras invertidas, p. ej. un ala que no se ve desde arriba)
 if (q.get("dobles")) modelo.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) m.side = THREE.DoubleSide; });
 escena.add(modelo);
@@ -100,6 +104,63 @@ if (modo === "inspeccion") {
   vista("desde +x (costado): -z a la izquierda", [100, 0, 0], [0, 1, 0]);
   vista("desde +z (frente/atras): x a la derecha", [0, 0, 100], [0, 1, 0]);
   log("Listo. Elija el eje de la proa (nariz=+x|-x|+z|-z) mirando la vista superior.");
+} else if (modo === "ficha") {
+  // ---- imagen de la ficha de la aeronave: la misma pose para todas (3/4 desde adelante a la izquierda y algo
+  // arriba), fondo transparente y solo el cuadro del avion; fichas.py la pone sobre el fondo comun de las fotos
+  const nariz = q.get("nariz") || "-z";
+  const eje = { "+x": [1, 0, 0], "-x": [-1, 0, 0], "+z": [0, 0, 1], "-z": [0, 0, -1] }[nariz];
+  const alineador = new THREE.Group();
+  escena.remove(modelo);
+  alineador.add(modelo);
+  escena.add(alineador);
+  alineador.quaternion.setFromUnitVectors(new THREE.Vector3(...eje), new THREE.Vector3(0, 0, -1)); // proa a -z, ala izquierda a -x
+  alineador.updateMatrixWorld(true);
+  const esfera = new THREE.Box3().setFromObject(alineador).getBoundingSphere(new THREE.Sphere());
+  alineador.position.sub(esfera.center);
+  const grados = (g) => (g * Math.PI) / 180;
+  const az = grados(Number(q.get("azimut") ?? 50));     // desde la proa hacia la izquierda
+  const el = grados(Number(q.get("elevacion") ?? 18));  // sobre el horizonte
+  const fov = 20;
+  const dist = esfera.radius / Math.sin(grados(fov / 2)) * 1.03;
+  const cam = new THREE.PerspectiveCamera(fov, 16 / 10, dist * 0.02, dist * 4);
+  cam.position.set(-Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).multiplyScalar(dist);
+  cam.lookAt(0, 0, 0);
+  // luz principal desde arriba, del lado de la camara y algo por detras de las alas (modela la nariz y el fuselaje);
+  // ?sol=x,y,z, ?isol= y ?amb= la cambian (para probar; las imagenes de las fichas usan los valores por defecto)
+  sol.position.set(...(q.get("sol") || "-0.45,1,0.25").split(",").map(Number)).multiplyScalar(dist);
+  sol.intensity = Number(q.get("isol") || 2.6);
+  escena.environmentIntensity = Number(q.get("amb") || 0.3);
+  // 1) borrador chico para medir donde cae el avion en el cuadro
+  const [bw, bh] = [960, 600];
+  renderer.setSize(bw, bh);
+  renderer.render(escena, cam);
+  const lienzo = Object.assign(document.createElement("canvas"), { width: bw, height: bh });
+  const ctx = lienzo.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(renderer.domElement, 0, 0);
+  const pix = ctx.getImageData(0, 0, bw, bh).data;
+  let [x0, y0, x1, y1] = [bw, bh, -1, -1];
+  for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
+    if (pix[(y * bw + x) * 4 + 3] > 4) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  }
+  if (x1 < 0) { log("ERROR: el modelo no se ve"); document.title = `ERROR ${id}`; throw new Error("vacio"); }
+  // 2) solo esa parte del cuadro (con un margen), a buena resolucion: el lado mayor mide ?lado= px (1800)
+  const margen = 4;
+  [x0, y0, x1, y1] = [Math.max(0, x0 - margen), Math.max(0, y0 - margen), Math.min(bw, x1 + 1 + margen), Math.min(bh, y1 + 1 + margen)];
+  const k = Number(q.get("lado") || 1800) / Math.max(x1 - x0, y1 - y0);
+  const [ancho, alto] = [Math.round((x1 - x0) * k), Math.round((y1 - y0) * k)];
+  cam.setViewOffset(bw * k, bh * k, x0 * k, y0 * k, ancho, alto);
+  renderer.setSize(ancho, alto);
+  renderer.render(escena, cam);
+  const blob = await new Promise((r) => renderer.domElement.toBlob(r, "image/png"));
+  const nombre = `ficha_${id}.png`;
+  const resp = await fetch(`/guardar?nombre=${nombre}`, { method: "POST", body: blob });
+  const c = document.createElement("canvas");
+  c.width = ancho / 4;
+  c.height = alto / 4;
+  c.getContext("2d").drawImage(renderer.domElement, 0, 0, c.width, c.height);
+  vistas.appendChild(c);
+  log(resp.ok ? `Imagen de la ficha de ${id} guardada (${nombre}).` : `ERROR guardando ${nombre}: ${resp.status}`);
+  document.title = resp.ok ? `LISTO ${id}` : `ERROR ${id}`;
 } else {
   // ---- render de sprites
   const nariz = q.get("nariz") || "-z";

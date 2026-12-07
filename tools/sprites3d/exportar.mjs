@@ -57,11 +57,13 @@ async function cargarParte({ url, ext }) {
 }
 
 /** Una sola geometria (posicion + color por vertice, sin indices) con todo el modelo en coordenadas del mundo. */
-function juntar(modelo, pintura, pintarTodo) {
+function juntar(modelo, pintura, pintarTodo, soloOpacos = false) {
   modelo.updateMatrixWorld(true);
   const geos = [];
   modelo.traverse((o) => {
     if (!o.isMesh) return;
+    // ?opacos=1: sin las piezas casi transparentes (discos de rotor "en movimiento"), que el .c3d dibujaria solidas
+    if (soloOpacos && [].concat(o.material).every((m) => m.transparent && m.opacity < 0.5)) return;
     const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
     const n = g.attributes.position.count;
     // los glb comprimidos guardan las posiciones en enteros normalizados (se recortarian al moverlas): primero a float
@@ -170,7 +172,7 @@ async function exportar(id, datos) {
   if (p.get("arriba") === "z") modelo.rotation.x = -Math.PI / 2;
   if (p.get("rotz")) modelo.rotation.z = (Number(p.get("rotz")) * Math.PI) / 180;
   if (p.get("roty")) modelo.rotation.y = (Number(p.get("roty")) * Math.PI) / 180;  // los que vienen girados en planta
-  let geo = juntar(modelo, pintura, !!p.get("pintar"));
+  let geo = juntar(modelo, pintura, !!p.get("pintar"), !!p.get("opacos"));
   const antes = geo.attributes.position.count / 3;
 
   // proa hacia -z, largo real en metros, centrado en el origen

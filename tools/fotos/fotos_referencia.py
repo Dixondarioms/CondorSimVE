@@ -16,12 +16,13 @@ frontend/static/fotos/CREDITOS.md y deja una hoja con las fotos candidatas para 
 Encuadre uniforme: si esta instalado `rembg` (pip install -r tools/fotos/requirements.txt), cada foto se recorta
 (solo la aeronave o el buque, sin el resto de la escena) y se centra, a un mismo tamano, sobre el mismo fondo que
 las ilustraciones del simulador (720 x 405). El original reducido queda en tools/fotos/originales/ para rehacerlo
-con --uniformar, que tambien encuadra las fotos del catalogo (F-16 y Su-30). Sin `rembg`, se guarda la foto tal cual.
+con --uniformar. Sin `rembg`, se guarda la foto tal cual.
 
 La hoja tools/fotos/salida/candidatas.html muestra, por unidad, las candidatas numeradas y la elegida; con
 --elegir <clave>=<numero> se cambia por otra. Donde la FANB tiene el equipo se busca primero el venezolano; para
 el resto (destructor, portaaviones, guerra electronica...) se usa un ejemplo real como imagen de referencia.
-El F-16 y el Su-30 ya tienen su foto en el catalogo y no se tocan. Despues de descargar, reinicie el servidor.
+Las aeronaves con modelo 3D no buscan foto: usan la imagen dibujada desde su modelo (tools/sprites3d/fichas.py,
+frontend/static/fotos/imagenes3d.json). Despues de descargar, reinicie el servidor.
 """
 
 import argparse
@@ -39,10 +40,10 @@ from PIL import Image
 RAIZ = Path(__file__).resolve().parents[2]
 FOTOS = RAIZ / "frontend" / "static" / "fotos"
 MANIFIESTO = FOTOS / "referencias.json"
+IMAGENES_3D = FOTOS / "imagenes3d.json"  # aeronaves con imagen de su modelo 3D (tools/sprites3d/fichas.py)
 CREDITOS = FOTOS / "CREDITOS.md"
 SALIDA = Path(__file__).resolve().parent / "salida"
 ORIGINALES = Path(__file__).resolve().parent / "originales"  # fotos reducidas sin encuadrar (para --uniformar)
-FOTOS_CATALOGO = ("f16.jpg", "su30.jpg")  # fotos del catalogo que tambien se encuadran
 ANCHO, ALTO = 960, 540  # 16:9, como las ilustraciones SVG (640 x 360), con resolucion para pantallas densas
 API = "https://commons.wikimedia.org/w/api.php"
 # Wikimedia pide un User-Agent que identifique la herramienta.
@@ -381,13 +382,19 @@ def evaluar(img: Image.Image) -> tuple[bool, str]:
 
 def encuadrar(img: Image.Image) -> Image.Image | None:
     """La aeronave o el buque recortado, centrado y a la misma escala sobre el fondo comun (None sin rembg)."""
-    from PIL import ImageDraw, ImageFilter
     r = _rembg()
     if r is None:
         return None
     rembg, sesion = r
     recorte = rembg.remove(img.convert("RGB"), session=sesion, post_process_mask=True).convert("RGBA")
     recorte.putalpha(solo_lo_principal(recorte.getchannel("A")))
+    return colocar(recorte)
+
+
+def colocar(recorte: Image.Image) -> Image.Image:
+    """Una imagen con transparencia (la aeronave sola) recortada a su caja, centrada y a la misma escala sobre el
+    fondo comun, con su sombra. Tambien la usan las imagenes de los modelos 3D (tools/sprites3d/fichas.py)."""
+    from PIL import ImageDraw, ImageFilter
     caja = recorte.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox()
     if caja:
         recorte = recorte.crop(caja)
@@ -417,8 +424,8 @@ def uniformar_todas() -> None:
     if _rembg() is None:
         raise SystemExit("Falta rembg: backend\\venv\\Scripts\\python -m pip install -r tools\\fotos\\requirements.txt")
     ORIGINALES.mkdir(parents=True, exist_ok=True)
-    # la primera vez (fotos del catalogo o bajadas antes del encuadre), la foto publicada es el original
-    for nombre in [*FOTOS_CATALOGO, *(f.name for f in FOTOS.glob("ref_*.jpg"))]:
+    # la primera vez (fotos bajadas antes del encuadre), la foto publicada es el original
+    for nombre in (f.name for f in FOTOS.glob("ref_*.jpg")):
         if not (ORIGINALES / nombre).is_file() and (FOTOS / nombre).is_file():
             (ORIGINALES / nombre).write_bytes((FOTOS / nombre).read_bytes())
     for original in sorted(ORIGINALES.glob("*.jpg")):
@@ -456,6 +463,13 @@ def elegir_automatica(clave: str, busquedas: list[str]) -> tuple[dict | None, Im
             return c, img, motivos
         motivos.append(f"{i} ({c['titulo'][5:60]}): {motivo}")
     return None, None, motivos
+
+
+def con_imagen_3d() -> set[str]:
+    """Modelos que usan la imagen de su modelo 3D en lugar de una foto (no se les busca foto)."""
+    if not IMAGENES_3D.is_file():
+        return set()
+    return set((json.loads(IMAGENES_3D.read_text(encoding="utf-8")).get("modelos") or {}))
 
 
 def leer_manifiesto() -> dict:
@@ -562,10 +576,14 @@ def main() -> int:
             print(f"  {clave}: foto quitada")
 
     candidatas, faltan = {}, []
+    imagen_3d = con_imagen_3d()
     for seccion, clave, que, busquedas in UNIDADES:
         if args.quitar and clave in args.quitar:
             continue
         if args.solo and clave not in args.solo:
+            continue
+        if seccion == "modelos" and clave in imagen_3d:
+            print(f"  {clave}: usa la imagen de su modelo 3D (tools/sprites3d/fichas.py)")
             continue
         actual = m[seccion].get(clave)
         tiene = actual and (FOTOS / Path(actual["foto"]).name).is_file()

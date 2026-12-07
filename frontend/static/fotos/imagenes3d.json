@@ -1,0 +1,1355 @@
+{
+  "_comentario": "Generado por tools/sprites3d/fichas.py: imagenes de la ficha dibujadas desde los modelos 3D (tools/sprites3d/modelos.json). Reemplazan a la foto de referencia.",
+  "modelos": {
+    "a10": {
+      "foto": "/static/fotos/3d_a10.jpg",
+      "modelo3d": "a10",
+      "obra": "A-10 Thunderbolt II",
+      "autor": "AIRMANMagazine",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/9521ff6ba5d448958ea45a89e94ab23d",
+      "plataforma": "Sketchfab"
+    },
+    "a129": {
+      "foto": "/static/fotos/3d_a129.jpg",
+      "modelo3d": "a129",
+      "obra": "Aw129_final",
+      "autor": "maddex88",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/cb588ed825ff4a788deddb96d0617d3e",
+      "plataforma": "Sketchfab"
+    },
+    "a29": {
+      "foto": "/static/fotos/3d_a29.jpg",
+      "modelo3d": "a29",
+      "obra": "Airplane emb 314 Super Tucano",
+      "autor": "igor_ihs",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://www.thingiverse.com/thing:2290210",
+      "plataforma": "Thingiverse"
+    },
+    "a320neo": {
+      "foto": "/static/fotos/3d_a320neo.jpg",
+      "modelo3d": "a320neo",
+      "obra": "Airbus A320 S7 Airlines",
+      "autor": "tnikita",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/3ddd1bb9dd5e4d1eb7c6e082e5e75178",
+      "plataforma": "Sketchfab"
+    },
+    "a330mrtt": {
+      "foto": "/static/fotos/3d_a330mrtt.jpg",
+      "modelo3d": "a330mrtt",
+      "obra": "Airbus A330 MRTT",
+      "autor": "MirzaArrafiERV_45",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/7c9813a7ba594fc8b466b5d1d65c06e4",
+      "plataforma": "Sketchfab"
+    },
+    "a340": {
+      "foto": "/static/fotos/3d_a340.jpg",
+      "modelo3d": "a340",
+      "obra": "plane a340",
+      "autor": "tnikita",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/d3ad0996a8564a94a24ee4b3528b554b",
+      "plataforma": "Sketchfab"
+    },
+    "a350": {
+      "foto": "/static/fotos/3d_a350.jpg",
+      "modelo3d": "a350",
+      "obra": "A350",
+      "autor": "manilov.ap",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/cdeb75381f434353b0cbe00c9244556e",
+      "plataforma": "Sketchfab"
+    },
+    "a37": {
+      "foto": "/static/fotos/3d_a37.jpg",
+      "modelo3d": "a37",
+      "obra": "Cessna A-37B",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/79f2a4e1a1a1414db6a6cd32a836be01",
+      "plataforma": "Sketchfab"
+    },
+    "a400m": {
+      "foto": "/static/fotos/3d_a400m.jpg",
+      "modelo3d": "a400m",
+      "obra": "Airbus A400M Atlas",
+      "autor": "Spark_Customs",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/3469fd009fc548f5a4e89b9da87325e3",
+      "plataforma": "Sketchfab"
+    },
+    "a50u": {
+      "foto": "/static/fotos/3d_a50u.jpg",
+      "modelo3d": "a50u",
+      "obra": "Beriev A50",
+      "autor": "MaX3Dd",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/e0a7e6d5dfe54ce986870103fb9916c0",
+      "plataforma": "Sketchfab"
+    },
+    "a7e": {
+      "foto": "/static/fotos/3d_a7e.jpg",
+      "modelo3d": "a7e",
+      "obra": "A-7E Corsair II with AGM-62A Walleye I",
+      "autor": "Jeyhun1985",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/0a1f6959ef724e9fb45852ddd2488931",
+      "plataforma": "Sketchfab"
+    },
+    "ah1z": {
+      "foto": "/static/fotos/3d_ah1z.jpg",
+      "modelo3d": "ah1z",
+      "obra": "AH-1Z Viper Attack Helicopter – Military Gunship",
+      "autor": "DevPoly3D",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/5dcf02be61c44d6badfca44f71765958",
+      "plataforma": "Sketchfab"
+    },
+    "ah64a": {
+      "foto": "/static/fotos/3d_ah64.jpg",
+      "modelo3d": "ah64",
+      "obra": "AH-64 Apache and AH-1 Cobra",
+      "autor": "mgg8",
+      "licencia": "CC0",
+      "url_licencia": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "pagina": "https://sketchfab.com/3d-models/d52dfce9eed74c14b602fca5869fea56",
+      "plataforma": "Sketchfab"
+    },
+    "akinci": {
+      "foto": "/static/fotos/3d_akinci.jpg",
+      "modelo3d": "akinci",
+      "obra": "Bayraktar Akinci",
+      "autor": "Kellot",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/6888b15081a8436f83baf35f5e0d50ed",
+      "plataforma": "Sketchfab"
+    },
+    "an124": {
+      "foto": "/static/fotos/3d_an124.jpg",
+      "modelo3d": "an124",
+      "obra": "An124",
+      "autor": "manilov.ap",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/408cdd130fdd46d3b0f396e94ef41c35",
+      "plataforma": "Sketchfab"
+    },
+    "an26": {
+      "foto": "/static/fotos/3d_an26.jpg",
+      "modelo3d": "an26",
+      "obra": "Antonov An-26 - full interior",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/df3d6b1359144a459d170abef262211d",
+      "plataforma": "Sketchfab"
+    },
+    "as332": {
+      "foto": "/static/fotos/3d_as332.jpg",
+      "modelo3d": "as332",
+      "obra": "Westland SA330E Puma HC.1",
+      "autor": "mgg8",
+      "licencia": "CC0",
+      "url_licencia": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "pagina": "https://sketchfab.com/3d-models/99d0500fe9b94cbb8ab1896f19d77a76",
+      "plataforma": "Sketchfab"
+    },
+    "at27": {
+      "foto": "/static/fotos/3d_at27.jpg",
+      "modelo3d": "at27",
+      "obra": "Short Tucano",
+      "autor": "mgg8",
+      "licencia": "CC0",
+      "url_licencia": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "pagina": "https://sketchfab.com/3d-models/27e4951f09eb44a7a126184fd2681f91",
+      "plataforma": "Sketchfab"
+    },
+    "ataque_ligero": {
+      "foto": "/static/fotos/3d_k8.jpg",
+      "modelo3d": "k8",
+      "obra": "PAC K8 trainer",
+      "autor": "Waseem Shaukat",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://www.thingiverse.com/thing:5229573",
+      "plataforma": "Thingiverse"
+    },
+    "atr72": {
+      "foto": "/static/fotos/3d_atr72.jpg",
+      "modelo3d": "atr72",
+      "obra": "ATR 72 - 600",
+      "autor": "sofyankurniawan",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/1e1a7186f7444d288675262fcee44744",
+      "plataforma": "Sketchfab"
+    },
+    "av8b": {
+      "foto": "/static/fotos/3d_av8b.jpg",
+      "modelo3d": "av8b",
+      "obra": "AV-8B Harrier II",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/8482e199f18b44f3bede5a5806aa1cb1",
+      "plataforma": "Sketchfab"
+    },
+    "aw101": {
+      "foto": "/static/fotos/3d_aw101.jpg",
+      "modelo3d": "aw101",
+      "obra": "Agusta Westland Merlin AW101",
+      "autor": "cloudhub",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/10ce28cff53d40d5b7feb9a017a02806",
+      "plataforma": "Sketchfab"
+    },
+    "aw139": {
+      "foto": "/static/fotos/3d_aw139.jpg",
+      "modelo3d": "aw139",
+      "obra": "Aw139 Chopper",
+      "autor": "Bannerz",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/e023735d15b445f0a0b7b250176f894a",
+      "plataforma": "Sketchfab"
+    },
+    "b1b": {
+      "foto": "/static/fotos/3d_b1b.jpg",
+      "modelo3d": "b1b",
+      "obra": "B1",
+      "autor": "manilov.ap",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/59371234237e496da0f67cfcdc3acb20",
+      "plataforma": "Sketchfab"
+    },
+    "b2": {
+      "foto": "/static/fotos/3d_b2.jpg",
+      "modelo3d": "b2",
+      "obra": "B2",
+      "autor": "manilov.ap",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/a9be2ca923aa44809194613209810d06",
+      "plataforma": "Sketchfab"
+    },
+    "b52h": {
+      "foto": "/static/fotos/3d_b52.jpg",
+      "modelo3d": "b52",
+      "obra": "Boeing B-52 Stratofortress",
+      "autor": "bohmerang",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/38b0c64bd552431394efa8625d7f5144",
+      "plataforma": "Sketchfab"
+    },
+    "b737ng": {
+      "foto": "/static/fotos/3d_b737.jpg",
+      "modelo3d": "b737",
+      "obra": "Boeing 707, 737 and 747",
+      "autor": "mgg8",
+      "licencia": "CC0",
+      "url_licencia": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "pagina": "https://sketchfab.com/3d-models/e3224d0aa8c54f41a612ac74e35e045e",
+      "plataforma": "Sketchfab"
+    },
+    "b747f": {
+      "foto": "/static/fotos/3d_b747f.jpg",
+      "modelo3d": "b747f",
+      "obra": "Boeing 747-8i",
+      "autor": "jsong.js.us",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/cd1977bedc32412fa1ce2cda23520b84",
+      "plataforma": "Sketchfab"
+    },
+    "b777": {
+      "foto": "/static/fotos/3d_b777.jpg",
+      "modelo3d": "b777",
+      "obra": "boeing 777 aeroflot",
+      "autor": "tnikita",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/32c3ca1705bc4c05b5ea3b9052241491",
+      "plataforma": "Sketchfab"
+    },
+    "bell206": {
+      "foto": "/static/fotos/3d_bell206.jpg",
+      "modelo3d": "bell206",
+      "obra": "Jet Ranger",
+      "autor": "rtulloch",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/742d79bd765146339a8178d79051913d",
+      "plataforma": "Sketchfab"
+    },
+    "bell212": {
+      "foto": "/static/fotos/3d_bell212.jpg",
+      "modelo3d": "bell212",
+      "obra": "Bell 212 Helicopter",
+      "autor": "Mamad.Taheri",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/ef8fe75ae5f24975a13985fde96c07c0",
+      "plataforma": "Sketchfab"
+    },
+    "bt67": {
+      "foto": "/static/fotos/3d_bt67.jpg",
+      "modelo3d": "bt67",
+      "obra": "Dc3",
+      "autor": "manilov.ap",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/1668ac86c20b4c3eb2a04d22959a87e1",
+      "plataforma": "Sketchfab"
+    },
+    "c130h": {
+      "foto": "/static/fotos/3d_c130.jpg",
+      "modelo3d": "c130",
+      "obra": "C130",
+      "autor": "manilov.ap",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/ce61f8750c9346a8b2e4e4160bd6c845",
+      "plataforma": "Sketchfab"
+    },
+    "c17": {
+      "foto": "/static/fotos/3d_c17.jpg",
+      "modelo3d": "c17",
+      "obra": "C17",
+      "autor": "manilov.ap",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/0ea680cbc9f244978e3fab3793dd5a77",
+      "plataforma": "Sketchfab"
+    },
+    "c212": {
+      "foto": "/static/fotos/3d_c212.jpg",
+      "modelo3d": "c212",
+      "obra": "Casa C 212 Aviocar",
+      "autor": "helijah",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/2364de016cd34129a008c02918b667dc",
+      "plataforma": "Sketchfab"
+    },
+    "c390": {
+      "foto": "/static/fotos/3d_c390.jpg",
+      "modelo3d": "c390",
+      "obra": "Embraer KC-390 \"Millennium\"",
+      "autor": "ioai25312",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/ed745ffba2fe45b796cbc833116e3adc",
+      "plataforma": "Sketchfab"
+    },
+    "c5m": {
+      "foto": "/static/fotos/3d_c5m.jpg",
+      "modelo3d": "c5m",
+      "obra": "C5",
+      "autor": "manilov.ap",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/056cfd8c9b984719b1f96fd7829c981d",
+      "plataforma": "Sketchfab"
+    },
+    "ch47f": {
+      "foto": "/static/fotos/3d_ch47.jpg",
+      "modelo3d": "ch47",
+      "obra": "Boeing CH-47 Chinook Military Transport Aircraft",
+      "autor": "MirzaArrafiERV_45",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/cdac73e931f6482e86960a326fef73bf",
+      "plataforma": "Sketchfab"
+    },
+    "ch53e": {
+      "foto": "/static/fotos/3d_ch53e.jpg",
+      "modelo3d": "ch53e",
+      "obra": "CH-53 Sea Stallion",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/38eef86b42b449a7bbfa7853f2f4688d",
+      "plataforma": "Sketchfab"
+    },
+    "dhc6": {
+      "foto": "/static/fotos/3d_dhc6.jpg",
+      "modelo3d": "dhc6",
+      "obra": "Twin Otter",
+      "autor": "DutchDemon12",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/62272b3249514ac79ea73a1748ef694f",
+      "plataforma": "Sketchfab"
+    },
+    "e2c": {
+      "foto": "/static/fotos/3d_e2.jpg",
+      "modelo3d": "e2",
+      "obra": "Northrop Grumman E-2 Hawkeye",
+      "autor": "IronManMX",
+      "licencia": "CC0",
+      "url_licencia": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "pagina": "https://www.thingiverse.com/thing:5371937",
+      "plataforma": "Thingiverse"
+    },
+    "e3g": {
+      "foto": "/static/fotos/3d_e3.jpg",
+      "modelo3d": "e3",
+      "obra": "Boeing E-3A Sentry AWACS",
+      "autor": "MirzaArrafiERV_45",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/ea83f2a9677d42dab9b3f53eddd3562e",
+      "plataforma": "Sketchfab"
+    },
+    "e7": {
+      "foto": "/static/fotos/3d_e7.jpg",
+      "modelo3d": "e7",
+      "obra": "Boeing E-7 Wedgetail AEW&C",
+      "autor": "MirzaArrafiERV_45",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/4fe7519b19324d0bb4817dda7581afb2",
+      "plataforma": "Sketchfab"
+    },
+    "e99": {
+      "foto": "/static/fotos/3d_e99.jpg",
+      "modelo3d": "e99",
+      "obra": "Embraer ERJ 145",
+      "autor": "helijah",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/d0e93f7b8717493b959d797cad7a7051",
+      "plataforma": "Sketchfab"
+    },
+    "ea6b": {
+      "foto": "/static/fotos/3d_ea6b.jpg",
+      "modelo3d": "ea6b",
+      "obra": "Ea6",
+      "autor": "manilov.ap",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/2b121bdd0edc468db67f161b840451c6",
+      "plataforma": "Sketchfab"
+    },
+    "erieye": {
+      "foto": "/static/fotos/3d_erieye.jpg",
+      "modelo3d": "erieye",
+      "obra": "Saab 340",
+      "autor": "Cad-lego",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/4a060c2084cb451898f6ea17c739e01e",
+      "plataforma": "Sketchfab"
+    },
+    "f111f": {
+      "foto": "/static/fotos/3d_f111f.jpg",
+      "modelo3d": "f111f",
+      "obra": "F111",
+      "autor": "manilov.ap",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/00e9e6b9dbc34dc1ae691529688ab000",
+      "plataforma": "Sketchfab"
+    },
+    "f117a": {
+      "foto": "/static/fotos/3d_f117a.jpg",
+      "modelo3d": "f117a",
+      "obra": "Lockheed F-117A Nighthawk Stealth Bomber",
+      "autor": "MirzaArrafiERV_45",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/037698ed02624d45b5ba5cd774d54b68",
+      "plataforma": "Sketchfab"
+    },
+    "f14a": {
+      "foto": "/static/fotos/3d_f14a.jpg",
+      "modelo3d": "f14a",
+      "obra": "F-14 Tomcat Top Gun (Gear UP)",
+      "autor": "dwsd",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/9d2d0c87539046aa8c2198fcc47cdcf8",
+      "plataforma": "Sketchfab"
+    },
+    "f15a": {
+      "foto": "/static/fotos/3d_f15.jpg",
+      "modelo3d": "f15",
+      "obra": "F15",
+      "autor": "manilov.ap",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/41f899ab2bef4cc3a1a40929569d5f96",
+      "plataforma": "Sketchfab"
+    },
+    "f15c": {
+      "foto": "/static/fotos/3d_f15.jpg",
+      "modelo3d": "f15",
+      "obra": "F15",
+      "autor": "manilov.ap",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/41f899ab2bef4cc3a1a40929569d5f96",
+      "plataforma": "Sketchfab"
+    },
+    "f16": {
+      "foto": "/static/fotos/3d_f16.jpg",
+      "modelo3d": "f16",
+      "obra": "Lockheed Martin F-16e/f \"Fighting Falcon\"",
+      "autor": "andertan",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/d54c72e055a647ad9173e01548e50db3",
+      "plataforma": "Sketchfab"
+    },
+    "f2": {
+      "foto": "/static/fotos/3d_f2.jpg",
+      "modelo3d": "f2",
+      "obra": "F-2 VIPER ZERO",
+      "autor": "mymeria",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/9d2a58aede43413c8b51273f45201934",
+      "plataforma": "Sketchfab"
+    },
+    "f22": {
+      "foto": "/static/fotos/3d_f22.jpg",
+      "modelo3d": "f22",
+      "obra": "F-22 Rapter Complete",
+      "autor": "Gabemiester08",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://www.thingiverse.com/thing:3699149",
+      "plataforma": "Thingiverse"
+    },
+    "f35a": {
+      "foto": "/static/fotos/3d_f35.jpg",
+      "modelo3d": "f35",
+      "obra": "Lockheed Martin F-35 Lightning II",
+      "autor": "mgg8",
+      "licencia": "CC0",
+      "url_licencia": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "pagina": "https://sketchfab.com/3d-models/1161f64164ce481189ce67d39502c068",
+      "plataforma": "Sketchfab"
+    },
+    "f4e": {
+      "foto": "/static/fotos/3d_f4e.jpg",
+      "modelo3d": "f4e",
+      "obra": "F4",
+      "autor": "manilov.ap",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/f7d8189af9fb40db9b4968830aabe29e",
+      "plataforma": "Sketchfab"
+    },
+    "f5e": {
+      "foto": "/static/fotos/3d_f5e.jpg",
+      "modelo3d": "f5e",
+      "obra": "F5",
+      "autor": "manilov.ap",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/8089d66a8a8748b2a4b049b3c06f6a02",
+      "plataforma": "Sketchfab"
+    },
+    "fa18a": {
+      "foto": "/static/fotos/3d_fa18.jpg",
+      "modelo3d": "fa18",
+      "obra": "F-18 Hornet",
+      "autor": "FoxFan",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://www.thingiverse.com/thing:5232638",
+      "plataforma": "Thingiverse"
+    },
+    "fa18cd": {
+      "foto": "/static/fotos/3d_fa18.jpg",
+      "modelo3d": "fa18",
+      "obra": "F-18 Hornet",
+      "autor": "FoxFan",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://www.thingiverse.com/thing:5232638",
+      "plataforma": "Thingiverse"
+    },
+    "fa50": {
+      "foto": "/static/fotos/3d_fa50.jpg",
+      "modelo3d": "fa50",
+      "obra": "Fa-50_sk",
+      "autor": "elarad",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/026f4759765d44fea875def97d077c7a",
+      "plataforma": "Sketchfab"
+    },
+    "ge_aereo": {
+      "foto": "/static/fotos/3d_il20.jpg",
+      "modelo3d": "il20",
+      "obra": "Ilyushin Il-20",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/dbaeb6d5138448b7b47b9006dc5f244d",
+      "plataforma": "Sketchfab"
+    },
+    "globaleye": {
+      "foto": "/static/fotos/3d_globaleye.jpg",
+      "modelo3d": "globaleye",
+      "obra": "Saab Globaleye",
+      "autor": "SurprisedEar1686",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/26d1e0ba74f44f50b7a2717e2c4396b5",
+      "plataforma": "Sketchfab"
+    },
+    "gripen": {
+      "foto": "/static/fotos/3d_gripen.jpg",
+      "modelo3d": "gripen",
+      "obra": "JAS39 Gripen",
+      "autor": "helijah",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/a2b70c2f92af45d18d95f02b60621dbf",
+      "plataforma": "Sketchfab"
+    },
+    "h125": {
+      "foto": "/static/fotos/3d_h125.jpg",
+      "modelo3d": "h125",
+      "obra": "AS350 B2",
+      "autor": "Artyoptrix",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/76cf31c232bf4514ab1794d28a2b0ee1",
+      "plataforma": "Sketchfab"
+    },
+    "h145m": {
+      "foto": "/static/fotos/3d_h145m.jpg",
+      "modelo3d": "h145m",
+      "obra": "Airbus EC145 E-2 HUNAF",
+      "autor": "cloudhub",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/614e03667a344363a9d171e857d08083",
+      "plataforma": "Sketchfab"
+    },
+    "h6k": {
+      "foto": "/static/fotos/3d_h6k.jpg",
+      "modelo3d": "h6k",
+      "obra": "Tu16",
+      "autor": "manilov.ap",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/9c4ee54ca28e44d7a4604be112acab9f",
+      "plataforma": "Sketchfab"
+    },
+    "hawk": {
+      "foto": "/static/fotos/3d_hawk.jpg",
+      "modelo3d": "hawk",
+      "obra": "T45",
+      "autor": "manilov.ap",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/cce874fc92f947b5adaa44158525facf",
+      "plataforma": "Sketchfab"
+    },
+    "il38": {
+      "foto": "/static/fotos/3d_il38.jpg",
+      "modelo3d": "il38",
+      "obra": "Ilyushin IL-38 (May)",
+      "autor": "hrd4588",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/41853c1718d54e94973d8c51958d0b9f",
+      "plataforma": "Sketchfab"
+    },
+    "il76md": {
+      "foto": "/static/fotos/3d_il76.jpg",
+      "modelo3d": "il76",
+      "obra": "Ilyushin Il-76",
+      "autor": "helijah",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/ab71a5f790f940798cc755246a7a8a7f",
+      "plataforma": "Sketchfab"
+    },
+    "j10c": {
+      "foto": "/static/fotos/3d_j10c.jpg",
+      "modelo3d": "j10c",
+      "obra": "Chengdu J-10S",
+      "autor": "MirzaArrafiERV_45",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/aa7c517fbded47439a526cafb78b4618",
+      "plataforma": "Sketchfab"
+    },
+    "j20": {
+      "foto": "/static/fotos/3d_j20.jpg",
+      "modelo3d": "j20",
+      "obra": "Chinese Chengdu J-20",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/b9e81062c94545ffb0232d3ac6b7adc5",
+      "plataforma": "Sketchfab"
+    },
+    "j7": {
+      "foto": "/static/fotos/3d_j7.jpg",
+      "modelo3d": "j7",
+      "obra": "Pakistani J-7",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/ad16d1abb08245f1845de589aa8bec5a",
+      "plataforma": "Sketchfab"
+    },
+    "jf17": {
+      "foto": "/static/fotos/3d_jf17.jpg",
+      "modelo3d": "jf17",
+      "obra": "JF-17",
+      "autor": "dimal965",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/b57660f346314df1877e15b85d6e74be",
+      "plataforma": "Sketchfab"
+    },
+    "jh7": {
+      "foto": "/static/fotos/3d_jh7.jpg",
+      "modelo3d": "jh7",
+      "obra": "JH-7A Flying Leopard",
+      "autor": "Revoulution_Quokka",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/820969479fce43ad9aa12fb5597c27af",
+      "plataforma": "Sketchfab"
+    },
+    "ka27": {
+      "foto": "/static/fotos/3d_ka27.jpg",
+      "modelo3d": "ka27",
+      "obra": "Ka27",
+      "autor": "manilov.ap",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/7fe5deb6632344d6a01b22b0cb3fc412",
+      "plataforma": "Sketchfab"
+    },
+    "ka52": {
+      "foto": "/static/fotos/3d_ka52.jpg",
+      "modelo3d": "ka52",
+      "obra": "Russian Ka-52 Alligator",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/9b31733ceed24be49b2f621487b35ea9",
+      "plataforma": "Sketchfab"
+    },
+    "kc10": {
+      "foto": "/static/fotos/3d_kc10.jpg",
+      "modelo3d": "kc10",
+      "obra": "McDonnell Douglas KC-10A Extender",
+      "autor": "MirzaArrafiERV_45",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/559b98176d224eada43136fee44ea07b",
+      "plataforma": "Sketchfab"
+    },
+    "kc135": {
+      "foto": "/static/fotos/3d_kc135.jpg",
+      "modelo3d": "kc135",
+      "obra": "Boeing KC-135R Stratotanker",
+      "autor": "MirzaArrafiERV_45",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/86f1e11310e546db9bf323fa1a62f069",
+      "plataforma": "Sketchfab"
+    },
+    "kf21": {
+      "foto": "/static/fotos/3d_kf21.jpg",
+      "modelo3d": "kf21",
+      "obra": "KF-21A Boramae Fighter Jet",
+      "autor": "MirzaArrafiERV_45",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/f4f82afcfe5a41bfab790418f9b94ba2",
+      "plataforma": "Sketchfab"
+    },
+    "kfir": {
+      "foto": "/static/fotos/3d_kfir.jpg",
+      "modelo3d": "kfir",
+      "obra": "Colombian Kfir C.10",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/7035bc90046f41f49a474d215f619c69",
+      "plataforma": "Sketchfab"
+    },
+    "l39": {
+      "foto": "/static/fotos/3d_l39.jpg",
+      "modelo3d": "l39",
+      "obra": "L39",
+      "autor": "manilov.ap",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/4b37b2b4ae9e40ac9a6fb876e2142672",
+      "plataforma": "Sketchfab"
+    },
+    "lancet3": {
+      "foto": "/static/fotos/3d_lancet3.jpg",
+      "modelo3d": "lancet3",
+      "obra": "ZALA LANCET",
+      "autor": "RotodrelloCompamy",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/d8a934c43fd34f9c873ed54c296e2939",
+      "plataforma": "Sketchfab"
+    },
+    "mb339": {
+      "foto": "/static/fotos/3d_mb339.jpg",
+      "modelo3d": "mb339",
+      "obra": "Aermacchi MB 339",
+      "autor": "helijah",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/ab6694051fd04111a1b578b43909e604",
+      "plataforma": "Sketchfab"
+    },
+    "md83": {
+      "foto": "/static/fotos/3d_md83.jpg",
+      "modelo3d": "md83",
+      "obra": "mcdonnell douglas md-82",
+      "autor": "1883",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/5b559b81762e45cc9093db23607c63dd",
+      "plataforma": "Sketchfab"
+    },
+    "merodeadora": {
+      "foto": "/static/fotos/3d_harop.jpg",
+      "modelo3d": "harop",
+      "obra": "Israeli IAI UAV Harop",
+      "autor": "flightclubua",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/de1e70c0ec6245d58fb4837c9ade2dee",
+      "plataforma": "Sketchfab"
+    },
+    "mh6m": {
+      "foto": "/static/fotos/3d_mh6m.jpg",
+      "modelo3d": "mh6m",
+      "obra": "Helicopters MH-6 Little Bird",
+      "autor": "mariogpymario117",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/69cb05db3fc3483cb729734262abf28e",
+      "plataforma": "Sketchfab"
+    },
+    "mi24v": {
+      "foto": "/static/fotos/3d_mi24.jpg",
+      "modelo3d": "mi24",
+      "obra": "Soviet rotary wing (Mi-24D)",
+      "autor": "mgg8",
+      "licencia": "CC0",
+      "url_licencia": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "pagina": "https://sketchfab.com/3d-models/21f5bfe5f831452b816391c1cbe99c5c",
+      "plataforma": "Sketchfab"
+    },
+    "mi26": {
+      "foto": "/static/fotos/3d_mi26.jpg",
+      "modelo3d": "mi26",
+      "obra": "Mi-26",
+      "autor": "dannzjs",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/272597d721e74a45914f7ffb846dda2a",
+      "plataforma": "Sketchfab"
+    },
+    "mi28ne": {
+      "foto": "/static/fotos/3d_mi28.jpg",
+      "modelo3d": "mi28",
+      "obra": "Mi-28N Havoc",
+      "autor": "rukh3d",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/3e80c95bbadf46abbafba9d9a08afc68",
+      "plataforma": "Sketchfab"
+    },
+    "mig21": {
+      "foto": "/static/fotos/3d_mig21.jpg",
+      "modelo3d": "mig21",
+      "obra": "Indian MiG-21 Bison",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/dfa91ea83d484fd2b8d52034b582cc00",
+      "plataforma": "Sketchfab"
+    },
+    "mig23": {
+      "foto": "/static/fotos/3d_mig23.jpg",
+      "modelo3d": "mig23",
+      "obra": "Mig23",
+      "autor": "manilov.ap",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/cfd1f4a833434061b9f25f718fe0667a",
+      "plataforma": "Sketchfab"
+    },
+    "mig25": {
+      "foto": "/static/fotos/3d_mig25.jpg",
+      "modelo3d": "mig25",
+      "obra": "Mig25",
+      "autor": "manilov.ap",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/afe67617c5294dce9056106a22f640ff",
+      "plataforma": "Sketchfab"
+    },
+    "mig29": {
+      "foto": "/static/fotos/3d_mig29.jpg",
+      "modelo3d": "mig29",
+      "obra": "Mikoyan Mig 29 M2 Jet Righter - Toshueyi",
+      "autor": "jonathanto99",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/b56167496a6346fb822af1294cf2e521",
+      "plataforma": "Sketchfab"
+    },
+    "mig31": {
+      "foto": "/static/fotos/3d_mig31.jpg",
+      "modelo3d": "mig31",
+      "obra": "Mig31",
+      "autor": "manilov.ap",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/61911bc14a1445359e2f1847717b4bb6",
+      "plataforma": "Sketchfab"
+    },
+    "mirage2000": {
+      "foto": "/static/fotos/3d_mirage2000.jpg",
+      "modelo3d": "mirage2000",
+      "obra": "Mirage2000",
+      "autor": "manilov.ap",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/3efefc5b6230418eb5d39a4afcb95657",
+      "plataforma": "Sketchfab"
+    },
+    "mirage_f1": {
+      "foto": "/static/fotos/3d_mirage_f1.jpg",
+      "modelo3d": "mirage_f1",
+      "obra": "Dassault Mirage F1",
+      "autor": "civorsky",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/9f7ea1b8ca934986833ab8f265f4b661",
+      "plataforma": "Sketchfab"
+    },
+    "mq1": {
+      "foto": "/static/fotos/3d_mq1.jpg",
+      "modelo3d": "mq1",
+      "obra": "General Atomics MQ-1 Predator",
+      "autor": "mgg8",
+      "licencia": "CC0",
+      "url_licencia": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "pagina": "https://sketchfab.com/3d-models/969dd1f037ad44fe9ae9eb82fce6bff8",
+      "plataforma": "Sketchfab"
+    },
+    "mq9": {
+      "foto": "/static/fotos/3d_mq9.jpg",
+      "modelo3d": "mq9",
+      "obra": "MQ-9",
+      "autor": "IProZenoN",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/fabe963feb354c5584b51f9c470c3f7e",
+      "plataforma": "Sketchfab"
+    },
+    "mv22": {
+      "foto": "/static/fotos/3d_mv22.jpg",
+      "modelo3d": "mv22",
+      "obra": "Bell Boeing V-22 Osprey",
+      "autor": "MirzaArrafiERV_45",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/cf00a682505f479a903e9600cce051f7",
+      "plataforma": "Sketchfab"
+    },
+    "nh90": {
+      "foto": "/static/fotos/3d_nh90.jpg",
+      "modelo3d": "nh90",
+      "obra": "nh90",
+      "autor": "davidmarton1987",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/ab261bf86f604c79b6a65912170bf13f",
+      "plataforma": "Sketchfab"
+    },
+    "orlan10": {
+      "foto": "/static/fotos/3d_orlan10.jpg",
+      "modelo3d": "orlan10",
+      "obra": "Orlan-10",
+      "autor": "flightclubua",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/e2efb223c1814b7291818a9a7b4e80c5",
+      "plataforma": "Sketchfab"
+    },
+    "p1": {
+      "foto": "/static/fotos/3d_p1.jpg",
+      "modelo3d": "p1",
+      "obra": "Kawasaki P-1",
+      "autor": "hrd4588",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/8a869980e8e941d39338592d75be2e7f",
+      "plataforma": "Sketchfab"
+    },
+    "p3c": {
+      "foto": "/static/fotos/3d_p3c.jpg",
+      "modelo3d": "p3c",
+      "obra": "Lockheed P-3 Orion VP-11",
+      "autor": "MirzaArrafiERV_45",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/66f5f500267e43cbaee979abe76b1407",
+      "plataforma": "Sketchfab"
+    },
+    "pampa": {
+      "foto": "/static/fotos/3d_pampa.jpg",
+      "modelo3d": "pampa",
+      "obra": "IA-63 Pampa Argentine Light Fighter Jet",
+      "autor": "Lolmom1313",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/99bbe3cce23248cf88fb5be6c4808c59",
+      "plataforma": "Sketchfab"
+    },
+    "pc7": {
+      "foto": "/static/fotos/3d_pc7.jpg",
+      "modelo3d": "pc7",
+      "obra": "Pilatus PC-7 Mk I",
+      "autor": "helijah",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/b13c98ceef134febac09dacc51c005f7",
+      "plataforma": "Sketchfab"
+    },
+    "q400": {
+      "foto": "/static/fotos/3d_q400.jpg",
+      "modelo3d": "q400",
+      "obra": "Bombardier Dash Q400 - Qantas Link",
+      "autor": "sofyankurniawan",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/5b13a73be7d74161a3a9f9ce982a8345",
+      "plataforma": "Sketchfab"
+    },
+    "rafale": {
+      "foto": "/static/fotos/3d_rafale.jpg",
+      "modelo3d": "rafale",
+      "obra": "Dassault Rafale",
+      "autor": "andertan",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/fabb8472bc2e413282c80406b13ff1a7",
+      "plataforma": "Sketchfab"
+    },
+    "rq4": {
+      "foto": "/static/fotos/3d_rq4.jpg",
+      "modelo3d": "rq4",
+      "obra": "RQ4_global_hawk",
+      "autor": "kio00",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/dd87adcff26b46e58639e9256f5301c4",
+      "plataforma": "Sketchfab"
+    },
+    "sa227_elint": {
+      "foto": "/static/fotos/3d_sa227.jpg",
+      "modelo3d": "sa227",
+      "obra": "Fairchild Swearingen Metroliner",
+      "autor": "helijah",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/eb8574a0debb4a6b8b18774abf2a6328",
+      "plataforma": "Sketchfab"
+    },
+    "sf260": {
+      "foto": "/static/fotos/3d_sf260.jpg",
+      "modelo3d": "sf260",
+      "obra": "SIAI-Marchetti SF.260",
+      "autor": "helijah",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/7d4e31ca4e3d41df938e8a6c20710b14",
+      "plataforma": "Sketchfab"
+    },
+    "shahed136": {
+      "foto": "/static/fotos/3d_shahed136.jpg",
+      "modelo3d": "shahed136",
+      "obra": "Shahed-136 (Geran-2) scale model",
+      "autor": "Yprit",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://www.thingiverse.com/thing:5807626",
+      "plataforma": "Thingiverse"
+    },
+    "sp2h_neptune": {
+      "foto": "/static/fotos/3d_sp2h_neptune.jpg",
+      "modelo3d": "sp2h_neptune",
+      "obra": "Lockheed P2V Neptune",
+      "autor": "helijah",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/3ddd00be9a31482785c6882f36686171",
+      "plataforma": "Sketchfab"
+    },
+    "su24": {
+      "foto": "/static/fotos/3d_su24.jpg",
+      "modelo3d": "su24",
+      "obra": "Su24",
+      "autor": "manilov.ap",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/3439ae4000df438894a44127ebda538c",
+      "plataforma": "Sketchfab"
+    },
+    "su25": {
+      "foto": "/static/fotos/3d_su25.jpg",
+      "modelo3d": "su25",
+      "obra": "Su-25",
+      "autor": "tnikita",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/88b71eb848cf4418a95dff497c07cefc",
+      "plataforma": "Sketchfab"
+    },
+    "su30": {
+      "foto": "/static/fotos/3d_su30.jpg",
+      "modelo3d": "su30",
+      "obra": "Sukhoi Su-30 flanker c",
+      "autor": "andertan",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/92ca062c90fd45ffb6ce8144dc46004a",
+      "plataforma": "Sketchfab"
+    },
+    "su57": {
+      "foto": "/static/fotos/3d_su57.jpg",
+      "modelo3d": "su57",
+      "obra": "Sukhoi Su-57 \"Felon\"",
+      "autor": "andertan",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/09d546b4355c4fa6882ca46e05069bee",
+      "plataforma": "Sketchfab"
+    },
+    "super_etendard": {
+      "foto": "/static/fotos/3d_super_etendard.jpg",
+      "modelo3d": "super_etendard",
+      "obra": "super-etendard",
+      "autor": "helijah",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/3589004316f54dba90ed7f34455eeeb2",
+      "plataforma": "Sketchfab"
+    },
+    "t38": {
+      "foto": "/static/fotos/3d_t38.jpg",
+      "modelo3d": "t38",
+      "obra": "Northrop T-38 Talon",
+      "autor": "helijah",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/d5d22b4b37944f0e9bb1e77ede028f2f",
+      "plataforma": "Sketchfab"
+    },
+    "tb2": {
+      "foto": "/static/fotos/3d_tb2.jpg",
+      "modelo3d": "tb2",
+      "obra": "Ukrainian Bayraktar TB2",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/9738e42238894e5bbc51646c79eadec7",
+      "plataforma": "Sketchfab"
+    },
+    "tejas": {
+      "foto": "/static/fotos/3d_tejas.jpg",
+      "modelo3d": "tejas",
+      "obra": "HAL Tejas",
+      "autor": "dimal965",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/fd95c85e2452490cbe32f80175498441",
+      "plataforma": "Sketchfab"
+    },
+    "tiger": {
+      "foto": "/static/fotos/3d_tiger.jpg",
+      "modelo3d": "tiger",
+      "obra": "Eurocopter Tiger Attack Helicopter",
+      "autor": "MirzaArrafiERV_45",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/a8ae9b61995a49a1a2fa2de57e8ce4ef",
+      "plataforma": "Sketchfab"
+    },
+    "tornado": {
+      "foto": "/static/fotos/3d_tornado.jpg",
+      "modelo3d": "tornado",
+      "obra": "Tornado",
+      "autor": "manilov.ap",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/9fd925dabddc4c1998b7c3df5ac47bf8",
+      "plataforma": "Sketchfab"
+    },
+    "tu160": {
+      "foto": "/static/fotos/3d_tu160.jpg",
+      "modelo3d": "tu160",
+      "obra": "Tupolev TU-160",
+      "autor": "ioai25312",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/d3af9e67f8024dcc9b23a3e91d492e40",
+      "plataforma": "Sketchfab"
+    },
+    "tu22m3": {
+      "foto": "/static/fotos/3d_tu22m3.jpg",
+      "modelo3d": "tu22m3",
+      "obra": "Tupolev Tu-22M3 Strategic Bomber",
+      "autor": "MirzaArrafiERV_45",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/0778970b6d82471c9431d29ba817a7a0",
+      "plataforma": "Sketchfab"
+    },
+    "tu95": {
+      "foto": "/static/fotos/3d_tu95.jpg",
+      "modelo3d": "tu95",
+      "obra": "Tupolev Tu-95 \"Bear\"",
+      "autor": "helijah",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/c0f87ce4c461451a96e9d0a0990831b3",
+      "plataforma": "Sketchfab"
+    },
+    "typhoon": {
+      "foto": "/static/fotos/3d_typhoon.jpg",
+      "modelo3d": "typhoon",
+      "obra": "Eurofighter Typhoon EF-2000",
+      "autor": "andertan",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/84c33660f1824d14babc9267967af865",
+      "plataforma": "Sketchfab"
+    },
+    "uav_armado": {
+      "foto": "/static/fotos/3d_mohajer6.jpg",
+      "modelo3d": "mohajer6",
+      "obra": "Qods Mohajer-6 - Iranian Surveillance UAV drone",
+      "autor": "flightclubua",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/454fa50f1c95418ca25e54d44148bb33",
+      "plataforma": "Sketchfab"
+    },
+    "uh1y": {
+      "foto": "/static/fotos/3d_uh1y.jpg",
+      "modelo3d": "uh1y",
+      "obra": "USMC UH-1Y Venom",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/6a3faf6814244239929097cbebdedfe8",
+      "plataforma": "Sketchfab"
+    },
+    "uh60l": {
+      "foto": "/static/fotos/3d_uh60.jpg",
+      "modelo3d": "uh60",
+      "obra": "US Army UH-60M Black Hawk low poly model",
+      "autor": "WTigerTw",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/854bf0feee5b42dc92ac5329976f7942",
+      "plataforma": "Sketchfab"
+    },
+    "wildcat": {
+      "foto": "/static/fotos/3d_wildcat.jpg",
+      "modelo3d": "wildcat",
+      "obra": "Lynx Helicopter",
+      "autor": "artfletch",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/9028fe1f38a74a789a023300e034efd3",
+      "plataforma": "Sketchfab"
+    },
+    "y20": {
+      "foto": "/static/fotos/3d_y20.jpg",
+      "modelo3d": "y20",
+      "obra": "Xi'an Y-20",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/1df63a1d32cc4e9289c63c8b8c735d28",
+      "plataforma": "Sketchfab"
+    },
+    "y8": {
+      "foto": "/static/fotos/3d_y8.jpg",
+      "modelo3d": "y8",
+      "obra": "Shaanxi Y-8X",
+      "autor": "hrd4588",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/175181266f1641cb88f9fe7065ffa534",
+      "plataforma": "Sketchfab"
+    },
+    "yak130": {
+      "foto": "/static/fotos/3d_yak130.jpg",
+      "modelo3d": "yak130",
+      "obra": "Vietnam People Air Forces - Yak-130",
+      "autor": "U.SSCIFI",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/e94ec7950d4b4d378dbde1ae988f0914",
+      "plataforma": "Sketchfab"
+    },
+    "z10": {
+      "foto": "/static/fotos/3d_z10.jpg",
+      "modelo3d": "z10",
+      "obra": "Changhe Z-10W",
+      "autor": "42manako",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/617cb4a91dfd4eaaa59161e06691df7f",
+      "plataforma": "Sketchfab"
+    },
+    "z9": {
+      "foto": "/static/fotos/3d_z9.jpg",
+      "modelo3d": "z9",
+      "obra": "Airbus-Helicopter S365 Dauphin",
+      "autor": "helijah",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+      "pagina": "https://sketchfab.com/3d-models/43d8641e790c45cbb698773cbc9ad51c",
+      "plataforma": "Sketchfab"
+    }
+  }
+}

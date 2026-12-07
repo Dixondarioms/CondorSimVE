@@ -2197,14 +2197,15 @@
       ? Logica.textoInterferido(u, cl, app.data && app.data.interferencias) : "";
     if (interferida) notas.push(interferida);
     if (oculto) notas.push("Niebla de guerra: de las unidades enemigas solo se conoce su posición y clase.");
-    // Foto del modelo (aeronaves) o, si no tiene, la de referencia de su clase (buques). La "obra" solo la
-    // traen las fotos de referencia de Wikimedia Commons (tools/fotos/fotos_referencia.py).
+    // Imagen del modelo (aeronaves) o, si no tiene, la foto de referencia de su clase (buques). Las aeronaves con
+    // modelo 3D muestran la imagen dibujada desde el (tools/sprites3d/fichas.py); la "obra" solo la traen las fotos
+    // de referencia de Wikimedia Commons (tools/fotos/fotos_referencia.py). El pie: Logica.pieImagen.
     const ref = modelo || (cl && cl.foto ? cl : null);
     const origen = modelo ? `${escapar(modelo.fabricante)} · ${escapar(modelo.pais)}. ` : "";
-    const obra = ref && ref.credito.obra ? `Referencia: ${escapar(ref.credito.obra)}. ` : "";
+    const pie = ref ? Logica.pieImagen(ref.foto, ref.credito) : null;
     const foto = ref
       ? `<figure class="foto-modelo"><img src="${escapar(ref.foto)}" fetchpriority="high" alt="${escapar(ref.nombre)}">`
-        + `<figcaption>${origen}${obra}${ref.foto.endsWith(".svg") ? "Imagen" : "Foto"}: ${escapar(ref.credito.autor)}, ${escapar(ref.credito.licencia)}</figcaption></figure>`
+        + `<figcaption>${origen}${escapar(pie.prefijo)}${escapar(pie.autor)}</figcaption></figure>`
       : "";
     // mision: la orden en curso (o la pendiente) de la unidad, o lo que esta haciendo por su cuenta
     const ordenActual = !oculto && app.data

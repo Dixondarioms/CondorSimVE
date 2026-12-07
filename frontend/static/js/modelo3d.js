@@ -455,7 +455,7 @@
     b737: { marco: 8.39, tam: 1.6, modelos: ["b737ng", "b737max", "p8a"], clases: ["cisterna"] },  // el P-8 es un 737
     y8: { marco: 8.76, tam: 1.5, modelos: ["y8w", "y9", "an12", "kj500"] },  // el Y-8 es un An-12 chino
     c130: { marco: 10.13, tam: 1.45, modelos: ["c130h", "c130j", "kc130j", "ec130h"] },
-    uh60: { marco: 7.4, tam: 1, modelos: ["uh60l", "mh60m", "mh60dap", "mh60r"] },
+    uh60: { marco: 7.4, tam: 1, modelos: ["uh60l", "mh60m", "mh60dap", "mh60r", "z20"] },  // el Z-20 chino copia al Black Hawk
     mq9: { marco: 10.98, tam: 0.95, modelos: ["ch4", "wingloong2"] },  // drones de la misma forma
     mi26: { marco: 7.84, tam: 1.35 },
     f15: { marco: 7.32, tam: 1.05, modelos: ["f15a", "f15c", "f15e"] },
@@ -550,6 +550,28 @@
     atr72: { marco: 8.52, tam: 1.4, modelos: ["atr72mp"] },
     b747f: { marco: 7.82, tam: 1.8 },  // el 747-8i: desde arriba casi igual al 747-8F
     q400: { marco: 7.67, tam: 1.4 },
+    jf17: { marco: 7.38 },
+    kf21: { marco: 7.27, tam: 1.05 },
+    a7e: { marco: 8.15 },
+    jh7: { marco: 6.86, tam: 1.1 },
+    pampa: { marco: 8.27, tam: 0.9 },
+    sp2h_neptune: { marco: 8.98, tam: 1.35 },
+    e99: { marco: 7.09, tam: 1.35 },  // el ERJ-145, del que sale el E-99
+    globaleye: { marco: 8.03, tam: 1.4 },
+    erieye: { marco: 8.18, tam: 1.25 },  // el Saab 340
+    il20: { marco: 8.6, tam: 1.5, modelos: ["ge_aereo"] },  // el Il-20, casi igual al Il-22 del catalogo
+    kc10: { marco: 7.92, tam: 1.75 },
+    bt67: { marco: 10.62, tam: 1.25 },  // el DC-3, del que sale el BT-67
+    md83: { marco: 7.13, tam: 1.5 },  // el MD-82
+    mh6m: { marco: 7.59, tam: 0.85, modelos: ["ah6m"] },  // la familia Little Bird
+    a129: { marco: 7.31, tam: 1.05, modelos: ["t129"] },  // el T129 turco sale del A129
+    z10: { marco: 7.91, tam: 1.05 },
+    ch53e: { marco: 7.28, tam: 1.2, modelos: ["mh53j"] },
+    h125: { marco: 7.86, tam: 0.95 },
+    h145m: { marco: 7.88, tam: 1 },
+    bell206: { marco: 6.81, tam: 0.9 },
+    wildcat: { marco: 8.15, tam: 1.05 },  // el Lynx, del que sale el Wildcat
+    z9: { marco: 7.76, tam: 1 },  // el Dauphin, del que sale el Z-9
     bmp3: { marco: 6.61, tam: 0.88, suelo: true, modelos: ["bmp2"], clases: ["blindado"] },
     "2s19": { marco: 6.83, tam: 0.9, suelo: true, modelos: ["msta_s"], clases: ["artilleria"] },
     ural4320: { marco: 6.82, tam: 1.05, suelo: true, modelos: ["kamaz6350"], clases: ["transporte"] },

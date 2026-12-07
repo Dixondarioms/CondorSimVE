@@ -1,38 +1,6 @@
 {
   "_comentario": "Generado por tools/fotos/fotos_referencia.py: fotos de referencia de Wikimedia Commons.",
   "modelos": {
-    "a10": {
-      "foto": "/static/fotos/ref_a10.jpg",
-      "obra": "A-10 Thunderbolt 9875",
-      "autor": "Łukasz Golowanow",
-      "licencia": "Attribution",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:A-10_Thunderbolt_9875.JPG"
-    },
-    "a129": {
-      "foto": "/static/fotos/ref_a129.jpg",
-      "obra": "EI Agusta A129 Mangusta MM81434 Volandia 2024 (02)",
-      "autor": "Bahnfrend",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:EI_Agusta_A129_Mangusta_MM81434_Volandia_2024_(02).jpg"
-    },
-    "a29": {
-      "foto": "/static/fotos/ref_a29.jpg",
-      "obra": "An A-29 Super Tucano conducts a ferry flight to Edwards Air Force Base, California, August 18, 2024",
-      "autor": "Richard Gonzales",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:An_A-29_Super_Tucano_conducts_a_ferry_flight_to_Edwards_Air_Force_Base,_California,_August_18,_2024.jpg"
-    },
-    "a320neo": {
-      "foto": "/static/fotos/ref_a320neo.jpg",
-      "obra": "IndiGo VT-IJB A320neo Mumbai Apr22 R16 05934",
-      "autor": "This Photo was taken by Timothy A. Gonsalves. Feel free to use my photos, but please mention me...",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:IndiGo_VT-IJB_A320neo_Mumbai_Apr22_R16_05934.jpg"
-    },
     "a330": {
       "foto": "/static/fotos/ref_a330.jpg",
       "obra": "PK-GPQ Garuda Indonesia Airbus A330-243 - cn 1410, landing on Schiphol, pic-2",
@@ -40,54 +8,6 @@
       "licencia": "CC0",
       "url_licencia": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
       "pagina": "https://commons.wikimedia.org/wiki/File:PK-GPQ_Garuda_Indonesia_Airbus_A330-243_-_cn_1410,_landing_on_Schiphol,_pic-2.JPG"
-    },
-    "a330mrtt": {
-      "foto": "/static/fotos/ref_a330mrtt.jpg",
-      "obra": "Airbus A330 Voyager MRTT 4 (53787105844)",
-      "autor": "Tony Hisgett from Birmingham, UK",
-      "licencia": "CC BY 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Airbus_A330_Voyager_MRTT_4_(53787105844).jpg"
-    },
-    "a340": {
-      "foto": "/static/fotos/ref_a340.jpg",
-      "obra": "Thai airways a340-600 hs-tna takeoff arp",
-      "autor": "Adrian Pingstone (Arpingstone)",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Thai_airways_a340-600_hs-tna_takeoff_arp.jpg"
-    },
-    "a350": {
-      "foto": "/static/fotos/ref_a350.jpg",
-      "obra": "Airbus A350-900 Maiden Flight (Landing)",
-      "autor": "Duch.seb",
-      "licencia": "CC BY-SA 3.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Airbus_A350-900_Maiden_Flight_(Landing).JPG"
-    },
-    "a37": {
-      "foto": "/static/fotos/ref_a37.jpg",
-      "obra": "Cessna A-37B Dragonfly (26584332124)",
-      "autor": "FotoSleuth",
-      "licencia": "CC BY 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Cessna_A-37B_Dragonfly_(26584332124).jpg"
-    },
-    "a400m": {
-      "foto": "/static/fotos/ref_a400m.jpg",
-      "obra": "Airbus A400M Atlas F-RBAE at Paris Air Show2025 09",
-      "autor": "Ibex73",
-      "licencia": "CC BY 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Airbus_A400M_Atlas_F-RBAE_at_Paris_Air_Show2025_09.jpg"
-    },
-    "a50u": {
-      "foto": "/static/fotos/ref_a50u.jpg",
-      "obra": "Beriev A-50U RF-94268 Zhukowsky 2012",
-      "autor": "Boevaya mashina",
-      "licencia": "CC BY-SA 3.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Beriev_A-50U_RF-94268_Zhukowsky_2012.jpg"
     },
     "a6e": {
       "foto": "/static/fotos/ref_a6e.jpg",
@@ -97,14 +17,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:A-6E_Intruder_Aircraft_at_the_Museum_of_Flight,_Seattle_front.jpg"
     },
-    "a7e": {
-      "foto": "/static/fotos/ref_a7e.jpg",
-      "obra": "LTV A-7E Corsair II of VA-12 in flight, circa in 1979 (6417426)",
-      "autor": "U.S. Navy",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:LTV_A-7E_Corsair_II_of_VA-12_in_flight,_circa_in_1979_(6417426).jpg"
-    },
     "ah1w": {
       "foto": "/static/fotos/ref_ah1w.jpg",
       "obra": "AH-1W Super Cobra assigned to HMLA 167",
@@ -112,22 +24,6 @@
       "licencia": "Public domain",
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:AH-1W_Super_Cobra_assigned_to_HMLA_167.jpg"
-    },
-    "ah1z": {
-      "foto": "/static/fotos/ref_ah1z.jpg",
-      "obra": "Bell AH-1Z 169611 of USMC HMLA-773 FDK MD4",
-      "autor": "Acroterion",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Bell_AH-1Z_169611_of_USMC_HMLA-773_FDK_MD4.jpg"
-    },
-    "ah64a": {
-      "foto": "/static/fotos/ref_ah64a.jpg",
-      "obra": "Royal Saudi Land Forces Aviation AH-64A Apache helicopter (2005)",
-      "autor": "Eagleamn",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Royal_Saudi_Land_Forces_Aviation_AH-64A_Apache_helicopter_(2005).jpg"
     },
     "ah64e": {
       "foto": "/static/fotos/ref_ah64e.jpg",
@@ -144,14 +40,6 @@
       "licencia": "Public domain",
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:2_AH-6J_Little_Bird_de_l%27US_Army,_31_mars_2003,_Irak.jpg"
-    },
-    "akinci": {
-      "foto": "/static/fotos/ref_akinci.jpg",
-      "obra": "Bayraktar Akıncı in Azerbaijani Air Force 2",
-      "autor": "Press Service of the President of the Republic of Azerbaijan",
-      "licencia": "CC BY 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Bayraktar_Ak%C4%B1nc%C4%B1_in_Azerbaijani_Air_Force_2.jpg"
     },
     "alphajet": {
       "foto": "/static/fotos/ref_alphajet.jpg",
@@ -176,22 +64,6 @@
       "licencia": "CC BY-SA 3.0",
       "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:BL727_Antonov_An.12_Indian_Air_Force_(8448371506).jpg"
-    },
-    "an124": {
-      "foto": "/static/fotos/ref_an124.jpg",
-      "obra": "Antonov An-124-100M Ruslan - Cargo Transporter - VGHS",
-      "autor": "Md Shaifuzzaman Ayon",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Antonov_An-124-100M_Ruslan_-_Cargo_Transporter_-_VGHS.jpg"
-    },
-    "an26": {
-      "foto": "/static/fotos/ref_an26.jpg",
-      "obra": "Lithuanian Air Force Antonov AN-26 (04)",
-      "autor": "arz",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Lithuanian_Air_Force_Antonov_AN-26_(04).jpg"
     },
     "an32": {
       "foto": "/static/fotos/ref_an32.jpg",
@@ -225,14 +97,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Brixham_Trawler_BM482_off_Berry_Head.jpg"
     },
-    "as332": {
-      "foto": "/static/fotos/ref_as332.jpg",
-      "obra": "Kuwait AS332, Super Puma, helicopter",
-      "autor": "Sgt. 1st Class Suzanne Ringle",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Kuwait_AS332,_Super_Puma,_helicopter.jpg"
-    },
     "as532": {
       "foto": "/static/fotos/ref_as532.jpg",
       "obra": "Eurocopter AS532 Cougar",
@@ -249,30 +113,6 @@
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:Avibras_ASTROS-II_SS-30.JPEG"
     },
-    "at27": {
-      "foto": "/static/fotos/ref_at27.jpg",
-      "obra": "EMB-312 Tucano Fuerza Aérea Venezolana - García-Rivera",
-      "autor": "José M. García-Rivera - [1]",
-      "licencia": "Attribution",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:EMB-312_Tucano_Fuerza_A%C3%A9rea_Venezolana_-_Garc%C3%ADa-Rivera.jpg"
-    },
-    "ataque_ligero": {
-      "foto": "/static/fotos/ref_ataque_ligero.jpg",
-      "obra": "19334 Hongdu K-8W Karakorum Bangladesh - Air Force VGHS",
-      "autor": "Md Shaifuzzaman Ayon",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:19334_Hongdu_K-8W_Karakorum_Bangladesh_-_Air_Force_VGHS.jpg"
-    },
-    "atr72": {
-      "foto": "/static/fotos/ref_atr72.jpg",
-      "obra": "ATR 72-600 in flight",
-      "autor": "ATR Aircraft",
-      "licencia": "CC BY-SA 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:ATR_72-600_in_flight.jpg"
-    },
     "atunero": {
       "foto": "/static/fotos/ref_atunero.jpg",
       "obra": "French tuna purse seiner",
@@ -280,22 +120,6 @@
       "licencia": "Public domain",
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:French_tuna_purse_seiner.jpg"
-    },
-    "av8b": {
-      "foto": "/static/fotos/ref_av8b.jpg",
-      "obra": "AV-8B II Harrier, 5-10-26 at MCAS Cherry Point",
-      "autor": "Yo momma12793",
-      "licencia": "CC BY 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:AV-8B_II_Harrier,_5-10-26_at_MCAS_Cherry_Point.jpg"
-    },
-    "aw101": {
-      "foto": "/static/fotos/ref_aw101.jpg",
-      "obra": "Portuguese Air Force Agusta-Westland EH-101 Merlin Mk.514 19606 Royal International Air Tattoo 2025 01",
-      "autor": "Julian Herzog (Website)",
-      "licencia": "CC BY 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Portuguese_Air_Force_Agusta-Westland_EH-101_Merlin_Mk.514_19606_Royal_International_Air_Tattoo_2025_01.jpg"
     },
     "aw109": {
       "foto": "/static/fotos/ref_aw109.jpg",
@@ -305,38 +129,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:29_AW109_Swedish_AF_Flygdagarna_2026_04.jpg"
     },
-    "aw139": {
-      "foto": "/static/fotos/ref_aw139.jpg",
-      "obra": "AgustaWestland AW139 in Bangladesh Air Force Helicopter Service (811)",
-      "autor": "Md Shaifuzzaman Ayon",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:AgustaWestland_AW139_in_Bangladesh_Air_Force_Helicopter_Service_(811).jpg"
-    },
-    "b1b": {
-      "foto": "/static/fotos/ref_b1b.jpg",
-      "obra": "20180512 B-1B Lancer Dyess AFB Air Show 2018 18",
-      "autor": "Balon Greyjoy",
-      "licencia": "CC0",
-      "url_licencia": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-      "pagina": "https://commons.wikimedia.org/wiki/File:20180512_B-1B_Lancer_Dyess_AFB_Air_Show_2018_18.jpg"
-    },
-    "b2": {
-      "foto": "/static/fotos/ref_b2.jpg",
-      "obra": "B-2 Spirit (cropped)",
-      "autor": "Staff Sgt. Bennie J. Davis III",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:B-2_Spirit_(cropped).jpg"
-    },
-    "b52h": {
-      "foto": "/static/fotos/ref_b52h.jpg",
-      "obra": "A Boeing B-52H Stratofortress in flight over the Persian Gulf (190521-F-XN348-9173)",
-      "autor": "Senior Airman Keifer Bowes",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:A_Boeing_B-52H_Stratofortress_in_flight_over_the_Persian_Gulf_(190521-F-XN348-9173).jpg"
-    },
     "b737max": {
       "foto": "/static/fotos/ref_b737max.jpg",
       "obra": "CN-RHI AIRCRAFT Boeing 737 MAX 8 -2",
@@ -344,30 +136,6 @@
       "licencia": "CC BY-SA 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:CN-RHI_AIRCRAFT_Boeing_737_MAX_8_-2.jpg"
-    },
-    "b737ng": {
-      "foto": "/static/fotos/ref_b737ng.jpg",
-      "obra": "Copa Airlines, Boeing 737-800, HP-1716CMP (16358942981)",
-      "autor": "BriYYZ from Toronto, Canada",
-      "licencia": "CC BY-SA 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Copa_Airlines,_Boeing_737-800,_HP-1716CMP_(16358942981).jpg"
-    },
-    "b747f": {
-      "foto": "/static/fotos/ref_b747f.jpg",
-      "obra": "Cathay Pacific Cargo Boeing 747-8F B-LJH landing at Taoyuan February 2026",
-      "autor": "4300streetcar",
-      "licencia": "CC BY 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Cathay_Pacific_Cargo_Boeing_747-8F_B-LJH_landing_at_Taoyuan_February_2026.jpg"
-    },
-    "b777": {
-      "foto": "/static/fotos/ref_b777.jpg",
-      "obra": "Air Canada Boeing 777-333ER",
-      "autor": "self-made",
-      "licencia": "CC BY-SA 3.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Air_Canada_Boeing_777-333ER.jpg"
     },
     "b787": {
       "foto": "/static/fotos/ref_b787.jpg",
@@ -392,22 +160,6 @@
       "licencia": "CC BY 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:K-300P_Bastion-P.jpg"
-    },
-    "bell206": {
-      "foto": "/static/fotos/ref_bell206.jpg",
-      "obra": "H-21 Bell 206 Jetranger Fuerza Aerea De Chile (7334711276)",
-      "autor": "Aeroprints.com",
-      "licencia": "CC BY-SA 3.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:H-21_Bell_206_Jetranger_Fuerza_Aerea_De_Chile_(7334711276).jpg"
-    },
-    "bell212": {
-      "foto": "/static/fotos/ref_bell212.jpg",
-      "obra": "Bell 212 at Flughafenfest Salzburg 2026",
-      "autor": "StVeit Maps",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Bell_212_at_Flughafenfest_Salzburg_2026.jpg"
     },
     "bell412": {
       "foto": "/static/fotos/ref_bell412.jpg",
@@ -473,14 +225,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:BRDM-2_in_Korolyov_Moscow_Oblast.jpg"
     },
-    "bt67": {
-      "foto": "/static/fotos/ref_bt67.jpg",
-      "obra": "RTAF Basler BT-67",
-      "autor": "Takeaway",
-      "licencia": "CC BY-SA 3.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:RTAF_Basler_BT-67.JPG"
-    },
     "btr80a": {
       "foto": "/static/fotos/ref_btr80a.jpg",
       "obra": "BTR-80A (3)",
@@ -513,14 +257,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by/3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Orekhovo-Zuyevo_corvette.jpg"
     },
-    "c130h": {
-      "foto": "/static/fotos/ref_c130h.jpg",
-      "obra": "Lockheed Martin C-130H Hercules en Base Aerea Libertador 1994",
-      "autor": "Veronidae",
-      "licencia": "CC BY-SA 3.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Lockheed_Martin_C-130H_Hercules_en_Base_Aerea_Libertador_1994.jpg"
-    },
     "c130j": {
       "foto": "/static/fotos/ref_c130j.jpg",
       "obra": "EGVA - Lockheed C-130J Hercules - Royal Air Force - ZH868 (46240756081)",
@@ -529,14 +265,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by/2.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:EGVA_-_Lockheed_C-130J_Hercules_-_Royal_Air_Force_-_ZH868_(46240756081).jpg"
     },
-    "c17": {
-      "foto": "/static/fotos/ref_c17.jpg",
-      "obra": "C-17 test sortie",
-      "autor": "U.S. Air Force",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:C-17_test_sortie.jpg"
-    },
     "c208": {
       "foto": "/static/fotos/ref_c208.jpg",
       "obra": "Cessna 208B PK-SNL BNPB at Roesmin Nurjadin AFB July 2025 (1)",
@@ -544,14 +272,6 @@
       "licencia": "Public domain",
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:Cessna_208B_PK-SNL_BNPB_at_Roesmin_Nurjadin_AFB_July_2025_(1).jpg"
-    },
-    "c212": {
-      "foto": "/static/fotos/ref_c212.jpg",
-      "obra": "CASA C-212-100 Aviocar, Portugal - Air Force JP6036731",
-      "autor": "Pedro Aragão",
-      "licencia": "CC BY-SA 3.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:CASA_C-212-100_Aviocar,_Portugal_-_Air_Force_JP6036731.jpg"
     },
     "c27j": {
       "foto": "/static/fotos/ref_c27j.jpg",
@@ -568,22 +288,6 @@
       "licencia": "CC BY-SA 2.0",
       "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Colombian_Air_Force_CASA_C-295_FAC_1283_(8447853573).jpg"
-    },
-    "c390": {
-      "foto": "/static/fotos/ref_c390.jpg",
-      "obra": "FAB2857 Embraer KC-390 Millenium Brazilian Air Force",
-      "autor": "Colin Cooke",
-      "licencia": "CC BY-SA 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:FAB2857_Embraer_KC-390_Millenium_Brazilian_Air_Force.jpg"
-    },
-    "c5m": {
-      "foto": "/static/fotos/ref_c5m.jpg",
-      "obra": "Lockheed C-5M Super Galaxy, MAKS 2011",
-      "autor": "Oleg Belyakov",
-      "licencia": "CC BY-SA 3.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Lockheed_C-5M_Super_Galaxy,_MAKS_2011.jpg"
     },
     "caesar": {
       "foto": "/static/fotos/ref_caesar.jpg",
@@ -624,22 +328,6 @@
       "licencia": "CC BY 3.0 rs",
       "url_licencia": "https://creativecommons.org/licenses/by/3.0/rs/deed.en",
       "pagina": "https://commons.wikimedia.org/wiki/File:CH-92A_Serbia.jpg"
-    },
-    "ch47f": {
-      "foto": "/static/fotos/ref_ch47f.jpg",
-      "obra": "U.S. Army Boeing CH-47F Chinook 11-08097 FDK MD1",
-      "autor": "Acroterion",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:U.S._Army_Boeing_CH-47F_Chinook_11-08097_FDK_MD1.jpg"
-    },
-    "ch53e": {
-      "foto": "/static/fotos/ref_ch53e.jpg",
-      "obra": "CH-53E Super Stallion HMM-466 in flight 1997",
-      "autor": "PHC(NAC) Douglas S. Bean, USN",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:CH-53E_Super_Stallion_HMM-466_in_flight_1997.JPEG"
     },
     "charles_de_gaulle": {
       "foto": "/static/fotos/ref_charles_de_gaulle.jpg",
@@ -713,14 +401,6 @@
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:IAI_Dagger_fuerza_aerea_argentina.jpg"
     },
-    "dhc6": {
-      "foto": "/static/fotos/ref_dhc6.jpg",
-      "obra": "DHC-6-200 Fuerza Aerea Argentina",
-      "autor": "Vock.log",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:DHC-6-200_Fuerza_Aerea_Argentina.jpg"
-    },
     "dhruv": {
       "foto": "/static/fotos/ref_dhruv.jpg",
       "obra": "HAL Dhruv ALH",
@@ -737,14 +417,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by/2.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Wider%C3%B8e,_LN-WEA,_Embraer_E190-E2_@_HEL.jpg"
     },
-    "e2c": {
-      "foto": "/static/fotos/ref_e2c.jpg",
-      "obra": "E-2C Hawkeye VAW-115 in flight in 1996",
-      "autor": "USN",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:E-2C_Hawkeye_VAW-115_in_flight_in_1996.jpg"
-    },
     "e2d": {
       "foto": "/static/fotos/ref_e2d.jpg",
       "obra": "E-2D Advanced Hawkeye aircraft conduct a test flight",
@@ -753,30 +425,6 @@
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:E-2D_Advanced_Hawkeye_aircraft_conduct_a_test_flight.jpg"
     },
-    "e3g": {
-      "foto": "/static/fotos/ref_e3g.jpg",
-      "obra": "Boeing E-3 Sentry AWAC (26583045740)",
-      "autor": "Ronnie Macdonald from Chelmsford and Largs, United Kingdom",
-      "licencia": "CC BY 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Boeing_E-3_Sentry_AWAC_(26583045740).jpg"
-    },
-    "e7": {
-      "foto": "/static/fotos/ref_e7.jpg",
-      "obra": "Boeing Wedgetail over Iraq in April 2020",
-      "autor": "U.S. Air Force photo by Staff Sgt. Daniel Snider",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Boeing_Wedgetail_over_Iraq_in_April_2020.jpg"
-    },
-    "e99": {
-      "foto": "/static/fotos/ref_e99.jpg",
-      "obra": "R-99a-fab6704",
-      "autor": "MilborneOne",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:R-99a-fab6704.jpg"
-    },
     "ea18g": {
       "foto": "/static/fotos/ref_ea18g.jpg",
       "obra": "168375 EA-18G Growler Electronic Attack Squadron 140 (VAQ-140) \"Patriots\" (33906567240)",
@@ -784,14 +432,6 @@
       "licencia": "CC BY-SA 2.0",
       "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:168375_EA-18G_Growler_Electronic_Attack_Squadron_140_(VAQ-140)_%22Patriots%22_(33906567240).jpg"
-    },
-    "ea6b": {
-      "foto": "/static/fotos/ref_ea6b.jpg",
-      "obra": "Grumman EA-6B Prowler of VAQ-134 in flight, in 1973",
-      "autor": "U.S. Navy",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Grumman_EA-6B_Prowler_of_VAQ-134_in_flight,_in_1973.jpg"
     },
     "ec130h": {
       "foto": "/static/fotos/ref_ec130h.jpg",
@@ -833,14 +473,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:EP-3E_Landing_at_NAS_Whidbey_Island.jpg"
     },
-    "erieye": {
-      "foto": "/static/fotos/ref_erieye.jpg",
-      "obra": "100003 Saab S100D Erieye F17M AF Sweden P1010614 (50852842102)",
-      "autor": "Jim van de Burgt from Wijk bij Duurstede, Netherlands",
-      "licencia": "CC0",
-      "url_licencia": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-      "pagina": "https://commons.wikimedia.org/wiki/File:100003_Saab_S100D_Erieye_F17M_AF_Sweden_P1010614_(50852842102).jpg"
-    },
     "exocet": {
       "foto": "/static/fotos/ref_exocet.jpg",
       "obra": "Exocet AM39 P1220892-detoured",
@@ -848,46 +480,6 @@
       "licencia": "CC BY-SA 3.0",
       "url_licencia": "http://creativecommons.org/licenses/by-sa/3.0/",
       "pagina": "https://commons.wikimedia.org/wiki/File:Exocet_AM39_P1220892-detoured.jpg"
-    },
-    "f111f": {
-      "foto": "/static/fotos/ref_f111f.jpg",
-      "obra": "Barksdale Global Power Museum September 2015 25 (General Dynamics FB-111A Aardvark)",
-      "autor": "Michael Barera",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Barksdale_Global_Power_Museum_September_2015_25_(General_Dynamics_FB-111A_Aardvark).jpg"
-    },
-    "f117a": {
-      "foto": "/static/fotos/ref_f117a.jpg",
-      "obra": "F-117 Nighthawk Front",
-      "autor": "Staff Sgt. Aaron Allmon II",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:F-117_Nighthawk_Front.jpg"
-    },
-    "f14a": {
-      "foto": "/static/fotos/ref_f14a.jpg",
-      "obra": "F-14A Tomcat of VF-84 in flight in 1986",
-      "autor": "PH1 Ronald Beno, USN",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:F-14A_Tomcat_of_VF-84_in_flight_in_1986.jpg"
-    },
-    "f15a": {
-      "foto": "/static/fotos/ref_f15a.jpg",
-      "obra": "McDonnell Douglas F-15A-19-MC Eagle 77-0110",
-      "autor": "United States Air Force",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:McDonnell_Douglas_F-15A-19-MC_Eagle_77-0110.jpg"
-    },
-    "f15c": {
-      "foto": "/static/fotos/ref_f15c.jpg",
-      "obra": "114th Fighter Squadron McDonnell Douglas F-15C-24-MC Eagle 79-022",
-      "autor": "United States Air Force",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:114th_Fighter_Squadron_McDonnell_Douglas_F-15C-24-MC_Eagle_79-022.jpg"
     },
     "f15e": {
       "foto": "/static/fotos/ref_f15e.jpg",
@@ -913,30 +505,6 @@
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:General_Dynamics_F-16A_Block_5_Fighting_Falcon_78-0025.jpg"
     },
-    "f2": {
-      "foto": "/static/fotos/ref_f2.jpg",
-      "obra": "Mitsubishi F-2",
-      "autor": "航空自衛隊",
-      "licencia": "CC BY 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Mitsubishi_F-2.jpg"
-    },
-    "f22": {
-      "foto": "/static/fotos/ref_f22.jpg",
-      "obra": "F-22 Raptor edit1",
-      "autor": "F-22_Raptor.JPG: Master Sgt. Andy Dunaway",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:F-22_Raptor_edit1.jpg"
-    },
-    "f35a": {
-      "foto": "/static/fotos/ref_f35a.jpg",
-      "obra": "Lockheed Martin F-35 Lightning II (52709921114)",
-      "autor": "Ashwin Kumar from Bengaluru, India",
-      "licencia": "CC BY-SA 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Lockheed_Martin_F-35_Lightning_II_(52709921114).jpg"
-    },
     "f35b": {
       "foto": "/static/fotos/ref_f35b.jpg",
       "obra": "Royal Air Force Lockheed Martin F-35B Lightning II ZM166 032 Royal International Air Tattoo 2025 02",
@@ -953,14 +521,6 @@
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:CF-1_flight_test.jpg"
     },
-    "f4e": {
-      "foto": "/static/fotos/ref_f4e.jpg",
-      "obra": "01518 Mc Donnell Douglas F-04E Phantom II Hellenic Air Force RAF Fairford 13.7.23 (53087699447)",
-      "autor": "Colin Cooke Photo",
-      "licencia": "CC BY-SA 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:01518_Mc_Donnell_Douglas_F-04E_Phantom_II_Hellenic_Air_Force_RAF_Fairford_13.7.23_(53087699447).jpg"
-    },
     "f4g": {
       "foto": "/static/fotos/ref_f4g.jpg",
       "obra": "F-4G Phantom II wild weasel",
@@ -969,30 +529,6 @@
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:F-4G_Phantom_II_wild_weasel.jpg"
     },
-    "f5e": {
-      "foto": "/static/fotos/ref_f5e.jpg",
-      "obra": "Patrouille Suisse Northrop F-5E Tiger II ILA Berlin 2016 13",
-      "autor": "Julian Herzog (Website)",
-      "licencia": "CC BY 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Patrouille_Suisse_Northrop_F-5E_Tiger_II_ILA_Berlin_2016_13.jpg"
-    },
-    "fa18a": {
-      "foto": "/static/fotos/ref_fa18a.jpg",
-      "obra": "F-18A Hornet FSD 7 160782 Andrews MD1",
-      "autor": "Acroterion",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:F-18A_Hornet_FSD_7_160782_Andrews_MD1.jpg"
-    },
-    "fa18cd": {
-      "foto": "/static/fotos/ref_fa18cd.jpg",
-      "obra": "Finnish Air Force McDonnell Douglas FA-18C Hornet HN-442 Royal International Air Tattoo 2025 01",
-      "autor": "Julian Herzog (Website)",
-      "licencia": "CC BY 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Finnish_Air_Force_McDonnell_Douglas_FA-18C_Hornet_HN-442_Royal_International_Air_Tattoo_2025_01.jpg"
-    },
     "fa18ef": {
       "foto": "/static/fotos/ref_fa18ef.jpg",
       "obra": "Boeing FA-18F Super Hornet at take off Danish Air Show 2014-06-22 aligned",
@@ -1000,14 +536,6 @@
       "licencia": "CC BY-SA 3.0",
       "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Boeing_FA-18F_Super_Hornet_at_take_off_Danish_Air_Show_2014-06-22_aligned.jpg"
-    },
-    "fa50": {
-      "foto": "/static/fotos/ref_fa50.jpg",
-      "obra": "KAI FA-50 Fighting Eagle of ROK AirForce (cropped)",
-      "autor": "Republic of Korea Armed Forces",
-      "licencia": "CC BY-SA 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:KAI_FA-50_Fighting_Eagle_of_ROK_AirForce_(cropped).jpg"
     },
     "ferry": {
       "foto": "/static/fotos/ref_ferry.jpg",
@@ -1041,14 +569,6 @@
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:Nave_Bergamini_3.JPG"
     },
-    "ge_aereo": {
-      "foto": "/static/fotos/ref_ge_aereo.jpg",
-      "obra": "Il-22PP \"Prorubshik\"",
-      "autor": "Alex Snow",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Il-22PP_%22Prorubshik%22.jpg"
-    },
     "gepard": {
       "foto": "/static/fotos/ref_gepard.jpg",
       "obra": "Flugabwehrkanonenpanzer Gepard",
@@ -1064,14 +584,6 @@
       "licencia": "Public domain",
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:USS_Gerald_R._Ford_(CVN-78)_underway_on_8_April_2017.JPG"
-    },
-    "globaleye": {
-      "foto": "/static/fotos/ref_globaleye.jpg",
-      "obra": "Globaleye (53063401861)",
-      "autor": "Airwolfhound from Hertfordshire, UK",
-      "licencia": "CC BY-SA 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Globaleye_(53063401861).jpg"
     },
     "granelero": {
       "foto": "/static/fotos/ref_granelero.jpg",
@@ -1089,14 +601,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:%D0%90%D0%B4%D0%BC%D0%B8%D1%80%D0%B0%D0%BB_%D0%93%D1%80%D0%B8%D0%B3%D0%BE%D1%80%D0%BE%D0%B2%D0%B8%D1%87.jpg"
     },
-    "gripen": {
-      "foto": "/static/fotos/ref_gripen.jpg",
-      "obra": "JAS-39 Gripen down under",
-      "autor": "Łukasz Golowanow & Maciek Hypś, Konflikty.pl; upgraded by Chrumps",
-      "licencia": "Attribution",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:JAS-39_Gripen_down_under.JPG"
-    },
     "guaicamacuto": {
       "foto": "/static/fotos/ref_guaicamacuto.jpg",
       "obra": "GC-21 Guaicamacuto",
@@ -1113,22 +617,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:PC-21_Guaiqueri_14_de_Mayo_2011_Foto_Capit%C3%A1n_Ted.jpg"
     },
-    "h125": {
-      "foto": "/static/fotos/ref_h125.jpg",
-      "obra": "H125M FENNEC ARMEE DE L'AIR 14 JUILLET 2018 (41597647770)",
-      "autor": "ERIC SALARD from PARIS, FRANCE",
-      "licencia": "CC BY-SA 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:H125M_FENNEC_ARMEE_DE_L%27AIR_14_JUILLET_2018_(41597647770).jpg"
-    },
-    "h145m": {
-      "foto": "/static/fotos/ref_h145m.jpg",
-      "obra": "Airbus H145M, ILA 2024, Schoenefeld (ILA43976)",
-      "autor": "Matti Blume",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Airbus_H145M,_ILA_2024,_Schoenefeld_(ILA43976).jpg"
-    },
     "h225m": {
       "foto": "/static/fotos/ref_h225m.jpg",
       "obra": "French Air Force EC725 lift off",
@@ -1137,14 +625,6 @@
       "url_licencia": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
       "pagina": "https://commons.wikimedia.org/wiki/File:French_Air_Force_EC725_lift_off.jpg"
     },
-    "h6k": {
-      "foto": "/static/fotos/ref_h6k.jpg",
-      "obra": "Xian H-6K",
-      "autor": "Andrei Shmatko",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Xian_H-6K.jpg"
-    },
     "harpoon": {
       "foto": "/static/fotos/ref_harpoon.jpg",
       "obra": "RGM-84A Harpoon Parow 2024",
@@ -1152,14 +632,6 @@
       "licencia": "CC BY-SA 3.0 de",
       "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
       "pagina": "https://commons.wikimedia.org/wiki/File:RGM-84A_Harpoon_Parow_2024.JPG"
-    },
-    "hawk": {
-      "foto": "/static/fotos/ref_hawk.jpg",
-      "obra": "Finnish Air Force BAE Hawk Mk.66 HW-361 Royal International Air Tattoo 2024 01",
-      "autor": "Julian Herzog (Website)",
-      "licencia": "CC BY 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Finnish_Air_Force_BAE_Hawk_Mk.66_HW-361_Royal_International_Air_Tattoo_2024_01.jpg"
     },
     "helo_ataque": {
       "foto": "/static/fotos/ref_helo_ataque.jpg",
@@ -1241,22 +713,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:IGLA-S_MANPADS_at_IDELF-2008.jpg"
     },
-    "il38": {
-      "foto": "/static/fotos/ref_il38.jpg",
-      "obra": "Ilyushin Il-38N RF-75308 Army-2022",
-      "autor": "Boevaya mashina",
-      "licencia": "CC BY-SA 3.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Ilyushin_Il-38N_RF-75308_Army-2022.jpg"
-    },
-    "il76md": {
-      "foto": "/static/fotos/ref_il76md.jpg",
-      "obra": "2019 Royal International Air Tattoo EGVA - Ilyushin IL-76MD - Ukrainian Air Force - 76683 (48367735331)",
-      "autor": "Steve Lynes from Sandshurst, United Kingdom",
-      "licencia": "CC BY 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:2019_Royal_International_Air_Tattoo_EGVA_-_Ilyushin_IL-76MD_-_Ukrainian_Air_Force_-_76683_(48367735331).jpg"
-    },
     "il78": {
       "foto": "/static/fotos/ref_il78.jpg",
       "obra": "RK-3452 Ilyushin IL-78MKI Indian AF 78 Sqdn. (2993322560)",
@@ -1289,14 +745,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Ivan_Gren_landing_ship_(1).jpg"
     },
-    "j10c": {
-      "foto": "/static/fotos/ref_j10c.jpg",
-      "obra": "Chengdu J-10 - 殲-10",
-      "autor": "Russian Ministry of Defence",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Chengdu_J-10_-_%E6%AE%B2-10.jpg"
-    },
     "j11b": {
       "foto": "/static/fotos/ref_j11b.jpg",
       "obra": "J-11B at China's Air Force Aviation Open Day 20250921",
@@ -1321,54 +769,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:J-16_%D0%90%D0%B2%D0%B8%D0%B0%D0%B4%D0%B0%D1%80%D1%82%D1%812021_11.jpg"
     },
-    "j20": {
-      "foto": "/static/fotos/ref_j20.jpg",
-      "obra": "J-20 at Airshow China 2016",
-      "autor": "Alert5",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:J-20_at_Airshow_China_2016.jpg"
-    },
-    "j7": {
-      "foto": "/static/fotos/ref_j7.jpg",
-      "obra": "Pakistani Chengdu J-7",
-      "autor": "Michael B. Keller, U.S. Air Force",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Pakistani_Chengdu_J-7.JPG"
-    },
-    "jf17": {
-      "foto": "/static/fotos/ref_jf17.jpg",
-      "obra": "PAK Kamra JF-17 Thunder at PAris Air Show, June 2019 (2)",
-      "autor": "Ibex73",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:PAK_Kamra_JF-17_Thunder_at_PAris_Air_Show,_June_2019_(2).jpg"
-    },
-    "jh7": {
-      "foto": "/static/fotos/ref_jh7.jpg",
-      "obra": "Bottom view JH-7",
-      "autor": "Took-ranch at English Wikipedia",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Bottom_view_JH-7.jpg"
-    },
-    "ka27": {
-      "foto": "/static/fotos/ref_ka27.jpg",
-      "obra": "Kamov Ka-27PS RF-19686 at ARMY-2022",
-      "autor": "Boevaya mashina",
-      "licencia": "CC BY-SA 3.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Kamov_Ka-27PS_RF-19686_at_ARMY-2022.jpg"
-    },
-    "ka52": {
-      "foto": "/static/fotos/ref_ka52.jpg",
-      "obra": "Kamov KA-52",
-      "autor": "Kamov KA-52",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Kamov_KA-52.jpg"
-    },
     "kalibr": {
       "foto": "/static/fotos/ref_kalibr.jpg",
       "obra": "3M-14E submarine launched land attack cruise missile from Kalibr-PLE-Club-S system 02",
@@ -1385,14 +785,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:KamAZ-6350_truck,_2011.jpg"
     },
-    "kc10": {
-      "foto": "/static/fotos/ref_kc10.jpg",
-      "obra": "A KC-10 Extender in flight",
-      "autor": "U.S. Air Force photo/Staff Sgt. Aaron Allmon",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:A_KC-10_Extender_in_flight.jpg"
-    },
     "kc130j": {
       "foto": "/static/fotos/ref_kc130j.jpg",
       "obra": "Marines onload equipment onto a KC-130J Super Hercules (9866669)",
@@ -1400,14 +792,6 @@
       "licencia": "Public domain",
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:Marines_onload_equipment_onto_a_KC-130J_Super_Hercules_(9866669).jpg"
-    },
-    "kc135": {
-      "foto": "/static/fotos/ref_kc135.jpg",
-      "obra": "USAF KC-135R Stratotanker (26582980550)",
-      "autor": "Ronnie Macdonald from Chelmsford and Largs, United Kingdom",
-      "licencia": "CC BY 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:USAF_KC-135R_Stratotanker_(26582980550).jpg"
     },
     "kc46": {
       "foto": "/static/fotos/ref_kc46.jpg",
@@ -1424,22 +808,6 @@
       "licencia": "CC BY 3.0",
       "url_licencia": "https://creativecommons.org/licenses/by/3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:BOEING_KC-767_McConnell_AFB.JPG"
-    },
-    "kf21": {
-      "foto": "/static/fotos/ref_kf21.jpg",
-      "obra": "The side view of the KF-21 Boramae",
-      "autor": "dooyeol Choi Music travel 음악 듣기용",
-      "licencia": "CC BY 3.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:The_side_view_of_the_KF-21_Boramae.png"
-    },
-    "kfir": {
-      "foto": "/static/fotos/ref_kfir.jpg",
-      "obra": "Avión kfir c-13",
-      "autor": "Facmilitar",
-      "licencia": "CC BY-SA 3.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Avi%C3%B3n_kfir_c-13.jpg"
     },
     "kh35": {
       "foto": "/static/fotos/ref_kh35.jpg",
@@ -1520,22 +888,6 @@
       "licencia": "Attribution",
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:L-159_ALCA_8384.JPG"
-    },
-    "l39": {
-      "foto": "/static/fotos/ref_l39.jpg",
-      "obra": "Kecskemet 2010 Breitling photo 9",
-      "autor": "Łukasz Golowanow",
-      "licencia": "Attribution",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Kecskemet_2010_Breitling_photo_9.jpg"
-    },
-    "lancet3": {
-      "foto": "/static/fotos/ref_lancet3.jpg",
-      "obra": "ZALA Lancet at IDEX 2025",
-      "autor": "Mztourist",
-      "licencia": "CC BY 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:ZALA_Lancet_at_IDEX_2025.jpg"
     },
     "lav25": {
       "foto": "/static/fotos/ref_lav25.jpg",
@@ -1633,30 +985,6 @@
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:M-SHORAD_Stryker_2023_Oberdachstetten_Range.jpg"
     },
-    "mb339": {
-      "foto": "/static/fotos/ref_mb339.jpg",
-      "obra": "Aermacchi MB339 Fuselage - Frecce Tricolori - GT - 2023-06-09",
-      "autor": "Terragio67",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Aermacchi_MB339_Fuselage_-_Frecce_Tricolori_-_GT_-_2023-06-09.jpg"
-    },
-    "md83": {
-      "foto": "/static/fotos/ref_md83.jpg",
-      "obra": "EX-80017 - McDonnell Douglas MD-83 - Tez Jet Airlines - 53634 - VGHS",
-      "autor": "Md Shaifuzzaman Ayon",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:EX-80017_-_McDonnell_Douglas_MD-83_-_Tez_Jet_Airlines_-_53634_-_VGHS.jpg"
-    },
-    "merodeadora": {
-      "foto": "/static/fotos/ref_merodeadora.jpg",
-      "obra": "IAI Harop PAS 2013 01",
-      "autor": "Julian Herzog (Website)",
-      "licencia": "CC BY 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:IAI_Harop_PAS_2013_01.jpg"
-    },
     "metanero": {
       "foto": "/static/fotos/ref_metanero.jpg",
       "obra": "Shahamah LNG carrier",
@@ -1705,14 +1033,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:MH-60R_Seahawk_of_HSM-40_(Florida).jpg"
     },
-    "mh6m": {
-      "foto": "/static/fotos/ref_mh6m.jpg",
-      "obra": "MH-6 Little Bird deck landing",
-      "autor": "USASOC",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:MH-6_Little_Bird_deck_landing.jpg"
-    },
     "mi171sh": {
       "foto": "/static/fotos/ref_mi171sh.jpg",
       "obra": "7682 Bangladesh Air Force Mil Mi-171sh 171S00170507682U VGTJ",
@@ -1720,30 +1040,6 @@
       "licencia": "CC BY-SA 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:7682_Bangladesh_Air_Force_Mil_Mi-171sh_171S00170507682U_VGTJ.jpg"
-    },
-    "mi24v": {
-      "foto": "/static/fotos/ref_mi24v.jpg",
-      "obra": "3368 Czech Republic Air Force Mil Mi-24V Hind E ILA Berlin 2016 03",
-      "autor": "Julian Herzog (Website)",
-      "licencia": "CC BY 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:3368_Czech_Republic_Air_Force_Mil_Mi-24V_Hind_E_ILA_Berlin_2016_03.jpg"
-    },
-    "mi26": {
-      "foto": "/static/fotos/ref_mi26.jpg",
-      "obra": "Mil Mi-26 (4322158204)",
-      "autor": "Dmitry Terekhov from Odintsovo, Russian Federation",
-      "licencia": "CC BY-SA 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Mil_Mi-26_(4322158204).jpg"
-    },
-    "mi28ne": {
-      "foto": "/static/fotos/ref_mi28ne.jpg",
-      "obra": "Mil Mi-28N ‘RF-95326 - 03 white’ (36563520243)",
-      "autor": "Alan Wilson from Stilton, Peterborough, Cambs, UK",
-      "licencia": "CC BY-SA 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Mil_Mi-28N_%E2%80%98RF-95326_-_03_white%E2%80%99_(36563520243).jpg"
     },
     "mi8amtsh": {
       "foto": "/static/fotos/ref_mi8amtsh.jpg",
@@ -1753,46 +1049,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Mi-8AMTSh_1.jpg"
     },
-    "mig21": {
-      "foto": "/static/fotos/ref_mig21.jpg",
-      "obra": "MiG-21 LanceR in flight",
-      "autor": "claudiu_ne2000",
-      "licencia": "CC BY-SA 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:MiG-21_LanceR_in_flight.jpg"
-    },
-    "mig23": {
-      "foto": "/static/fotos/ref_mig23.jpg",
-      "obra": "Mikoyan Gurevich MiG-23MLD Flogger K (32458080437)",
-      "autor": "Mike LaChance from Crowley, Tx, USA",
-      "licencia": "CC BY 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Mikoyan_Gurevich_MiG-23MLD_Flogger_K_(32458080437).jpg"
-    },
-    "mig25": {
-      "foto": "/static/fotos/ref_mig25.jpg",
-      "obra": "Mikoyan MiG-25PD Foxbat-E 04 red (10044806903)",
-      "autor": "Alan Wilson",
-      "licencia": "CC BY-SA 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Mikoyan_MiG-25PD_Foxbat-E_04_red_(10044806903).jpg"
-    },
-    "mig29": {
-      "foto": "/static/fotos/ref_mig29.jpg",
-      "obra": "Mikoyan MiG-29 Fulcrum 10 blue (8605744566)",
-      "autor": "Alan Wilson",
-      "licencia": "CC BY-SA 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Mikoyan_MiG-29_Fulcrum_10_blue_(8605744566).jpg"
-    },
-    "mig31": {
-      "foto": "/static/fotos/ref_mig31.jpg",
-      "obra": "Mikoyan-Gurevich MiG-31BM bn81 2020",
-      "autor": "Andrei Shmatko",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Mikoyan-Gurevich_MiG-31BM_bn81_2020.jpg"
-    },
     "mim23": {
       "foto": "/static/fotos/ref_mim23.jpg",
       "obra": "MIM-23 Hawk",
@@ -1801,14 +1057,6 @@
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:MIM-23_Hawk.jpg"
     },
-    "mirage2000": {
-      "foto": "/static/fotos/ref_mirage2000.jpg",
-      "obra": "A Mirage 2000-5 of the Qatar Emiri Air Force in flight",
-      "autor": "US Air Force",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:A_Mirage_2000-5_of_the_Qatar_Emiri_Air_Force_in_flight.jpg"
-    },
     "mirage5": {
       "foto": "/static/fotos/ref_mirage5.jpg",
       "obra": "Dassault Mirage 5BA - 26 juin 1988 - Chièvres AB",
@@ -1816,14 +1064,6 @@
       "licencia": "CC BY 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Dassault_Mirage_5BA_-_26_juin_1988_-_Chi%C3%A8vres_AB.JPG"
-    },
-    "mirage_f1": {
-      "foto": "/static/fotos/ref_mirage_f1.jpg",
-      "obra": "Mirage F1 - RIAT 2013 (9601566088)",
-      "autor": "Tim Felce (Airwolfhound)",
-      "licencia": "CC BY-SA 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Mirage_F1_-_RIAT_2013_(9601566088).jpg"
     },
     "mistral": {
       "foto": "/static/fotos/ref_mistral.jpg",
@@ -1857,14 +1097,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:International_Maritime_Defence_Show_2011_(377-25).jpg"
     },
-    "mq1": {
-      "foto": "/static/fotos/ref_mq1.jpg",
-      "obra": "General Atomics MQ-1 Predator 163rd Reconnaissance Wing",
-      "autor": "United States Air Force",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:General_Atomics_MQ-1_Predator_163rd_Reconnaissance_Wing.JPG"
-    },
     "mq1c": {
       "foto": "/static/fotos/ref_mq1c.jpg",
       "obra": "MQ-1C Warrior (2005-08-11)",
@@ -1873,14 +1105,6 @@
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:MQ-1C_Warrior_(2005-08-11).jpg"
     },
-    "mq9": {
-      "foto": "/static/fotos/ref_mq9.jpg",
-      "obra": "MQ-9 Reaper in flight 2",
-      "autor": "Desconocido",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:MQ-9_Reaper_in_flight_2.jpg"
-    },
     "msta_s": {
       "foto": "/static/fotos/ref_msta_s.jpg",
       "obra": "Ukrainian 2S19 Msta-S self-propelled howitzers",
@@ -1888,14 +1112,6 @@
       "licencia": "CC BY 3.0",
       "url_licencia": "https://creativecommons.org/licenses/by/3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Ukrainian_2S19_Msta-S_self-propelled_howitzers.JPG"
-    },
-    "mv22": {
-      "foto": "/static/fotos/ref_mv22.jpg",
-      "obra": "MV-22 Osprey in flight (28593216142)",
-      "autor": "U.S. Navy photo by Mass Communication Specialist 1st Class Ryan Riley",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:MV-22_Osprey_in_flight_(28593216142).jpg"
     },
     "nasams": {
       "foto": "/static/fotos/ref_nasams.jpg",
@@ -1912,14 +1128,6 @@
       "licencia": "CC BY-SA 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Nebo-M_RLM-ME_Army-2016.jpg"
-    },
-    "nh90": {
-      "foto": "/static/fotos/ref_nh90.jpg",
-      "obra": "NHIndustries NH90 EAY 1",
-      "autor": "New York-air",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:NHIndustries_NH90_EAY_1.jpg"
     },
     "nimitz": {
       "foto": "/static/fotos/ref_nimitz.jpg",
@@ -1961,14 +1169,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:3M55_Yakhont_Onyx_SS-N-26_Armia_2018.jpg"
     },
-    "orlan10": {
-      "foto": "/static/fotos/ref_orlan10.jpg",
-      "obra": "Orlan-10 UAV Army-2022 2022-08-20 2475",
-      "autor": "Mike1979 Russia",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Orlan-10_UAV_Army-2022_2022-08-20_2475.jpg"
-    },
     "osa_akm": {
       "foto": "/static/fotos/ref_osa_akm.jpg",
       "obra": "9K33M3 Osa-AKM in VDNKh",
@@ -1993,14 +1193,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:20170624_OV-10_Bronco_Krakow_9287.jpg"
     },
-    "p1": {
-      "foto": "/static/fotos/ref_p1.jpg",
-      "obra": "Kawasaki P-1, ILA 2018, Schoenefeld (1X7A5574)",
-      "autor": "Matti Blume",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Kawasaki_P-1,_ILA_2018,_Schoenefeld_(1X7A5574).jpg"
-    },
     "p18": {
       "foto": "/static/fotos/ref_p18.jpg",
       "obra": "P-18 radar at Klokovo Air Base",
@@ -2008,14 +1200,6 @@
       "licencia": "CC BY-SA 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:P-18_radar_at_Klokovo_Air_Base.jpg"
-    },
-    "p3c": {
-      "foto": "/static/fotos/ref_p3c.jpg",
-      "obra": "Lockheed P-3C Orion (60+01)",
-      "autor": "Olga Ernst",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Lockheed_P-3C_Orion_(60%2B01).jpg"
     },
     "p8a": {
       "foto": "/static/fotos/ref_p8a.jpg",
@@ -2032,14 +1216,6 @@
       "licencia": "CC BY-SA 3.0",
       "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Longliner_Argenova-XXI.jpg"
-    },
-    "pampa": {
-      "foto": "/static/fotos/ref_pampa.jpg",
-      "obra": "IA-63 Pampa Ejercicio Integrador 2018",
-      "autor": "Argentina.gob.ar (Government of Argentina)",
-      "licencia": "CC BY 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:IA-63_Pampa_Ejercicio_Integrador_2018.jpg"
     },
     "pantsir_s1": {
       "foto": "/static/fotos/ref_pantsir_s1.jpg",
@@ -2064,14 +1240,6 @@
       "licencia": "CC BY 2.0",
       "url_licencia": "https://creativecommons.org/licenses/by/2.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Pilatus_PC-21_(6240070911).jpg"
-    },
-    "pc7": {
-      "foto": "/static/fotos/ref_pc7.jpg",
-      "obra": "Pilatus-pc-7-turbo-trainer",
-      "autor": "Defensie",
-      "licencia": "CC0",
-      "url_licencia": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Pilatus-pc-7-turbo-trainer.jpg"
     },
     "pc9": {
       "foto": "/static/fotos/ref_pc9.jpg",
@@ -2137,22 +1305,6 @@
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:Prophet_system_on_M-ATV.jpg"
     },
-    "q400": {
-      "foto": "/static/fotos/ref_q400.jpg",
-      "obra": "Alaska Airlines Bombardier Dash 8 Q400",
-      "autor": "Ron Clausen",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Alaska_Airlines_Bombardier_Dash_8_Q400.jpg"
-    },
-    "rafale": {
-      "foto": "/static/fotos/ref_rafale.jpg",
-      "obra": "Dassault Rafale B 02",
-      "autor": "Dmitry A. Mottl",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Dassault_Rafale_B_02.jpg"
-    },
     "rbs70": {
       "foto": "/static/fotos/ref_rbs70.jpg",
       "obra": "RBS 70 (3)",
@@ -2209,14 +1361,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:RQ-170_Wiki_contributor_3Dartist.png"
     },
-    "rq4": {
-      "foto": "/static/fotos/ref_rq4.jpg",
-      "obra": "RQ-4 Global Hawk 7",
-      "autor": "Desconocido",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:RQ-4_Global_Hawk_7.jpg"
-    },
     "s125m_sa3": {
       "foto": "/static/fotos/ref_s125m_sa3.jpg",
       "obra": "Polish S-125 Neva-Pechora SAM system (11138461265)",
@@ -2265,14 +1409,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:SAM_S-75_Dvina._%D0%97%D0%A0%D0%9A_%D0%A1-75_%22%D0%94%D0%B2%D0%B8%D0%BD%D0%B0%22_(7322067464).jpg"
     },
-    "sa227_elint": {
-      "foto": "/static/fotos/ref_sa227_elint.jpg",
-      "obra": "N578AF Ameriflight Fairchild SA227-AC Metro III C-N AC-578 (8885613079)",
-      "autor": "Tomás Del Coro from Las Vegas, Nevada, USA",
-      "licencia": "CC BY-SA 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:N578AF_Ameriflight_Fairchild_SA227-AC_Metro_III_C-N_AC-578_(8885613079).jpg"
-    },
     "san_antonio": {
       "foto": "/static/fotos/ref_san_antonio.jpg",
       "obra": "US Navy 110609-N-VL218-336 The amphibious transport dock ships USS San Antonio (LPD 17) and USS New York (LPD 21) are underway together in the Atla",
@@ -2305,14 +1441,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:BAe_Sea_Harrier_FRS_51.jpg"
     },
-    "sf260": {
-      "foto": "/static/fotos/ref_sf260.jpg",
-      "obra": "SIAI-Marchetti SF-260 on flight",
-      "autor": "Philippine Air Force",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:SIAI-Marchetti_SF-260_on_flight.jpg"
-    },
     "shahed129": {
       "foto": "/static/fotos/ref_shahed129.jpg",
       "obra": "Shahed 129 (4)",
@@ -2320,14 +1448,6 @@
       "licencia": "CC BY 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Shahed_129_(4).jpg"
-    },
-    "shahed136": {
-      "foto": "/static/fotos/ref_shahed136.jpg",
-      "obra": "Shahed 136 rendering",
-      "autor": "Idmental",
-      "licencia": "CC BY 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Shahed_136_rendering.png"
     },
     "shandong": {
       "foto": "/static/fotos/ref_shandong.jpg",
@@ -2345,14 +1465,6 @@
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:A_port_view_of_the_Soviet_Sovremenny_class_destroyer_BEZUPRECHNY_underway._The_ship_is_observing_NATO_ships_participating_in_exercise_NORTHERN_WEDDING_%2786_DN-SC-87-04473.jpg"
     },
-    "sp2h_neptune": {
-      "foto": "/static/fotos/ref_sp2h_neptune.jpg",
-      "obra": "Lockheed SP-2H Neptune '44037' (11648386146)",
-      "autor": "Alan Wilson from Weston, Spalding, Lincs, UK",
-      "licencia": "CC BY-SA 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Lockheed_SP-2H_Neptune_%2744037%27_(11648386146).jpg"
-    },
     "stinger": {
       "foto": "/static/fotos/ref_stinger.jpg",
       "obra": "2nd LAAD Marines fire an FIM-92 Stinger",
@@ -2368,22 +1480,6 @@
       "licencia": "CC BY-SA 3.0",
       "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Fort_Irwin_National_Training_Center_-_Stryker_-_3.jpg"
-    },
-    "su24": {
-      "foto": "/static/fotos/ref_su24.jpg",
-      "obra": "Russian Air Force Sukhoi Su-24M (RF-95097) at Tsentralnaya Uglovaya Air Base",
-      "autor": "Leukhin Fedor",
-      "licencia": "CC BY-SA 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Russian_Air_Force_Sukhoi_Su-24M_(RF-95097)_at_Tsentralnaya_Uglovaya_Air_Base.jpg"
-    },
-    "su25": {
-      "foto": "/static/fotos/ref_su25.jpg",
-      "obra": "Su-25 Slovakia (21551312934)",
-      "autor": "Rob Schleiffert from Holland",
-      "licencia": "CC BY-SA 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Su-25_Slovakia_(21551312934).jpg"
     },
     "su27": {
       "foto": "/static/fotos/ref_su27.jpg",
@@ -2425,22 +1521,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Sukhoi_Su-35S_at_MAKS-2011_airshow.jpg"
     },
-    "su57": {
-      "foto": "/static/fotos/ref_su57.jpg",
-      "obra": "Sukhoi Design Bureau, 054, Sukhoi T-50 (Su-57 prototype) (49581303977)",
-      "autor": "Anna Zvereva from Tallinn, Estonia",
-      "licencia": "CC BY-SA 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Sukhoi_Design_Bureau,_054,_Sukhoi_T-50_(Su-57_prototype)_(49581303977).jpg"
-    },
-    "super_etendard": {
-      "foto": "/static/fotos/ref_super_etendard.jpg",
-      "obra": "Super Etendard in flight in 1988",
-      "autor": "LCdr. Leenhouts, USN",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Super_Etendard_in_flight_in_1988.JPEG"
-    },
     "switchblade600": {
       "foto": "/static/fotos/ref_switchblade600.jpg",
       "obra": "LASSO drone launch",
@@ -2456,14 +1536,6 @@
       "licencia": "CC BY-SA 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:TAI_Agusta_Westland_T129_ATAK_Turkish_Army_Teknofest2023_(1).jpg"
-    },
-    "t38": {
-      "foto": "/static/fotos/ref_t38.jpg",
-      "obra": "20141026 T-38 Talon Alliance Air Show 2014-1",
-      "autor": "Balon Greyjoy",
-      "licencia": "CC0",
-      "url_licencia": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-      "pagina": "https://commons.wikimedia.org/wiki/File:20141026_T-38_Talon_Alliance_Air_Show_2014-1.jpg"
     },
     "t6": {
       "foto": "/static/fotos/ref_t6.jpg",
@@ -2497,14 +1569,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Fragata_Tamandar%C3%A9_operando_no_Mar_Argentino.png"
     },
-    "tb2": {
-      "foto": "/static/fotos/ref_tb2.jpg",
-      "obra": "PAF Bayraktar TB2",
-      "autor": "Perriquito",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:PAF_Bayraktar_TB2.jpg"
-    },
     "tb3": {
       "foto": "/static/fotos/ref_tb3.jpg",
       "obra": "Bayraktar TB3 on the runway of TCG Anadolu - 2",
@@ -2512,14 +1576,6 @@
       "licencia": "CC BY-SA 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Bayraktar_TB3_on_the_runway_of_TCG_Anadolu_-_2.jpg"
-    },
-    "tejas": {
-      "foto": "/static/fotos/ref_tejas.jpg",
-      "obra": "HAL Tejas",
-      "autor": "Rahuldevnath",
-      "licencia": "CC BY 3.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:HAL_Tejas.jpg"
     },
     "ticonderoga": {
       "foto": "/static/fotos/ref_ticonderoga.jpg",
@@ -2529,14 +1585,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by/2.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:The_Ticonderoga-class_cruiser_USS_Chosin_(14973399964).jpg"
     },
-    "tiger": {
-      "foto": "/static/fotos/ref_tiger.jpg",
-      "obra": "French Army, 6010, Eurocopter EC 665 Tiger HAD (49580123847)",
-      "autor": "Anna Zvereva from Tallinn, Estonia",
-      "licencia": "CC BY-SA 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:French_Army,_6010,_Eurocopter_EC_665_Tiger_HAD_(49580123847).jpg"
-    },
     "tor_m2e": {
       "foto": "/static/fotos/ref_tor_m2e.jpg",
       "obra": "Tor M2E maks2009",
@@ -2544,38 +1592,6 @@
       "licencia": "CC BY-SA 3.0",
       "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Tor_M2E_maks2009.jpg"
-    },
-    "tornado": {
-      "foto": "/static/fotos/ref_tornado.jpg",
-      "obra": "50-36 Panavia Tornado IDS Italian Air Force. (6930644993)",
-      "autor": "Andrew Thomas from Shrewsbury, UK",
-      "licencia": "CC BY-SA 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:50-36_Panavia_Tornado_IDS_Italian_Air_Force._(6930644993).jpg"
-    },
-    "tu160": {
-      "foto": "/static/fotos/ref_tu160.jpg",
-      "obra": "Tupolev Tu-160 in flight",
-      "autor": "Sergey Lysenko",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Tupolev_Tu-160_in_flight.jpg"
-    },
-    "tu22m3": {
-      "foto": "/static/fotos/ref_tu22m3.jpg",
-      "obra": "Tupolev Tu-22M3",
-      "autor": "Vitaly V. Kuzmin",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Tupolev_Tu-22M3.jpg"
-    },
-    "tu95": {
-      "foto": "/static/fotos/ref_tu95.jpg",
-      "obra": "Russian Air Force, RF-94130, Tupolev Tu-95MS Bear",
-      "autor": "Anna Zvereva",
-      "licencia": "CC BY-SA 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Russian_Air_Force,_RF-94130,_Tupolev_Tu-95MS_Bear.jpg"
     },
     "type052d": {
       "foto": "/static/fotos/ref_type052d.jpg",
@@ -2609,14 +1625,6 @@
       "url_licencia": "http://creativecommons.org/licenses/by-sa/3.0/",
       "pagina": "https://commons.wikimedia.org/wiki/File:U_Boot_212_HDW_1.jpg"
     },
-    "typhoon": {
-      "foto": "/static/fotos/ref_typhoon.jpg",
-      "obra": "30+68 German Air Force Eurofighter Typhoon EF2000 ILA Berlin 2016 06",
-      "autor": "Julian Herzog (Website)",
-      "licencia": "CC BY 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:30%2B68_German_Air_Force_Eurofighter_Typhoon_EF2000_ILA_Berlin_2016_06.jpg"
-    },
     "u209": {
       "foto": "/static/fotos/ref_u209.jpg",
       "obra": "Type 209 Submarine",
@@ -2624,14 +1632,6 @@
       "licencia": "CC BY-SA 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Type_209_Submarine.jpg"
-    },
-    "uav_armado": {
-      "foto": "/static/fotos/ref_uav_armado.jpg",
-      "obra": "IRGC Ground New Equipment 2021 (09)",
-      "autor": "Hadi Hirbodvash",
-      "licencia": "CC BY 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:IRGC_Ground_New_Equipment_2021_(09).jpg"
     },
     "uav_reco": {
       "foto": "/static/fotos/ref_uav_reco.jpg",
@@ -2648,22 +1648,6 @@
       "licencia": "Public domain",
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:Iraqi_air_force_UH-1H_II_Huey_helicopter.JPG"
-    },
-    "uh1y": {
-      "foto": "/static/fotos/ref_uh1y.jpg",
-      "obra": "20190327 UH-1Y Venom Tail 168501 Kadena AB-6",
-      "autor": "Balon Greyjoy",
-      "licencia": "CC0",
-      "url_licencia": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-      "pagina": "https://commons.wikimedia.org/wiki/File:20190327_UH-1Y_Venom_Tail_168501_Kadena_AB-6.jpg"
-    },
-    "uh60l": {
-      "foto": "/static/fotos/ref_uh60l.jpg",
-      "obra": "892 United States - US Army Sikorsky UH-60L Black Hawk (5644290375)",
-      "autor": "Tomás Del Coro from Las Vegas, Nevada, USA",
-      "licencia": "CC BY-SA 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:892_United_States_-_US_Army_Sikorsky_UH-60L_Black_Hawk_(5644290375).jpg"
     },
     "ural4320": {
       "foto": "/static/fotos/ref_ural4320.jpg",
@@ -2697,14 +1681,6 @@
       "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "pagina": "https://commons.wikimedia.org/wiki/File:US_Navy_120130-N-XB816-078_Amphibious_assault_ship_USS_Wasp_(LHD_1)_gets_underway_for_Exercise_Bold_Alligator_2012_(BA2012).jpg"
     },
-    "wildcat": {
-      "foto": "/static/fotos/ref_wildcat.jpg",
-      "obra": "UK RN Black Cats AgustaWestland AW159 Wildcat HMA2 ZZ375 ILA Berlin 2016 04",
-      "autor": "Julian Herzog (Website)",
-      "licencia": "CC BY 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:UK_RN_Black_Cats_AgustaWestland_AW159_Wildcat_HMA2_ZZ375_ILA_Berlin_2016_04.jpg"
-    },
     "wingloong2": {
       "foto": "/static/fotos/ref_wingloong2.jpg",
       "obra": "Ударный китайский БПЛА Wing Loong II - МАКС-2017 02",
@@ -2712,22 +1688,6 @@
       "licencia": "CC BY-SA 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:%D0%A3%D0%B4%D0%B0%D1%80%D0%BD%D1%8B%D0%B9_%D0%BA%D0%B8%D1%82%D0%B0%D0%B9%D1%81%D0%BA%D0%B8%D0%B9_%D0%91%D0%9F%D0%9B%D0%90_Wing_Loong_II_-_%D0%9C%D0%90%D0%9A%D0%A1-2017_02.jpg"
-    },
-    "y20": {
-      "foto": "/static/fotos/ref_y20.jpg",
-      "obra": "PLAAF Y-20 - 1 (cropped)",
-      "autor": "中華民國國防部",
-      "licencia": "Attribution",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:PLAAF_Y-20_-_1_(cropped).jpg"
-    },
-    "y8": {
-      "foto": "/static/fotos/ref_y8.jpg",
-      "obra": "Venezuelan Air Force Shaanxi Y-8 (14401420609)",
-      "autor": "Carlos Díaz from Venezuela",
-      "licencia": "CC BY 2.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Venezuelan_Air_Force_Shaanxi_Y-8_(14401420609).jpg"
     },
     "y8w": {
       "foto": "/static/fotos/ref_y8w.jpg",
@@ -2745,14 +1705,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Shaanxi_Y-9_at_2014_Zhuhai_Air_Show.jpg"
     },
-    "yak130": {
-      "foto": "/static/fotos/ref_yak130.jpg",
-      "obra": "Yak-130 Singapore Airshow 2014",
-      "autor": "Alert5",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Yak-130_Singapore_Airshow_2014.jpg"
-    },
     "yj83": {
       "foto": "/static/fotos/ref_yj83.jpg",
       "obra": "YJ-83J Missile 20170902",
@@ -2761,14 +1713,6 @@
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:YJ-83J_Missile_20170902.jpg"
     },
-    "z10": {
-      "foto": "/static/fotos/ref_z10.jpg",
-      "obra": "Z-10K",
-      "autor": "Alert5",
-      "licencia": "CC BY-SA 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Z-10K.jpg"
-    },
     "z20": {
       "foto": "/static/fotos/ref_z20.jpg",
       "obra": "Z-20 Airshow China 2022 fly",
@@ -2776,14 +1720,6 @@
       "licencia": "CC BY 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by/4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Z-20_Airshow_China_2022_fly.jpg"
-    },
-    "z9": {
-      "foto": "/static/fotos/ref_z9.jpg",
-      "obra": "Harbin Z-9 Malian Air Force",
-      "autor": "DoD photo by Navy Petty Officer 1st Class Jeremy Wood",
-      "licencia": "Public domain",
-      "url_licencia": "https://commons.wikimedia.org/wiki/Commons:Licensing",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Harbin_Z-9_Malian_Air_Force.jpg"
     },
     "zsu23_4": {
       "foto": "/static/fotos/ref_zsu23_4.jpg",

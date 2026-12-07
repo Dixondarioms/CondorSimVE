@@ -54,7 +54,8 @@ def test_el_catalogo_de_la_api_incluye_modelos_y_topes(api):
     assert {m["id"] for m in cat["modelos"]} >= {"f16", "su30"}
     assert cat["aeronaves"] == {"max_grupo": catalogo.MAX_AERONAVES_GRUPO, "max_bando": catalogo.MAX_AERONAVES_BANDO,
                                 "max_drones": catalogo.MAX_DRONES_BANDO}
-    assert api("alfa").get("/static/fotos/f16.jpg").status_code == 200
+    f16 = next(m for m in cat["modelos"] if m["id"] == "f16")
+    assert api("alfa").get(f16["foto"]).status_code == 200
 
 
 def test_perfil_aplica_el_modelo_solo_si_corresponde_a_la_clase():

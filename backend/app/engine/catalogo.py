@@ -370,9 +370,7 @@ MODELOS: dict[str, Modelo] = {m.id: m for m in [
         "Mejor en combate aereo que contra tierra o buques.",
         "Canon M61 de 20 mm, misiles aire-aire de corto y medio alcance, bombas y cohetes.",
         950, 80, 65, 1900, _atk(0.85, 1.3, 0.75), 1.0,
-        "/static/fotos/f16.jpg",
-        {"autor": "Veronidae", "licencia": "CC BY-SA 3.0", "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
-         "pagina": "https://commons.wikimedia.org/wiki/File:F-16_venezolano.jpg"},
+        "", {},  # imagen de su modelo 3D (imagenes3d.json, aplicar_imagenes_3d)
     ),
     Modelo(
         "su30", "caza", "Su-30MK2 Flanker-G", "Su-30", "Sukhoi", "Rusia",
@@ -381,9 +379,7 @@ MODELOS: dict[str, Modelo] = {m.id: m for m in [
         "Mayor autonomia y radar que el F-16; buena capacidad contra buques y tierra.",
         "Canon de 30 mm, misiles aire-aire de corto y largo alcance, misiles aire-superficie y antibuque.",
         1000, 100, 90, 3000, _atk(0.9, 1.35, 1.1), 1.05,
-        "/static/fotos/su30.jpg",
-        {"autor": "Carlos E. Perez S.L", "licencia": "CC BY-SA 4.0", "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
-         "pagina": "https://commons.wikimedia.org/wiki/File:Sukhoi_Su-30MK2_de_Venezuela.jpg"},
+        "", {},  # imagen de su modelo 3D (imagenes3d.json, aplicar_imagenes_3d)
     ),
     # ---- no tripulados y guerra electronica (cifras didacticas; ilustracion propia hasta tener su foto) ----
     Modelo(
@@ -958,5 +954,43 @@ def completar_fotos() -> list[str]:
     return hechos
 
 
+# ---------------------------------------------------------------------------------------------------------
+# Imagenes de los modelos 3D (tools/sprites3d/fichas.py): frontend/static/fotos/imagenes3d.json da a las aeronaves
+# con modelo 3D propio una imagen dibujada desde ese modelo, en la misma pose y sobre el mismo fondo para todas.
+#   {"modelos": {"mig29": {"foto": "/static/fotos/3d_mig29.jpg", "modelo3d": "mig29", "obra": "...", "autor": "...",
+#                          "licencia": "CC BY 4.0", "url_licencia": "https://...", "pagina": "https://...",
+#                          "plataforma": "Sketchfab"}}}
+# Reemplaza a la foto de referencia (y a la del catalogo); el credito lleva "tipo": "modelo3d" para que la ficha
+# diga "Imagen: modelo 3D de <autor> (<plataforma>)". Solo cambia la imagen, nunca los valores de juego.
+# ---------------------------------------------------------------------------------------------------------
+RUTA_IMAGENES_3D = RUTA_FOTOS / "fotos" / "imagenes3d.json"
+
+
+def aplicar_imagenes_3d(ruta=None, raiz_static=None) -> list[str]:
+    """Aplica las imagenes de los modelos 3D a MODELOS. Devuelve los ids aplicados."""
+    ruta = _Path(ruta or RUTA_IMAGENES_3D)
+    raiz = _Path(raiz_static or RUTA_FOTOS)
+    if not ruta.is_file():
+        return []
+    try:
+        datos = _json.loads(ruta.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        _log.warning("imagenes 3D: no se pudo leer %s: %s (se ignora)", ruta, e)
+        return []
+    aplicados = []
+    for id_, entrada in ((datos.get("modelos") or {}) if isinstance(datos, dict) else {}).items():
+        if id_ not in MODELOS:
+            _log.warning("imagenes 3D: modelo desconocido %r (se ignora)", id_)
+            continue
+        ref = _referencia_valida(entrada, f"imagenes3d.{id_}", raiz)
+        if ref:
+            plataforma = entrada.get("plataforma") if isinstance(entrada.get("plataforma"), str) else ""
+            ref["credito"].update(tipo="modelo3d", plataforma=plataforma)
+            MODELOS[id_] = replace(MODELOS[id_], foto=ref["foto"], credito=ref["credito"])
+            aplicados.append(id_)
+    return aplicados
+
+
 aplicar_referencias()
+aplicar_imagenes_3d()
 completar_fotos()

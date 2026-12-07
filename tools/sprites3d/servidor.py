@@ -18,7 +18,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 AQUI = Path(__file__).resolve().parent
-NOMBRE_OK = re.compile(r"^[a-z0-9_]+\.(png|c3d)$")  # imagenes del mapa (render.html) y modelos del visor 3D (exportar.html)
+NOMBRE_OK = re.compile(r"^[a-z0-9_]+\.(png|c3d)$")  # imagenes del mapa y de la ficha (render.html) y modelos del visor 3D (exportar.html)
 
 
 def crear_manejador(modelos: dict[str, Path], salida: Path):
@@ -66,7 +66,7 @@ def crear_manejador(modelos: dict[str, Path], salida: Path):
             self.end_headers()
 
         def log_message(self, formato, *args):  # silencioso: se guardan muchos archivos
-            if "/guardar" not in (args[0] if args else ""):
+            if "/guardar" not in (str(args[0]) if args else ""):
                 super().log_message(formato, *args)
 
     return Manejador

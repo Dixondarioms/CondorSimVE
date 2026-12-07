@@ -33,6 +33,8 @@ comprimidos con meshopt), STL y OBJ. Parámetros extra del render:
 - `color=rrggbb`: tono de los modelos sin pintura; `pintar=1`: ese tono también para un glb (quita libreas ajenas);
 - `dobles=1`: caras visibles por ambos lados, para modelos con partes de caras invertidas (un ala que desde arriba no
   se ve); la vista 3D ya dibuja todos los modelos así;
+- `opacos=1` (solo `exportar.html`): deja fuera las piezas casi transparentes, como los discos de rotor «en
+  movimiento», que en el `.c3d` saldrían sólidos;
 - `marco=auto`: el cuadro justo para que el modelo quepa en cualquier rumbo (el título de la página dice cuál fue).
 
 Los parámetros, autor, licencia y origen de cada modelo están en `modelos.json`; los modelos descargados quedan fuera
@@ -51,3 +53,32 @@ Abra `http://127.0.0.1:8766/exportar.html?modelo=a29` y agregue los mismos pará
 cambia el detalle. La página muestra cuatro vistas para revisar y guarda el `.c3d`. Si agrega un modelo, súmelo a
 `MODELOS_3D` en `frontend/static/js/replay3d_mallas.js`. Los modelos sin licencia anotada o con licencia Sketchfab
 Standard **no** se exportan (el `.c3d` se versiona y se redistribuye con el programa).
+
+## Imágenes de la ficha de las aeronaves (`fichas.py`)
+
+Las aeronaves con modelo 3D propio muestran en su ficha (panel de la unidad y selector de modelos) una imagen dibujada
+desde ese modelo, todas en la misma pose (3/4 desde adelante a la izquierda y un poco arriba), con la misma luz y sobre
+el mismo fondo que las fotos de referencia. Reemplazan a la foto de Wikimedia. Con `npm install` hecho, un solo comando
+las dibuja (Chrome o Edge sin ventana), las compone y actualiza todo:
+
+    python tools/sprites3d/fichas.py               # todas las aeronaves con modelo 3D
+    python tools/sprites3d/fichas.py mig29 c130    # solo esas (por ejemplo, un modelo nuevo)
+    python tools/sprites3d/fichas.py --componer    # rehace las JPG desde los PNG ya dibujados (sin navegador)
+
+- Toma la orientación de `modelos.json` (los mismos parámetros que los sprites) y los originales de
+  `Documents\Modelos3D_Condor\<id>` (o `<id>_cc`; otra carpeta con `--modelos`).
+- Deja `frontend/static/fotos/3d_<id>.jpg` (960 × 540, el formato de las fotos de referencia) y la anota en
+  `frontend/static/fotos/imagenes3d.json` con el crédito del modelo 3D («Imagen: modelo 3D de <autor> (Sketchfab),
+  CC BY 4.0»); el servidor la aplica al arrancar (`catalogo.aplicar_imagenes_3d`).
+- Quita la foto de Wikimedia que reemplaza (archivo, original y entrada de `referencias.json`) y rehace las tablas de
+  `frontend/static/fotos/CREDITOS.md`; `tools/fotos/fotos_referencia.py` ya no busca foto para esas aeronaves.
+- Solo van las aeronaves del catálogo: los buques y terrestres conservan su foto. Si el id del modelo 3D no es un
+  modelo del catálogo, la imagen va a los que son ese mismo avión (`MISMO_AVION` en `fichas.py`, p. ej. `c130` →
+  `c130h`); los parecidos de la familia (Su-35, Super Hornet...) conservan su foto. `SIN_IMAGEN` excluye los modelos
+  que no sirven para la ficha (el Mi-17 no trae las palas del rotor).
+- Revise siempre la hoja de contactos `tools/sprites3d/salida/fichas_contactos.jpg` (ninguna al revés, cortada o
+  negra). Para probar otra pose o luz a mano: `render.html?modelo=<id>&modo=ficha&azimut=50&elevacion=18`
+  (más `sol=x,y,z`, `isol=` y `amb=`) con los parámetros de `modelos.json`; el PNG queda en la salida del servidor.
+
+Al agregar un modelo nuevo: súmelo a `modelos.json`, haga sus sprites y su `.c3d`, y luego
+`python tools/sprites3d/fichas.py <id>`; reinicie el servidor del simulador.

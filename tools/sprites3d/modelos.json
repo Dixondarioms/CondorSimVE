@@ -4,7 +4,7 @@
   "autor": "igor_ihs",
   "licencia": "CC BY 4.0",
   "origen": "https://www.thingiverse.com/thing:2290210 (copia: https://archive.org/details/thingiverse-2290210)",
-  "parametros": "&arriba=z&nariz=-z&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "parametros": "&arriba=z&nariz=%2Bz&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
   "largo_real": 11.38
  },
  "at27": {
@@ -957,5 +957,195 @@
   "origen": "https://sketchfab.com/3d-models/5b13a73be7d74161a3a9f9ce982a8345",
   "parametros": "&nariz=+z&dobles=1&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
   "largo_real": 32.8
+ },
+ "a129": {
+  "modelo": "Aw129_final",
+  "autor": "maddex88",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/cb588ed825ff4a788deddb96d0617d3e",
+  "parametros": "&nariz=-z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 14.3,
+  "nota_3d": "largo con los rotores"
+ },
+ "a7e": {
+  "modelo": "A-7E Corsair II with AGM-62A Walleye I",
+  "autor": "Jeyhun1985",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/0a1f6959ef724e9fb45852ddd2488931",
+  "parametros": "&nariz=%2Bz&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 14.06
+ },
+ "bell206": {
+  "modelo": "Jet Ranger",
+  "autor": "rtulloch",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/742d79bd765146339a8178d79051913d",
+  "parametros": "&nariz=%2Bz&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 11.8,
+  "nota_3d": "largo con los rotores"
+ },
+ "bt67": {
+  "modelo": "Dc3",
+  "autor": "manilov.ap",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/1668ac86c20b4c3eb2a04d22959a87e1",
+  "parametros": "&nariz=%2Bz&pintar=1&color=8e99a6&roty=65&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 19.7,
+  "nota_3d": "es el DC-3, del que sale el BT-67 (turbohélice)"
+ },
+ "ch53e": {
+  "modelo": "CH-53 Sea Stallion",
+  "autor": "42manako",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/38eef86b42b449a7bbfa7853f2f4688d",
+  "parametros": "&nariz=%2Bz&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 30.2,
+  "nota_3d": "largo con los rotores"
+ },
+ "e99": {
+  "modelo": "Embraer ERJ 145",
+  "autor": "helijah",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/d0e93f7b8717493b959d797cad7a7051",
+  "parametros": "&nariz=-x&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 29.87,
+  "nota_3d": "es el ERJ-145 civil, del que sale el E-99 (sin el radar dorsal)"
+ },
+ "erieye": {
+  "modelo": "Saab 340",
+  "autor": "Cad-lego",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/4a060c2084cb451898f6ea17c739e01e",
+  "parametros": "&nariz=%2Bz&pintar=1&color=8e99a6&roty=45&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 19.73,
+  "nota_3d": "es el Saab 340 civil (sin el radar dorsal)"
+ },
+ "globaleye": {
+  "modelo": "Saab Globaleye",
+  "autor": "SurprisedEar1686",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/26d1e0ba74f44f50b7a2717e2c4396b5",
+  "parametros": "&nariz=-x&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 30.3
+ },
+ "h125": {
+  "modelo": "AS350 B2",
+  "autor": "Artyoptrix",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/76cf31c232bf4514ab1794d28a2b0ee1",
+  "parametros": "&nariz=-z&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 12.94,
+  "nota_3d": "largo con los rotores"
+ },
+ "h145m": {
+  "modelo": "Airbus EC145 E-2 HUNAF",
+  "autor": "cloudhub",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/614e03667a344363a9d171e857d08083",
+  "parametros": "&nariz=-x&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 13.64,
+  "nota_3d": "largo con los rotores"
+ },
+ "il20": {
+  "modelo": "Ilyushin Il-20",
+  "autor": "42manako",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/dbaeb6d5138448b7b47b9006dc5f244d",
+  "parametros": "&nariz=-z&dobles=1&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 35.9,
+  "nota_3d": "es el Il-20, casi igual al Il-22 del catálogo"
+ },
+ "jf17": {
+  "modelo": "JF-17",
+  "autor": "dimal965",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/b57660f346314df1877e15b85d6e74be",
+  "parametros": "&nariz=%2Bx&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 14.93
+ },
+ "jh7": {
+  "modelo": "JH-7A Flying Leopard",
+  "autor": "Revoulution_Quokka",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/820969479fce43ad9aa12fb5597c27af",
+  "parametros": "&nariz=%2Bz&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 22.33
+ },
+ "kc10": {
+  "modelo": "McDonnell Douglas KC-10A Extender",
+  "autor": "MirzaArrafiERV_45",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/559b98176d224eada43136fee44ea07b",
+  "parametros": "&nariz=-z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 55.35
+ },
+ "kf21": {
+  "modelo": "KF-21A Boramae Fighter Jet",
+  "autor": "MirzaArrafiERV_45",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/f4f82afcfe5a41bfab790418f9b94ba2",
+  "parametros": "&nariz=%2Bz&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 16.9
+ },
+ "md83": {
+  "modelo": "mcdonnell douglas md-82",
+  "autor": "1883",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/5b559b81762e45cc9093db23607c63dd",
+  "parametros": "&nariz=%2Bz&dobles=1&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 45.06,
+  "nota_3d": "es el MD-82, casi igual al MD-83"
+ },
+ "mh6m": {
+  "modelo": "Helicopters MH-6 Little Bird",
+  "autor": "mariogpymario117",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/69cb05db3fc3483cb729734262abf28e",
+  "parametros": "&nariz=%2Bz&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 9.94,
+  "nota_3d": "largo con los rotores"
+ },
+ "pampa": {
+  "modelo": "IA-63 Pampa Argentine Light Fighter Jet",
+  "autor": "Lolmom1313",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/99bbe3cce23248cf88fb5be6c4808c59",
+  "parametros": "&nariz=%2Bx&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 10.93
+ },
+ "sp2h_neptune": {
+  "modelo": "Lockheed P2V Neptune",
+  "autor": "helijah",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/3ddd00be9a31482785c6882f36686171",
+  "parametros": "&nariz=-x&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 27.94
+ },
+ "wildcat": {
+  "modelo": "Lynx Helicopter",
+  "autor": "artfletch",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/9028fe1f38a74a789a023300e034efd3",
+  "parametros": "&nariz=%2Bx&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 15.24,
+  "nota_3d": "es el Lynx, del que sale el Wildcat; largo con los rotores"
+ },
+ "z10": {
+  "modelo": "Changhe Z-10W",
+  "autor": "42manako",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/617cb4a91dfd4eaaa59161e06691df7f",
+  "parametros": "&nariz=%2Bz&opacos=1&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 14.15,
+  "nota_3d": "largo con los rotores"
+ },
+ "z9": {
+  "modelo": "Airbus-Helicopter S365 Dauphin",
+  "autor": "helijah",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/43d8641e790c45cbb698773cbc9ad51c",
+  "parametros": "&nariz=-x&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 13.68,
+  "nota_3d": "es el Dauphin, del que sale el Z-9; largo con los rotores"
  }
 }

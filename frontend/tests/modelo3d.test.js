@@ -142,7 +142,12 @@ test("los modelos de la misma familia usan la imagen del modelo 3D real", () => 
   assert.equal(M.spritePara({ modelo: "pc21", clase: "ataque" }), "pc7");
   assert.equal(M.spritePara({ modelo: "merodeadora", clase: "municion_merodeadora" }), "harop");
   assert.equal(M.spritePara({ modelo: "b787", clase: "avion_comercial" }), "b777");
-  assert.equal(M.spritePara({ modelo: "jf17", clase: "caza" }), null);  // sin modelo ni parecido: sigue con su malla
+  assert.equal(M.spritePara({ modelo: "ge_aereo", clase: "avion_ge" }), "il20");
+  assert.equal(M.spritePara({ modelo: "t129", clase: "helicoptero" }), "a129");
+  assert.equal(M.spritePara({ modelo: "z20", clase: "helicoptero_artillado" }), "uh60");
+  assert.equal(M.spritePara({ modelo: "ah6m", clase: "helicoptero" }), "mh6m");
+  assert.equal(M.spritePara({ modelo: "jf17", clase: "caza" }), "jf17");
+  assert.equal(M.spritePara({ modelo: "ov10", clase: "ataque" }), null);  // sin modelo ni parecido: sigue con su malla
 });
 
 test("de muy cerca la imagen del modelo no se amplia hasta verse borrosa", () => {

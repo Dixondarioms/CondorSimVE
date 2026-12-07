@@ -1485,6 +1485,24 @@
     return `${numeroEs(nm, nm < 100 ? 1 : 0)} NM (${numeroEs(v, v < 100 ? 1 : 0)} km)`;
   }
 
+  /**
+   * Pie de la imagen de un modelo, en dos partes: el `prefijo` y el `autor` (con su licencia, para enlazarlo a su
+   * pagina). Las imagenes dibujadas desde un modelo 3D (tools/sprites3d/fichas.py, credito.tipo "modelo3d") dicen
+   * "Imagen: modelo 3D de <autor> (<plataforma>)"; las fotos de referencia de Wikimedia, su obra; las ilustraciones
+   * propias (SVG), "Imagen". `estilo` "ficha" (panel de la unidad) o "tarjeta" (selector de modelos).
+   */
+  function pieImagen(foto, credito, estilo = "ficha") {
+    const c = credito || {};
+    const conLicencia = (t) => (c.licencia ? `${t}, ${c.licencia}` : t);
+    if (c.tipo === "modelo3d") {
+      return { prefijo: "Imagen: modelo 3D de ", autor: conLicencia(`${c.autor || ""}${c.plataforma ? ` (${c.plataforma})` : ""}`) };
+    }
+    const autor = c.autor ? conLicencia(c.autor) : "";
+    if (!foto || String(foto).endsWith(".svg")) return { prefijo: "Imagen: ", autor };
+    if (estilo === "tarjeta") return { prefijo: c.obra ? `Foto de referencia (${c.obra}): ` : "Foto: ", autor };
+    return { prefijo: `${c.obra ? `Referencia: ${c.obra}. ` : ""}Foto: `, autor };
+  }
+
   /** Filas de la ficha tecnica de una aeronave (engine/plataformas.py) para la interfaz. */
   function filasFicha(f) {
     if (!f) return [];
@@ -1623,7 +1641,7 @@
     MAPA_VENEZUELA, ordenarMapas, limitesDe, limitesDeMapas, textoMapa, ZOOM_ROTULOS, ZOOM_ALCANCES, ZOOM_CARRETERAS, textoTramoPro,
     nivelLugar, lugaresOcultos, filtroLugaresRepetidos, escalaUnidad, escalaAeronave, siluetasGrupo, unidadesConAlcance,
     PERFILES_VUELO, textoPerfil, muestraCobertura, resumenSistemaDA, UNIDADES, convertir, sistemaMedidas, medida,
-    filasFicha, entraEnPista,
+    filasFicha, pieImagen, entraEnPista,
     NIVELES_OBJETIVO, arbolObjetivos, superioresPosibles, textoCalendario, nombreFase, CONDUCCION,
     PUESTOS, puestoDe, puestoPuede, puestoPuedeAereo, puestosResponsables, etiquetaPuesto, funcionDeOrden, unidadesDelPuesto, textoPuestoAjeno,
     claseEsDron, modeloEsDron, interferenciasSobre, puedeInterferir, textoInterferido,
