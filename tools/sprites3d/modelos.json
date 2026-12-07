@@ -37,6 +37,7 @@
   "licencia": "CC BY 4.0",
   "origen": "https://www.thingiverse.com/thing:5232638 (copia: https://archive.org/details/thingiverse-5232638)",
   "parametros": "&arriba=z&nariz=+z&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "correccion": "el STL original trae las caras del radomo hacia adentro (se veia un aro hueco en el morro): la copia fa18_cc/F-18_radomo_corregido.stl las da vuelta",
   "largo_real": 17.07
  },
  "f35": {
