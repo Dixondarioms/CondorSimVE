@@ -3011,13 +3011,16 @@
   }
 
   // ---------- alertas ----------
+  /** ¿Va la alerta a esta pantalla? Al «ver como» un bando, o contra la IA, solo las del bando que se juega. */
+  const alertaVisible = (a) => Logica.alertaParaVista(a, Logica.bandoDeAlertas(app.data && app.data.escenario, bandoVista()),
+    esInstructor() && !esBando(app.data && app.data.vista));
   function registrarAlertas(data) {
     const { alertas, memoria } = Logica.alertasNuevas(app.memoria, data, app.usuario.rol);
     app.memoria = memoria;
     for (const a of alertas) {
       if (app.textosAlertas.has(a.texto)) continue;  // ya llego al instante como alerta en vivo
       app.alertas.unshift({ ...a, hora: horaDelTurno(a.turno), nueva: true });
-      app.alertasSinLeer += 1;
+      if (alertaVisible(a)) app.alertasSinLeer += 1;
     }
     app.alertas = app.alertas.slice(0, MAX_ALERTAS);
     renderAlertas();
@@ -3035,12 +3038,13 @@
     const hora = (m.texto.match(/^\[(\d\d:\d\d)\]/) || [])[1] || "";
     const texto = m.texto.replace(/^\[\d\d:\d\d\]\s*/, "");
     app.textosAlertas.add(m.texto);
+    app.alertas.unshift({ nivel: m.nivel, texto, turno: app.data ? app.data.escenario.turno_actual : 0, horaVivo: hora,
+      lat: m.lat, lon: m.lon, nueva: true, causa: m.causa, bando: m.bando });
+    app.alertas = app.alertas.slice(0, MAX_ALERTAS);
+    if (!alertaVisible(m)) { renderAlertas(); return; }  // de otro bando: queda por si se cambia de vista
     app.ultimaAlerta = m;
     if (app.voz) app.voz.alerta(m);  // avisos por voz (voz.js)
-    app.alertas.unshift({ nivel: m.nivel, texto, turno: app.data ? app.data.escenario.turno_actual : 0, horaVivo: hora,
-      lat: m.lat, lon: m.lon, nueva: true, causa: m.causa });
     app.alertasSinLeer += 1;
-    app.alertas = app.alertas.slice(0, MAX_ALERTAS);
     renderAlertas();
     const caja = $("avisos-vivos");
     const div = document.createElement("div");
@@ -3177,7 +3181,7 @@
   function renderAlertas() {
     const ul = $("alertas");
     limpiar(ul);
-    const lista = app.alertas.filter((a) => !app.interfaz || app.interfaz.pasa(a));
+    const lista = app.alertas.filter((a) => alertaVisible(a) && (!app.interfaz || app.interfaz.pasa(a)));
     if (!lista.length) {
       const li = document.createElement("li");
       li.className = "info";
@@ -3227,7 +3231,7 @@
     actualizarTarjetas(data);
     app.chat.actualizarEnlace(data.escenario);
     app.graficos.sincronizar(data.graficos || []);
-    app.videowall.actualizarHud(data, app.alertas);
+    app.videowall.actualizarHud(data, app.alertas.filter(alertaVisible));
     renderOOB(data);
     renderDetalle();
     renderCola(data);
@@ -4163,6 +4167,9 @@
 
   $("cfg-vista").addEventListener("change", () => {
     app.vista = $("cfg-vista").value;
+    // la memoria de alertas era de la otra vista: se vuelve a tomar sin avisar (si no, «ver como» un bando daria
+    // como recien detectados a todos los enemigos a la vista)
+    app.memoria = Logica.memoriaVacia();
     if (app.ws && app.ws.readyState === 1) app.ws.send(JSON.stringify({ vista: app.vista }));
     // la niebla visual solo tiene sentido al ver como un bando
     const chk = document.querySelector('[data-capa="niebla"]');

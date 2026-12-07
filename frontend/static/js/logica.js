@@ -401,7 +401,8 @@
     };
     const alertas = [];
     const turno = data.escenario.turno_actual;
-    const avisar = (nivel, texto, clave) => { if (memoria.inicializada) alertas.push({ nivel, texto, clave, turno }); };
+    // cada alerta lleva el bando al que concierne: al «ver como» un bando, el director solo ve las de ese bando
+    const avisar = (nivel, texto, clave, bando = "todos") => { if (memoria.inicializada) alertas.push({ nivel, texto, clave, turno, bando }); };
     const vista = esBando(data.vista) ? data.vista : esBando(rol) ? rol : null;
 
     // enemigos: nuevos, perdidos de vista o destruidos (solo tiene sentido con niebla de guerra)
@@ -410,16 +411,16 @@
       for (const u of data.unidades.filter((x) => x.bando !== vista)) {
         ahora[u.id] = u;
         if (u.estado === "destruida") continue;
-        if (!(u.id in mem.enemigos)) avisar("critica", `Unidad enemiga detectada: ${u.nombre} (${u.clase || u.tipo})`, `det-${u.id}-${turno}`);
+        if (!(u.id in mem.enemigos)) avisar("critica", `Unidad enemiga detectada: ${u.nombre} (${u.clase || u.tipo})`, `det-${u.id}-${turno}`, vista);
         mem.enemigos[u.id] = { nombre: u.nombre };
       }
       for (const [id, e] of Object.entries(memoria.enemigos)) {
         const u = ahora[id];
         if (!u) {
-          avisar("aviso", `Se perdió contacto con ${e.nombre}`, `perd-${id}-${turno}`);
+          avisar("aviso", `Se perdió contacto con ${e.nombre}`, `perd-${id}-${turno}`, vista);
           delete mem.enemigos[id];
         } else if (u.estado === "destruida") {
-          avisar("info", `${u.nombre} fue destruida`, `dest-${id}-${turno}`);
+          avisar("info", `${u.nombre} fue destruida`, `dest-${id}-${turno}`, vista);
           delete mem.enemigos[id];
         }
       }
@@ -430,14 +431,14 @@
       if (vista && u.bando !== vista) continue;
       if (u.estado === "destruida" && !mem.destruidas.includes(u.id)) {
         mem.destruidas.push(u.id);
-        avisar("critica", `${u.nombre} fue destruida`, `baja-${u.id}`);
+        avisar("critica", `${u.nombre} fue destruida`, `baja-${u.id}`, u.bando);
       }
       if (u.estado !== "activa" || u.tipo === "base") continue;
       const bajo = (u.combustible !== null && u.combustible < UMBRAL_BAJO) || (u.municion !== null && u.municion < UMBRAL_BAJO);
       if (bajo && !mem.bajos.includes(u.id)) {
         mem.bajos.push(u.id);
         const que = u.combustible < UMBRAL_BAJO ? `combustible ${Math.round(u.combustible)}%` : `munición ${Math.round(u.municion)}%`;
-        avisar("aviso", `${u.nombre}: ${que}, necesita reabastecerse`, `log-${u.id}-${turno}`);
+        avisar("aviso", `${u.nombre}: ${que}, necesita reabastecerse`, `log-${u.id}-${turno}`, u.bando);
       } else if (!bajo && mem.bajos.includes(u.id)) {
         mem.bajos.splice(mem.bajos.indexOf(u.id), 1);
       }
@@ -448,7 +449,7 @@
     for (const e of [...data.eventos].reverse()) {
       if (mem.eventos.includes(e.id)) continue;
       mem.eventos.push(e.id);
-      avisar(porTipo[e.tipo] || "info", e.descripcion, `ev-${e.id}`);
+      avisar(porTipo[e.tipo] || "info", e.descripcion, `ev-${e.id}`, e.bando_destino || "todos");
     }
 
     // resultado de las ordenes propias
@@ -459,10 +460,29 @@
         const u = data.unidades.find((x) => x.id === o.unidad_id);
         const nombre = u ? u.nombre : `#${o.unidad_id}`;
         const rechazada = o.estado === "rechazada";
-        avisar(rechazada ? "aviso" : "info", `Orden ${rechazada ? "rechazada" : "resuelta"} (${nombre}, ${o.tipo}): ${o.resultado}`, `ord-${o.id}`);
+        avisar(rechazada ? "aviso" : "info", `Orden ${rechazada ? "rechazada" : "resuelta"} (${nombre}, ${o.tipo}): ${o.resultado}`, `ord-${o.id}`,
+          u ? u.bando : vista || "todos");
       }
     }
     return { alertas, memoria: mem };
+  }
+
+  /** ¿Se muestra la alerta `a` a quien sigue al bando `vista` ("azul" | "rojo"; null = todas)? Solo quedan las de
+   * ese bando y las que van a todos; las dirigidas al director, solo si `director` (vista completa del instructor). */
+  function alertaParaVista(a, vista, director = false) {
+    if (!esBando(vista)) return true;
+    const b = a && a.bando;
+    return !b || b === "todos" || b === vista || (director && b === "instructor");
+  }
+
+  /** Bando cuyas alertas se muestran: el de «ver como» (o el del alumno); en la vista completa, si la IA conduce un
+   * solo bando, el otro (el que juega la persona): las del adversario automatico no le conciernen. null = todas. */
+  function bandoDeAlertas(escenario, vista) {
+    if (esBando(vista)) return vista;
+    const ia = (b) => !!escenario && escenario[`conduccion_${b}`] === "ia";
+    if (ia("rojo") && !ia("azul")) return "azul";
+    if (ia("azul") && !ia("rojo")) return "rojo";
+    return null;
   }
 
   // ---------------------------------------------------------------- geometria, chat y graficos
@@ -1661,7 +1681,7 @@
     BANDOS, esBando, pct, fechaUtc, segundosRestantes, formatoTiempo, objetivosDisponibles,
     unidadesConOrdenes, etiquetaClima, textoListos, trayectorias, movimientosDelTurno, puntoEnRuta, lineasCombate, describirCombate,
     turnosReproducibles, RAMAS, ramaDe, agruparPorRama, horaSimulada, textoHora, efectosClima, visibilidadPct,
-    etiquetaBando, claseBarra, estadoUnidad, memoriaVacia, alertasNuevas, climaEn, textoZonaClima,
+    etiquetaBando, claseBarra, estadoUnidad, memoriaVacia, alertasNuevas, alertaParaVista, bandoDeAlertas, climaEn, textoZonaClima,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.Logica = api;

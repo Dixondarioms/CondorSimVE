@@ -153,3 +153,35 @@ test("alertasNuevas no modifica la memoria recibida", () => {
   L.alertasNuevas(mem, estado([U(1, "azul", { combustible: 5 }), U(2, "rojo", { fuerza: null })]), "azul");
   assert.equal(JSON.stringify(mem), copia);
 });
+
+test("cada alerta lleva su bando y al ver como un bando solo quedan las suyas", () => {
+  const d0 = estado([U(1, "azul"), U(2, "rojo")], { vista: "completa" });
+  const mem = L.alertasNuevas(L.memoriaVacia(), d0, null).memoria;  // vista completa (director)
+  const d1 = estado([U(1, "azul", { estado: "destruida" }), U(2, "rojo", { combustible: 5 })], {
+    vista: "completa", turno: 2, eventos: [{ id: 7, tipo: "logistica", descripcion: "Rojo: deposito vacio", bando_destino: "rojo" },
+      { id: 8, tipo: "clima", descripcion: "Llueve", bando_destino: "todos" }] });
+  const { alertas } = L.alertasNuevas(mem, d1, null);
+  const bandoDe = (txt) => alertas.find((a) => a.texto.startsWith(txt)).bando;
+  assert.equal(bandoDe("U1 fue destruida"), "azul");
+  assert.equal(bandoDe("U2: combustible"), "rojo");
+  assert.equal(bandoDe("Rojo: deposito"), "rojo");
+  assert.equal(bandoDe("Llueve"), "todos");
+  const azul = alertas.filter((a) => L.alertaParaVista(a, "azul")).map((a) => a.texto);
+  assert.ok(azul.includes("U1 fue destruida") && azul.includes("Llueve"));
+  assert.ok(!azul.some((t) => t.startsWith("U2") || t.startsWith("Rojo")), "las del rojo no se ven como azul");
+  assert.equal(alertas.filter((a) => L.alertaParaVista(a, null)).length, alertas.length, "la vista completa ve todas");
+  assert.equal(L.alertaParaVista({ bando: "instructor" }, "azul"), false);
+  assert.equal(L.alertaParaVista({ texto: "sin bando" }, "rojo"), true);
+});
+
+test("contra la IA, la vista completa muestra solo las alertas del bando que juega la persona", () => {
+  assert.equal(L.bandoDeAlertas({ conduccion_azul: "instructor", conduccion_rojo: "ia" }, null), "azul");
+  assert.equal(L.bandoDeAlertas({ conduccion_azul: "ia", conduccion_rojo: "alumnos" }, null), "rojo");
+  assert.equal(L.bandoDeAlertas({ conduccion_azul: "ia", conduccion_rojo: "ia" }, null), null, "demostracion: todas");
+  assert.equal(L.bandoDeAlertas({ conduccion_azul: "alumnos", conduccion_rojo: "alumnos" }, null), null);
+  assert.equal(L.bandoDeAlertas({ conduccion_azul: "instructor", conduccion_rojo: "ia" }, "rojo"), "rojo", "ver como manda");
+  const despegueRojo = { bando: "rojo", texto: "Cazas embarcados 2 despegó de Portaaviones rojo." };
+  assert.equal(L.alertaParaVista(despegueRojo, "azul", true), false);
+  assert.equal(L.alertaParaVista({ bando: "instructor" }, "azul", true), true, "el director sigue viendo lo suyo");
+  assert.equal(L.alertaParaVista({ bando: "instructor" }, "azul", false), false);
+});
