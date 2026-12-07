@@ -72,12 +72,14 @@ def alturas(
     if n <= s or e <= w:
         return {"error": "Rectángulo vacío"}
     t = get_terreno()
+    # interpolada: de cerca la vista 3D pide mas puntos que celdas tiene la grilla de alturas (sin escalones)
+    altura = getattr(t, "altura_suave", t.altura)
     valores = []
     for j in range(alto):
         lat = n - (n - s) * j / (alto - 1)
         for i in range(ancho):
             lon = w + (e - w) * i / (ancho - 1)
-            h = t.altura(lat, lon)
+            h = altura(lat, lon)
             valores.append(0.0 if h is None or h < 0 or t.clase(lat, lon) == "agua" else round(float(h), 1))
     return {"s": s, "w": w, "n": n, "e": e, "ancho": ancho, "alto": alto, "alturas": valores,
             "max": max(valores) if valores else 0.0}

@@ -13,7 +13,7 @@ import { L, $, EXAGERA, ALTURA_AVION_KM, LARGO_ESTELA, aviso, json, textura, eti
 import { crearMallas, cargarModelos } from "./replay3d_mallas.js";
 import { pintarFicha } from "./replay3d_ficha.js";
 import { crearGrabador } from "./replay3d_video.js";
-import { Cielo, Mar, crearRelieve, FotoDetalle } from "./replay3d_entorno.js";
+import { Cielo, Mar, crearRelieve, FotoDetalle, RelieveFino, FONDO_MAR_KM } from "./replay3d_entorno.js";
 
 /** El terreno de contexto cubre este multiplo del area del ejercicio: llega hasta donde la bruma ya lo borra. */
 const CONTEXTO = 4;
@@ -100,7 +100,14 @@ async function iniciar() {
   const terreno = crearRelieve(alt, tam, foto && foto.tex);
   escena.add(terreno);
   const detalle = new FotoDetalle();  // la foto mas fina del sector que se mira (ver pedirDetalle)
-  detalle.aplicarA(terreno.material);
+  detalle.aplicarA(terreno.material, { hueco: true });  // donde esta el relieve fino, la malla general no se dibuja
+  // relieve fino del sector que se mira (ver pedirRelieve): la malla general, en km de escena, para empalmar con ella
+  const kmDeAltura = (h) => (h <= 0 ? -FONDO_MAR_KM : (h / 1000) * EXAGERA);
+  const relieveFino = new RelieveFino(escena, {
+    hKm: Float32Array.from(alt.alturas, (h) => kmDeAltura(h || 0)), ancho: alt.ancho, alto: alt.alto,
+    rect: { x0: -tam.ancho / 2, x1: tam.ancho / 2, z0: -tam.alto / 2, z1: tam.alto / 2 },
+  }, new THREE.MeshStandardMaterial(foto ? { map: foto.tex, roughness: 0.95, metalness: 0 } : { color: 0x6f8f5a, roughness: 1 }), detalle);
+  detalle.aplicarA(relieveFino.material);
   if (altGrande) {
     // sin los triangulos que caen bajo el area detallada (un borde de una celda de solape para que no quede rendija)
     const celda = tamGrande.ancho / (altGrande.ancho - 1);
@@ -144,15 +151,53 @@ async function iniciar() {
     }
   }
 
-  /** Altura del terreno (km de escena) en (lat, lon), interpolada en la grilla. */
+  // relieve fino: al acercarse, una malla mas densa del sector que mira la camara (con alturas interpoladas: los
+  // datos son celdas de ~600 m en Venezuela y ~5 km en el resto de America), en lugar de la general (de 200 x 200
+  // puntos para toda el area). Se revisa cada 0,6 s, un pedido a la vez, como la foto detallada.
+  const celdaBase = tam.ancho / (alt.ancho - 1);
+  let sectorRelieve = null, pidiendoRelieve = false, revisionRelieve = 0;
+  async function pedirRelieve(ahora) {
+    if (pidiendoRelieve || ahora - revisionRelieve < 600) return;
+    revisionRelieve = ahora;
+    const centro = { x: controles.target.x, z: controles.target.z };
+    const punto = L.limitesDe({ x0: centro.x, x1: centro.x, z0: centro.z, z1: centro.z }, lim);
+    const dentro = (m) => m.metros_alturas && m.bbox && punto.w >= m.bbox[0] && punto.w <= m.bbox[2] && punto.n >= m.bbox[1] && punto.n <= m.bbox[3];
+    const region = (mapas || []).filter(dentro).sort((a, b) => a.metros_alturas - b.metros_alturas)[0];
+    const nuevo = region ? L.sectorRelieve(centro, camara.position.distanceTo(controles.target),
+      { celdaBase, celdaMin: region.metros_alturas / 2000, area: tam }) : null;
+    if (!nuevo) {
+      if (sectorRelieve) { relieveFino.retirar(); sectorRelieve = null; }
+      return;
+    }
+    if (!L.renovarDetalle(sectorRelieve, nuevo)) return;
+    pidiendoRelieve = true;
+    try {
+      const n = nuevo.celdas;
+      const d = await alturas(L.limitesDe(nuevo, lim), n);
+      if (d && d.alturas && d.alturas.length === n * n) {
+        const borde = Math.max(3, Math.round(n * 0.08));
+        const hFin = new Float32Array(n * n);
+        for (let j = 0; j < n; j++) {
+          for (let i = 0; i < n; i++) {
+            const x = nuevo.x0 + (nuevo.lado * i) / (n - 1), z = nuevo.z0 + (nuevo.lado * j) / (n - 1);
+            const general = relieveFino.alturaGeneral(x, z);
+            hFin[j * n + i] = general + (kmDeAltura(d.alturas[j * n + i] || 0) - general) * L.pesoBorde(i, j, n, borde);
+          }
+        }
+        relieveFino.poner(nuevo, n, hFin);
+        sectorRelieve = nuevo;
+      }
+    } catch (e) {
+      console.warn("Relieve fino:", e);
+    } finally {
+      pidiendoRelieve = false;
+    }
+  }
+
+  /** Altura del terreno (km de escena) en (lat, lon): la de la malla que se dibuja alli (la fina si la hay). */
   function alturaKm(lat, lon) {
-    const fx = (lon - lim.w) / (lim.e - lim.w) * (alt.ancho - 1);
-    const fy = (lim.n - lat) / (lim.n - lim.s) * (alt.alto - 1);
-    const i = Math.max(0, Math.min(alt.ancho - 2, Math.floor(fx))), j = Math.max(0, Math.min(alt.alto - 2, Math.floor(fy)));
-    const dx = Math.min(1, Math.max(0, fx - i)), dy = Math.min(1, Math.max(0, fy - j));
-    const h = (a, b) => alt.alturas[b * alt.ancho + a] || 0;
-    const v = h(i, j) * (1 - dx) * (1 - dy) + h(i + 1, j) * dx * (1 - dy) + h(i, j + 1) * (1 - dx) * dy + h(i + 1, j + 1) * dx * dy;
-    return v / 1000 * EXAGERA;
+    const q = L.proyectar(lat, lon, lim);
+    return Math.max(0, relieveFino.altura(q.x, q.z) ?? relieveFino.alturaGeneral(q.x, q.z));
   }
 
   // ---------------------------------------------------------------- unidades
@@ -970,6 +1015,8 @@ async function iniciar() {
     mar.actualizar(ahora);
     pedirDetalle(ahora);
     detalle.actualizar(dt);
+    pedirRelieve(ahora);
+    if (relieveFino.actualizar(dt)) actualizar();  // las unidades y objetivos se apoyan en el relieve nuevo
     cielo.seguir(camara);
     render.render(escena, camara);
     if (video.activo()) video.componer(ahora);

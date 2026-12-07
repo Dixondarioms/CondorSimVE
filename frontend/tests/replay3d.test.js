@@ -301,3 +301,40 @@ test("limitesDe es la inversa de proyectar", () => {
   assert.ok(Math.abs(no.x + 20) < 1e-9 && Math.abs(no.z + 10) < 1e-9);
   assert.ok(Math.abs(se.x - 30) < 1e-9 && Math.abs(se.z - 40) < 1e-9);
 });
+
+test("alturaEnGrilla da la altura exacta de los triangulos de la malla", () => {
+  // 3 x 2 vertices sobre x 0..20, z 0..10: fila de arriba (norte) 0, 10, 20; fila de abajo 30, 40, 50
+  const h = [0, 10, 20, 30, 40, 50], rect = { x0: 0, x1: 20, z0: 0, z1: 10 };
+  assert.equal(R.alturaEnGrilla(h, 3, 2, rect, 0, 0), 0);
+  assert.equal(R.alturaEnGrilla(h, 3, 2, rect, 20, 10), 50);
+  assert.equal(R.alturaEnGrilla(h, 3, 2, rect, 5, 0), 5);       // a mitad del borde norte
+  assert.equal(R.alturaEnGrilla(h, 3, 2, rect, 0, 5), 15);      // a mitad del borde oeste
+  // en la diagonal de la celda (b-d) las dos mitades coinciden
+  assert.equal(R.alturaEnGrilla(h, 3, 2, rect, 5, 5), 20);
+  assert.ok(Math.abs(R.alturaEnGrilla(h, 3, 2, rect, 4.99, 5) - R.alturaEnGrilla(h, 3, 2, rect, 5.01, 5)) < 0.1);
+  assert.equal(R.alturaEnGrilla(h, 3, 2, rect, -1, 5), null);
+});
+
+test("sector del relieve fino: dentro del area, no mas fino que los datos y solo si gana detalle", () => {
+  const area = { ancho: 1000, alto: 800 };
+  const s = R.sectorRelieve({ x: 0, z: 0 }, 20, { celdaBase: 5, celdaMin: 0.3, area });
+  assert.equal(s.lado, 50);
+  assert.equal(s.celdas, 161);
+  assert.ok(Math.abs(s.celda - 50 / 160) < 1e-9);
+  // datos de 4,8 km: pocas celdas (no inventa detalle) y, si no mejora al relieve general, nada
+  const grueso = R.sectorRelieve({ x: 0, z: 0 }, 20, { celdaBase: 40, celdaMin: 4.8, area });
+  assert.ok(grueso.celdas <= 12 && grueso.celda >= 4.8 * 0.9);
+  assert.equal(R.sectorRelieve({ x: 0, z: 0 }, 20, { celdaBase: 5, celdaMin: 4.8, area }), null);
+  // cerca del borde del area se corre hacia adentro
+  const borde = R.sectorRelieve({ x: 495, z: -399 }, 20, { celdaBase: 5, celdaMin: 0.3, area });
+  assert.equal(borde.x1, 500);
+  assert.equal(borde.z0, -400);
+  assert.equal(R.sectorRelieve({ x: 0, z: 0 }, 400, { celdaBase: 5, celdaMin: 0.3, area }), null);  // mas grande que el area
+});
+
+test("el relieve fino se funde con el general en el borde", () => {
+  assert.equal(R.pesoBorde(0, 50, 101, 8), 0);
+  assert.equal(R.pesoBorde(100, 50, 101, 8), 0);
+  assert.equal(R.pesoBorde(50, 50, 101, 8), 1);
+  assert.equal(R.pesoBorde(4, 50, 101, 8), 0.5);
+});

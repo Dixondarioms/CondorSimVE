@@ -135,6 +135,40 @@
     return Math.max(dx, dz) > actual.lado * 0.2 || r > 1.7 || r < 1 / 1.7;
   }
 
+  /** Altura (km de escena) en (x, z) de una malla de grilla regular de `ancho` x `alto` vertices sobre `rect`
+   * ({x0, x1, z0, z1}; la fila 0 al norte, en z0), triangulada como el PlaneGeometry de three.js; `hKm`: la altura de
+   * cada vertice. Es la altura exacta de lo que se dibuja (no la del promedio de la celda). null fuera del rect. */
+  function alturaEnGrilla(hKm, ancho, alto, rect, x, z) {
+    if (!(x >= rect.x0 && x <= rect.x1 && z >= rect.z0 && z <= rect.z1)) return null;
+    const fx = ((x - rect.x0) / (rect.x1 - rect.x0)) * (ancho - 1), fy = ((z - rect.z0) / (rect.z1 - rect.z0)) * (alto - 1);
+    const i = Math.min(ancho - 2, Math.floor(fx)), j = Math.min(alto - 2, Math.floor(fy));
+    const dx = fx - i, dy = fy - j;
+    const a = hKm[j * ancho + i], b = hKm[(j + 1) * ancho + i], c = hKm[(j + 1) * ancho + i + 1], d = hKm[j * ancho + i + 1];
+    // cada celda son dos triangulos: (a, b, d) arriba a la izquierda y (b, c, d) abajo a la derecha
+    return dx + dy <= 1 ? a + (d - a) * dx + (b - a) * dy : c + (b - c) * (1 - dx) + (d - c) * (1 - dy);
+  }
+
+  /** Sector con relieve fino alrededor del punto que mira la camara: un cuadrado de lado proporcional a la distancia,
+   * dentro del `area` del ejercicio ({ancho, alto} km, centrada en 0). `celdaBase`: km entre puntos del relieve
+   * general; `celdaMin`: lo mas fino que vale la pena (la celda de los datos de altura). null si no gana detalle. */
+  function sectorRelieve(centro, dist, { celdaBase, celdaMin, area, celdas = 161, factor = 2.5, minimo = 4 }) {
+    const lado = Math.max(minimo, dist * factor, celdaMin * 8);
+    if (lado > Math.min(area.ancho, area.alto) * 0.9) return null;
+    const n = Math.max(9, Math.min(celdas, Math.round(lado / celdaMin) + 1));
+    const celda = lado / (n - 1);
+    if (!(celda < celdaBase / 1.5)) return null;
+    const meter = (v, medio) => Math.max(-medio + lado / 2, Math.min(medio - lado / 2, v));
+    const cx = meter(centro.x, area.ancho / 2), cz = meter(centro.z, area.alto / 2);
+    return { x0: cx - lado / 2, x1: cx + lado / 2, z0: cz - lado / 2, z1: cz + lado / 2, lado, celdas: n, celda };
+  }
+
+  /** Peso del relieve fino en el vertice (i, j) de una grilla de n x n: 0 en el borde (alli coincide con el relieve
+   * general y no queda costura) y 1 a `k` celdas hacia adentro, con una curva suave. */
+  function pesoBorde(i, j, n, k) {
+    const t = Math.min(1, Math.min(i, j, n - 1 - i, n - 1 - j) / k);
+    return t * t * (3 - 2 * t);
+  }
+
   /** Rectangulo en km de escena ({x0, x1, z0, z1}) a lat/lon {s, w, n, e}: la inversa de proyectar. */
   function limitesDe(rect, lim) {
     const lat0 = (lim.s + lim.n) / 2, lon0 = (lim.w + lim.e) / 2;
@@ -452,7 +486,8 @@
     limites, encuadrar, ampliar, proyectar, tamanoKm, unidadesEn, regionDeFoto, zoomPara, teselas, teselasDeLaRegion, lon2x, lat2y, colorBando, KM_GRADO, NO_UNIDAD,
     tipoDisparo, vueloDisparo, puntoDisparo, cupulaDe, luzPara, minutosDe, trayectoria, misionesDe, CLASES_AA, CLASES_RADAR,
     marcasDeTiempo, rotulosTapados, agruparCombates, distanciaKm, detecciones, deteccionesDelCuadro, estadoObjetivo, calidadInicial, calidadSegun, resolucionPara, CALIDADES, cuadrosPorSegundo,
-    radioRealKm, radioVisible, leerC3d, avanceEn, mppTesela, sectorDetalle, renovarDetalle, limitesDe,
+    radioRealKm, radioVisible, leerC3d, avanceEn, mppTesela, sectorDetalle, renovarDetalle, limitesDe, alturaEnGrilla,
+    sectorRelieve, pesoBorde,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.Replay3DLogica = api;

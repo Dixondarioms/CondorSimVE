@@ -78,7 +78,7 @@ def test_endpoint_mapas_lista_las_regiones_de_mas_a_menos_detallada(api, monkeyp
         assert r.status_code == 200
         mapas = r.json()["mapas"]
         assert [m["id"] for m in mapas] == ["detalle", "continente"]
-        assert mapas[0] == {"id": "detalle", "nombre": "Detalle", "bbox": [-70.0, 5.0, -65.0, 10.0], "z": 8, "z_min": 6, "metros_por_pixel": 100, "satelite": None, "capas": []}
+        assert mapas[0] == {"id": "detalle", "nombre": "Detalle", "bbox": [-70.0, 5.0, -65.0, 10.0], "z": 8, "z_min": 6, "metros_por_pixel": 100, "satelite": None, "capas": [], "metros_alturas": None}
     assert api(None).get("/api/terreno/mapas").status_code in (401, 403)
 
 

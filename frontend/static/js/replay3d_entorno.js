@@ -2,11 +2,11 @@
  * refleja el sol y tapa los parches de distinto tono que tiene el mar en la foto satelital) y la malla del relieve,
  * tanto la del area del ejercicio como la del terreno de contexto que la rodea hasta el horizonte. */
 import * as THREE from "../vendor/three/three.module.min.js";
-import { EXAGERA } from "./replay3d_base.js";
+import { EXAGERA, L } from "./replay3d_base.js";
 
 /** Profundidad (km de escena) a la que se hunde el fondo del mar bajo el plano del agua: lo justo para que la costa
  *  quede limpia sin que el agua tape las playas. */
-const FONDO_MAR_KM = 0.06;
+export const FONDO_MAR_KM = 0.06;
 
 /** Malla del relieve con la foto encima. `alt`: {ancho, alto, alturas} (m, fila a fila de norte a sur). Lo que esta a
  *  nivel del mar se hunde un poco para que lo cubra el agua. `hueco` (opcional, en km de escena: {x0, x1, z0, z1})
@@ -162,19 +162,24 @@ export class FotoDetalle {
       detalleMapa: { value: null },
       detalleRect: { value: new THREE.Vector4(0, 0, 1, 1) },  // x0, z0, x1, z1 en km de escena
       detalleMezcla: { value: 0 },
+      // rectangulo (x0, z0, x1, z1) donde la malla general no se dibuja: alli va el relieve fino (RelieveFino)
+      relieveHueco: { value: new THREE.Vector4(0, 0, 0, 0) },
     };
     this.objetivo = 0;
   }
 
-  /** Agrega la mezcla al material (MeshStandardMaterial) de una malla de relieve. */
-  aplicarA(material) {
+  /** Agrega la mezcla al material (MeshStandardMaterial) de una malla de relieve. `hueco`: la malla general del
+   *  area, que deja de dibujarse donde esta el relieve fino. */
+  aplicarA(material, { hueco = false } = {}) {
     const u = this.uniforms;
     material.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, u);
       sh.vertexShader = "varying vec2 vPisoXZ;\n" + sh.vertexShader.replace("#include <begin_vertex>",
         "#include <begin_vertex>\n  vPisoXZ = (modelMatrix * vec4(transformed, 1.0)).xz;");
-      sh.fragmentShader = "uniform sampler2D detalleMapa; uniform vec4 detalleRect; uniform float detalleMezcla; varying vec2 vPisoXZ;\n" +
-        sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+      sh.fragmentShader = "uniform sampler2D detalleMapa; uniform vec4 detalleRect; uniform float detalleMezcla; uniform vec4 relieveHueco; varying vec2 vPisoXZ;\n" +
+        sh.fragmentShader.replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>${hueco ? `
+  if (vPisoXZ.x > relieveHueco.x && vPisoXZ.x < relieveHueco.z && vPisoXZ.y > relieveHueco.y && vPisoXZ.y < relieveHueco.w) discard;` : ""}`)
+        .replace("#include <map_fragment>", `#include <map_fragment>
   {
     vec2 uvD = (vPisoXZ - detalleRect.xy) / (detalleRect.zw - detalleRect.xy);
     // se lee siempre (fuera de un if: los mipmaps necesitan las derivadas de los pixeles vecinos)
@@ -183,7 +188,7 @@ export class FotoDetalle {
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * fotoD.rgb, detalleMezcla * borde * fotoD.a);
   }`);
     };
-    material.customProgramCacheKey = () => "foto-detalle";
+    material.customProgramCacheKey = () => (hueco ? "foto-detalle-hueco" : "foto-detalle");
     material.needsUpdate = true;
   }
 
@@ -201,5 +206,96 @@ export class FotoDetalle {
     const m = this.uniforms.detalleMezcla;
     if (!this.uniforms.detalleMapa.value) { m.value = 0; return; }
     m.value += Math.sign(this.objetivo - m.value) * Math.min(Math.abs(this.objetivo - m.value), dt * 2.5);
+  }
+}
+
+/** Relieve fino del sector que mira la camara: una malla mas densa (alturas interpoladas del servidor) en lugar de la
+ *  general, que alli no se dibuja (FotoDetalle: hueco). En el borde coincide con la general (sin costura) y al
+ *  aparecer, cambiar o irse se transforma de a poco desde lo que se veia. */
+export class RelieveFino {
+  /** `base`: {hKm, ancho, alto, rect} de la malla general; `material`: el de la malla fina (con la foto general y la
+   *  detallada); `detalle`: la FotoDetalle (su hueco). */
+  constructor(escena, base, material, detalle) {
+    Object.assign(this, { escena, base, material, detalle });
+    this.actual = null;  // {malla, rect, n, hIni, hFin, hVer, t}
+    this.saliendo = null;
+  }
+
+  /** Altura (km de escena) que se ve en (x, z) segun la malla fina, o null fuera de ella. */
+  altura(x, z) {
+    const a = this.actual;
+    return a ? L.alturaEnGrilla(a.hVer, a.n, a.n, a.rect, x, z) : null;
+  }
+
+  /** Altura de la malla general en (x, z) (en el borde del area si cae afuera). */
+  alturaGeneral(x, z) {
+    const b = this.base, r = b.rect;
+    return L.alturaEnGrilla(b.hKm, b.ancho, b.alto, r, Math.max(r.x0, Math.min(r.x1, x)), Math.max(r.z0, Math.min(r.z1, z)));
+  }
+
+  /** Pone el relieve fino de `rect` ({x0, x1, z0, z1}, n x n vertices) con las alturas finales `hFin` (km). */
+  poner(rect, n, hFin) {
+    const geo = new THREE.PlaneGeometry(rect.x1 - rect.x0, rect.z1 - rect.z0, n - 1, n - 1);
+    geo.rotateX(-Math.PI / 2);
+    geo.translate((rect.x0 + rect.x1) / 2, 0, (rect.z0 + rect.z1) / 2);
+    const pos = geo.attributes.position, uv = geo.attributes.uv, b = this.base.rect;
+    const hIni = new Float32Array(n * n);
+    for (let k = 0; k < pos.count; k++) {
+      const x = pos.getX(k), z = pos.getZ(k);
+      // la misma foto general que la malla del area (u de oeste a este, v = 1 al norte)
+      uv.setXY(k, (x - b.x0) / (b.x1 - b.x0), 1 - (z - b.z0) / (b.z1 - b.z0));
+      // parte de lo que se veia: la malla fina anterior donde la habia, si no la general
+      const h = this.altura(x, z);
+      hIni[k] = h ?? this.alturaGeneral(x, z);
+      pos.setY(k, hIni[k]);
+    }
+    geo.computeVertexNormals();
+    const malla = new THREE.Mesh(geo, this.material);
+    malla.receiveShadow = malla.castShadow = true;
+    this.escena.add(malla);
+    if (this.actual) this.quitar(this.actual);
+    if (this.saliendo) { this.quitar(this.saliendo); this.saliendo = null; }
+    this.actual = { malla, rect, n, hIni, hFin, hVer: hIni.slice(), t: 0 };
+    this.detalle.uniforms.relieveHueco.value.set(rect.x0, rect.z0, rect.x1, rect.z1);
+  }
+
+  /** Vuelve de a poco al relieve general y despues se quita. */
+  retirar() {
+    const a = this.actual;
+    if (!a) return;
+    const pos = a.malla.geometry.attributes.position;
+    const hFin = new Float32Array(a.n * a.n);
+    for (let k = 0; k < pos.count; k++) hFin[k] = this.alturaGeneral(pos.getX(k), pos.getZ(k));
+    this.saliendo = { ...a, hIni: a.hVer.slice(), hFin, t: 0 };
+    this.actual = null;
+  }
+
+  quitar(a) {
+    this.escena.remove(a.malla);
+    a.malla.geometry.dispose();
+  }
+
+  /** Avanza la transformacion (dt en segundos). Devuelve true el cuadro en que termina (las unidades se reacomodan). */
+  actualizar(dt) {
+    let termino = false;
+    for (const a of [this.actual, this.saliendo]) {
+      if (!a || a.t >= 1) continue;
+      a.t = Math.min(1, a.t + dt / 0.7);
+      const k = a.t * a.t * (3 - 2 * a.t);
+      const pos = a.malla.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        a.hVer[i] = a.hIni[i] + (a.hFin[i] - a.hIni[i]) * k;
+        pos.setY(i, a.hVer[i]);
+      }
+      pos.needsUpdate = true;
+      a.malla.geometry.computeVertexNormals();
+      if (a.t >= 1) termino = true;
+    }
+    if (this.saliendo && this.saliendo.t >= 1) {
+      this.quitar(this.saliendo);
+      this.saliendo = null;
+      if (!this.actual) this.detalle.uniforms.relieveHueco.value.set(0, 0, 0, 0);
+    }
+    return termino;
   }
 }

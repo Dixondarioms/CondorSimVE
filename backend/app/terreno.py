@@ -127,6 +127,24 @@ class Grilla:
             return None
         return float(self.elevacion[yi * ancho + xi])
 
+    def altura_suave(self, lat: float, lon: float) -> float | None:
+        """Como altura(), pero interpolada entre los centros de las cuatro celdas vecinas: para dibujar el relieve con
+        mas puntos que celdas (la vista 3D de cerca) sin que salga en escalones. None fuera de la region."""
+        if self.altura(lat, lon) is None:
+            return None
+        n, x0, y0, paso, ancho, alto = self._constantes_altura
+        lat = max(-85.0, min(85.0, lat))
+        s = math.sin(math.radians(lat))
+        fx = ((lon + 180.0) / 360.0 * n - x0) / paso - 0.5
+        fy = ((0.5 - math.log((1 + s) / (1 - s)) / (4 * math.pi)) * n - y0) / paso - 0.5
+        i, j = math.floor(fx), math.floor(fy)
+        dx, dy = fx - i, fy - j
+        e = self.elevacion
+        def h(a: int, b: int) -> float:
+            return float(e[min(alto - 1, max(0, b)) * ancho + min(ancho - 1, max(0, a))])
+        return (h(i, j) * (1 - dx) * (1 - dy) + h(i + 1, j) * dx * (1 - dy)
+                + h(i, j + 1) * (1 - dx) * dy + h(i + 1, j + 1) * dx * dy)
+
     @property
     def id(self) -> str:
         return self.meta.get("id", "venezuela")
@@ -158,7 +176,9 @@ class Grilla:
         m = self.meta
         return {"id": self.id, "nombre": m.get("nombre", self.id), "bbox": m.get("bbox"), "z": self.z,
                 "z_min": int(m.get("z_min", max(2, self.z - 4))), "metros_por_pixel": m.get("metros_por_pixel"),
-                "satelite": satelite_de(self.id), "capas": capas_de(self.id)}
+                "satelite": satelite_de(self.id), "capas": capas_de(self.id),
+                # tamano de la celda de las alturas (la vista 3D no pide el relieve mas fino que esto)
+                "metros_alturas": (m.get("metros_por_pixel") or 0) * m.get("elev_paso", 1) if self.elevacion is not None else None}
 
 
 def capas_de(id_: str) -> list[str]:
@@ -246,6 +266,14 @@ class Terreno:
         """Metros sobre el nivel del mar en (lat, lon) segun la region mas detallada con alturas que lo cubra."""
         for g in self.grillas:
             h = g.altura(lat, lon)
+            if h is not None:
+                return h
+        return None
+
+    def altura_suave(self, lat: float, lon: float) -> float | None:
+        """altura() interpolada entre celdas vecinas (Grilla.altura_suave), en la region mas detallada que lo cubra."""
+        for g in self.grillas:
+            h = g.altura_suave(lat, lon)
             if h is not None:
                 return h
         return None
