@@ -64,6 +64,8 @@ if (q.get("rotz")) modelo.rotation.z = (Number(q.get("rotz")) * Math.PI) / 180;
 if (q.get("roty")) modelo.rotation.y = (Number(q.get("roty")) * Math.PI) / 180;  // los que vienen girados en planta
 // ?pintar=1: un solo tono tambien para los glb (p. ej. para quitar escarapelas o libreas ajenas)
 if (q.get("pintar")) modelo.traverse((o) => { if (o.isMesh) o.material = pintura; });
+// ?dobles=1: caras visibles por ambos lados (modelos con partes de caras invertidas, p. ej. un ala que no se ve desde arriba)
+if (q.get("dobles")) modelo.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) m.side = THREE.DoubleSide; });
 escena.add(modelo);
 modelo.updateMatrixWorld(true);
 const caja = new THREE.Box3().setFromObject(modelo);

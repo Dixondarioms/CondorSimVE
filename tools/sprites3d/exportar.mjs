@@ -66,8 +66,14 @@ function juntar(modelo, pintura, pintarTodo) {
     const n = g.attributes.position.count;
     // los glb comprimidos guardan las posiciones en enteros normalizados (se recortarian al moverlas): primero a float
     const pos = new Float32Array(n * 3);
+    // las mallas con esqueleto (p. ej. palas de rotor animadas) van donde las ponen sus huesos, no donde quedan sin ellos
+    const huesos = o.isSkinnedMesh && o.geometry.attributes.skinIndex && o.geometry.attributes.skinWeight;
+    const v = new THREE.Vector3();
     for (let i = 0; i < n; i++) {
-      pos[i * 3] = g.attributes.position.getX(i); pos[i * 3 + 1] = g.attributes.position.getY(i); pos[i * 3 + 2] = g.attributes.position.getZ(i);
+      v.fromBufferAttribute(g.attributes.position, i);
+      // applyBoneTransform lee el esqueleto de la malla original (indexada): su numero de vertice
+      if (huesos) o.applyBoneTransform(o.geometry.index ? o.geometry.index.getX(i) : i, v);
+      pos[i * 3] = v.x; pos[i * 3 + 1] = v.y; pos[i * 3 + 2] = v.z;
     }
     const col = new Float32Array(n * 3);
     const mats = Array.isArray(o.material) ? o.material : [o.material];

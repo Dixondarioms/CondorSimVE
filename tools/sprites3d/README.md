@@ -31,6 +31,8 @@ comprimidos con meshopt), STL y OBJ. Parámetros extra del render:
 - `arriba=z`: endereza los STL de impresión 3D (Z arriba); `rotz=90`: gira los que vienen de costado; `roty=52`: endereza
   en planta los que vienen girados;
 - `color=rrggbb`: tono de los modelos sin pintura; `pintar=1`: ese tono también para un glb (quita libreas ajenas);
+- `dobles=1`: caras visibles por ambos lados, para modelos con partes de caras invertidas (un ala que desde arriba no
+  se ve); la vista 3D ya dibuja todos los modelos así;
 - `marco=auto`: el cuadro justo para que el modelo quepa en cualquier rumbo (el título de la página dice cuál fue).
 
 Los parámetros, autor, licencia y origen de cada modelo están en `modelos.json`; los modelos descargados quedan fuera

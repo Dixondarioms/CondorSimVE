@@ -9,7 +9,10 @@ import { L } from "./replay3d_base.js";
 /** Modelos 3D reales que hay en static/modelos3d (ids de las imagenes del mapa: Modelo3d.spritePara). */
 export const MODELOS_3D = ["a29", "at27", "k8", "f22", "fa18", "f35", "mi17", "mi24", "ah64", "mq1", "shahed136", "e2", "b737",
   "su30", "f16", "y8", "c130", "uh60", "mq9", "mi26", "f15", "ch47", "kc135", "e3", "b52", "c17", "a10", "mig29",
-  "su25", "tb2", "rq4", "mohajer6"];
+  "su25", "tb2", "rq4", "mohajer6", "kfir", "a37", "sf260", "c212", "bell212", "uh1y", "mig21", "mig23", "mirage2000",
+  "mirage_f1", "f5e", "gripen", "rafale", "typhoon", "su57", "su24", "f14a", "f4e", "tornado", "av8b", "super_etendard", "l39",
+  "hawk", "j10c", "tu95", "tu160", "tu22m3", "b1b", "b2", "il76", "a400m", "y20", "e7", "a330mrtt", "p3c", "ka52", "mi28",
+  "tiger", "nh90", "mv22", "akinci"];
 
 /** Trae los modelos reales que usan estas unidades (Map id -> datos de Replay3DLogica.leerC3d). Los que fallan
  * quedan con su miniatura de siempre. */
@@ -111,7 +114,9 @@ export function crearMallas(escala, modelos = new Map()) {
     if (real && modelos.has(real)) {
       // pintura del modelo con un toque del color del bando (de lejos se distingue quien es quien)
       const color = L.colorBando(u.bando);
-      const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.25, emissive: color, emissiveIntensity: 0.08 });
+      // por ambos lados: algunos modelos traen caras invertidas (un ala que desde arriba no se veria)
+      const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.25, emissive: color, emissiveIntensity: 0.08,
+        side: THREE.DoubleSide });
       const gr = geometriaReal(real);
       const malla = new THREE.Mesh(gr.g, mat);
       malla.castShadow = true;

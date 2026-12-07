@@ -300,5 +300,341 @@
   "origen": "https://sketchfab.com/3d-models/454fa50f1c95418ca25e54d44148bb33",
   "parametros": "&nariz=+z&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
   "largo_real": 5.7
+ },
+ "kfir": {
+  "modelo": "Colombian Kfir C.10",
+  "autor": "42manako",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/7035bc90046f41f49a474d215f619c69",
+  "parametros": "&nariz=+z&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 15.65
+ },
+ "a37": {
+  "modelo": "Cessna A-37B",
+  "autor": "42manako",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/79f2a4e1a1a1414db6a6cd32a836be01",
+  "parametros": "&nariz=-x&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 8.62
+ },
+ "sf260": {
+  "modelo": "SIAI-Marchetti SF.260",
+  "autor": "helijah",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/7d4e31ca4e3d41df938e8a6c20710b14",
+  "parametros": "&nariz=-x&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 7.1
+ },
+ "c212": {
+  "modelo": "Casa C 212 Aviocar",
+  "autor": "helijah",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/2364de016cd34129a008c02918b667dc",
+  "parametros": "&nariz=-x&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 15.2
+ },
+ "bell212": {
+  "modelo": "Bell 212 Helicopter",
+  "autor": "Mamad.Taheri",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/ef8fe75ae5f24975a13985fde96c07c0",
+  "parametros": "&roty=-23&nariz=+z&pintar=1&color=6b7558&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 14.0,
+  "nota_3d": "largo de la punta de una pala (sobre la nariz) a la cola"
+ },
+ "uh1y": {
+  "modelo": "USMC UH-1Y Venom",
+  "autor": "42manako",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/6a3faf6814244239929097cbebdedfe8",
+  "parametros": "&nariz=-z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 17.8,
+  "nota_3d": "largo con los rotores"
+ },
+ "mig21": {
+  "modelo": "Indian MiG-21 Bison",
+  "autor": "42manako",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/dfa91ea83d484fd2b8d52034b582cc00",
+  "parametros": "&nariz=+z&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 15.76,
+  "nota_3d": "con la sonda de la nariz"
+ },
+ "mig23": {
+  "modelo": "Mig23",
+  "autor": "manilov.ap",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/cfd1f4a833434061b9f25f718fe0667a",
+  "parametros": "&roty=50&nariz=+z&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 16.7
+ },
+ "mirage2000": {
+  "modelo": "Mirage2000",
+  "autor": "manilov.ap",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/3efefc5b6230418eb5d39a4afcb95657",
+  "parametros": "&roty=51&nariz=+z&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 14.36
+ },
+ "mirage_f1": {
+  "modelo": "Dassault Mirage F1",
+  "autor": "civorsky",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/9f7ea1b8ca934986833ab8f265f4b661",
+  "parametros": "&nariz=+z&dobles=1&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 15.3
+ },
+ "f5e": {
+  "modelo": "F5",
+  "autor": "manilov.ap",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/8089d66a8a8748b2a4b049b3c06f6a02",
+  "parametros": "&roty=58&nariz=+z&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 14.45
+ },
+ "gripen": {
+  "modelo": "JAS39 Gripen",
+  "autor": "helijah",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/a2b70c2f92af45d18d95f02b60621dbf",
+  "parametros": "&nariz=-x&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 14.1
+ },
+ "rafale": {
+  "modelo": "Dassault Rafale",
+  "autor": "andertan",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/fabb8472bc2e413282c80406b13ff1a7",
+  "parametros": "&nariz=-x&dobles=1&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 15.27
+ },
+ "typhoon": {
+  "modelo": "Eurofighter Typhoon EF-2000",
+  "autor": "andertan",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/84c33660f1824d14babc9267967af865",
+  "parametros": "&nariz=+x&dobles=1&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 15.96
+ },
+ "su57": {
+  "modelo": "Sukhoi Su-57 \"Felon\"",
+  "autor": "andertan",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/09d546b4355c4fa6882ca46e05069bee",
+  "parametros": "&nariz=-x&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 20.1
+ },
+ "su24": {
+  "modelo": "Su24",
+  "autor": "manilov.ap",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/3439ae4000df438894a44127ebda538c",
+  "parametros": "&roty=-58&nariz=-z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 22.67
+ },
+ "f14a": {
+  "modelo": "F-14 Tomcat Top Gun (Gear UP)",
+  "autor": "dwsd",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/9d2d0c87539046aa8c2198fcc47cdcf8",
+  "parametros": "&nariz=+x&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 19.1
+ },
+ "f4e": {
+  "modelo": "F4",
+  "autor": "manilov.ap",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/f7d8189af9fb40db9b4968830aabe29e",
+  "parametros": "&roty=51&nariz=+z&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 19.2
+ },
+ "tornado": {
+  "modelo": "Tornado",
+  "autor": "manilov.ap",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/9fd925dabddc4c1998b7c3df5ac47bf8",
+  "parametros": "&roty=48&nariz=+z&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 16.72
+ },
+ "av8b": {
+  "modelo": "AV-8B Harrier II",
+  "autor": "42manako",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/8482e199f18b44f3bede5a5806aa1cb1",
+  "parametros": "&nariz=+z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 14.12
+ },
+ "super_etendard": {
+  "modelo": "super-etendard",
+  "autor": "helijah",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/3589004316f54dba90ed7f34455eeeb2",
+  "parametros": "&nariz=-x&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 14.31
+ },
+ "l39": {
+  "modelo": "L39",
+  "autor": "manilov.ap",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/4b37b2b4ae9e40ac9a6fb876e2142672",
+  "parametros": "&nariz=-z&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 12.13
+ },
+ "hawk": {
+  "modelo": "T45",
+  "autor": "manilov.ap",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/cce874fc92f947b5adaa44158525facf",
+  "parametros": "&roty=25.6&nariz=-x&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 11.99,
+  "nota_3d": "es el T-45 Goshawk, version naval del Hawk"
+ },
+ "j10c": {
+  "modelo": "Chengdu J-10S",
+  "autor": "MirzaArrafiERV_45",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/aa7c517fbded47439a526cafb78b4618",
+  "parametros": "&nariz=-z&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 16.9
+ },
+ "tu95": {
+  "modelo": "Tupolev Tu-95 \"Bear\"",
+  "autor": "helijah",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/c0f87ce4c461451a96e9d0a0990831b3",
+  "parametros": "&nariz=-x&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 46.2
+ },
+ "tu160": {
+  "modelo": "Tupolev TU-160",
+  "autor": "ioai25312",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/d3af9e67f8024dcc9b23a3e91d492e40",
+  "parametros": "&nariz=+z&dobles=1&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 54.1
+ },
+ "tu22m3": {
+  "modelo": "Tupolev Tu-22M3 Strategic Bomber",
+  "autor": "MirzaArrafiERV_45",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/0778970b6d82471c9431d29ba817a7a0",
+  "parametros": "&nariz=+z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 42.46
+ },
+ "b1b": {
+  "modelo": "B1",
+  "autor": "manilov.ap",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/59371234237e496da0f67cfcdc3acb20",
+  "parametros": "&nariz=-z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 44.5
+ },
+ "b2": {
+  "modelo": "B2",
+  "autor": "manilov.ap",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/a9be2ca923aa44809194613209810d06",
+  "parametros": "&roty=12&nariz=-x&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 21.0
+ },
+ "il76": {
+  "modelo": "Ilyushin Il-76",
+  "autor": "helijah",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/ab71a5f790f940798cc755246a7a8a7f",
+  "parametros": "&nariz=-x&dobles=1&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 46.59
+ },
+ "a400m": {
+  "modelo": "Airbus A400M Atlas",
+  "autor": "Spark_Customs",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/3469fd009fc548f5a4e89b9da87325e3",
+  "parametros": "&nariz=+z&dobles=1&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 45.1
+ },
+ "y20": {
+  "modelo": "Xi'an Y-20",
+  "autor": "42manako",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/1df63a1d32cc4e9289c63c8b8c735d28",
+  "parametros": "&nariz=-z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 47.0
+ },
+ "e7": {
+  "modelo": "Boeing E-7 Wedgetail AEW&C",
+  "autor": "MirzaArrafiERV_45",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/4fe7519b19324d0bb4817dda7581afb2",
+  "parametros": "&nariz=-z&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 33.6
+ },
+ "a330mrtt": {
+  "modelo": "Airbus A330 MRTT",
+  "autor": "MirzaArrafiERV_45",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/7c9813a7ba594fc8b466b5d1d65c06e4",
+  "parametros": "&nariz=-z&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 58.8
+ },
+ "p3c": {
+  "modelo": "Lockheed P-3 Orion VP-11",
+  "autor": "MirzaArrafiERV_45",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/66f5f500267e43cbaee979abe76b1407",
+  "parametros": "&nariz=-z&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 35.61
+ },
+ "ka52": {
+  "modelo": "Russian Ka-52 Alligator",
+  "autor": "42manako",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/9b31733ceed24be49b2f621487b35ea9",
+  "parametros": "&nariz=+z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 15.4,
+  "nota_3d": "largo con los rotores"
+ },
+ "mi28": {
+  "modelo": "Mi-28N Havoc",
+  "autor": "rukh3d",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/3e80c95bbadf46abbafba9d9a08afc68",
+  "parametros": "&nariz=+z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 19.5,
+  "nota_3d": "largo con los rotores"
+ },
+ "tiger": {
+  "modelo": "Eurocopter Tiger Attack Helicopter",
+  "autor": "MirzaArrafiERV_45",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/a8ae9b61995a49a1a2fa2de57e8ce4ef",
+  "parametros": "&nariz=-z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 14.1,
+  "nota_3d": "las palas no pasan del fuselaje: largo del fuselaje"
+ },
+ "nh90": {
+  "modelo": "nh90",
+  "autor": "davidmarton1987",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/ab261bf86f604c79b6a65912170bf13f",
+  "parametros": "&nariz=-z&pintar=1&color=6b7558&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 19.6,
+  "nota_3d": "largo con los rotores"
+ },
+ "mv22": {
+  "modelo": "Bell Boeing V-22 Osprey",
+  "autor": "MirzaArrafiERV_45",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/cf00a682505f479a903e9600cce051f7",
+  "parametros": "&nariz=-z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 17.5
+ },
+ "akinci": {
+  "modelo": "Bayraktar Akinci",
+  "autor": "Kellot",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/6888b15081a8436f83baf35f5e0d50ed",
+  "parametros": "&nariz=+z&dobles=1&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 12.2
  }
 }
