@@ -96,6 +96,45 @@ la librea original. Cómo se renderizó cada uno: `tools/sprites3d/modelos.json`
 | `nh90_*.png` | NH90 | nh90 | davidmarton1987 | CC BY 4.0 | https://sketchfab.com/3d-models/ab261bf86f604c79b6a65912170bf13f |
 | `mv22_*.png` | V-22 Osprey | Bell Boeing V-22 Osprey | MirzaArrafiERV_45 | CC BY 4.0 | https://sketchfab.com/3d-models/cf00a682505f479a903e9600cce051f7 |
 | `akinci_*.png` | Akıncı | Bayraktar Akinci | Kellot | CC BY 4.0 | https://sketchfab.com/3d-models/6888b15081a8436f83baf35f5e0d50ed |
+| `mig25_*.png` | MiG-25 | Mig25 | manilov.ap | CC BY 4.0 | https://sketchfab.com/3d-models/afe67617c5294dce9056106a22f640ff |
+| `mig31_*.png` | MiG-31 | Mig31 | manilov.ap | CC BY 4.0 | https://sketchfab.com/3d-models/61911bc14a1445359e2f1847717b4bb6 |
+| `j7_*.png` | J-7 | Pakistani J-7 | 42manako | CC BY 4.0 | https://sketchfab.com/3d-models/ad16d1abb08245f1845de589aa8bec5a |
+| `j20_*.png` | J-20 | Chinese Chengdu J-20 | 42manako | CC BY 4.0 | https://sketchfab.com/3d-models/b9e81062c94545ffb0232d3ac6b7adc5 |
+| `tejas_*.png` | Tejas | HAL Tejas | dimal965 | CC BY 4.0 | https://sketchfab.com/3d-models/fd95c85e2452490cbe32f80175498441 |
+| `f2_*.png` | F-2 | F-2 VIPER ZERO | mymeria | CC BY 4.0 | https://sketchfab.com/3d-models/9d2a58aede43413c8b51273f45201934 |
+| `fa50_*.png` | FA-50 | Fa-50_sk | elarad | CC BY 4.0 | https://sketchfab.com/3d-models/026f4759765d44fea875def97d077c7a |
+| `yak130_*.png` | Yak-130, M-346 y L-15 | Vietnam People Air Forces - Yak-130 | U.SSCIFI | CC BY 4.0 | https://sketchfab.com/3d-models/e94ec7950d4b4d378dbde1ae988f0914 |
+| `f111f_*.png` | F-111F y EF-111A | F111 | manilov.ap | CC BY 4.0 | https://sketchfab.com/3d-models/00e9e6b9dbc34dc1ae691529688ab000 |
+| `f117a_*.png` | F-117A | Lockheed F-117A Nighthawk Stealth Bomber | MirzaArrafiERV_45 | CC BY 4.0 | https://sketchfab.com/3d-models/037698ed02624d45b5ba5cd774d54b68 |
+| `ea6b_*.png` | EA-6B y A-6E | Ea6 | manilov.ap | CC BY 4.0 | https://sketchfab.com/3d-models/2b121bdd0edc468db67f161b840451c6 |
+| `mb339_*.png` | MB-339 | Aermacchi MB 339 | helijah | CC BY 4.0 | https://sketchfab.com/3d-models/ab6694051fd04111a1b578b43909e604 |
+| `pc7_*.png` | PC-7, PC-9, T-6, KT-1 y PC-21 | Pilatus PC-7 Mk I | helijah | CC BY 4.0 | https://sketchfab.com/3d-models/b13c98ceef134febac09dacc51c005f7 |
+| `t38_*.png` | T-38 | Northrop T-38 Talon | helijah | CC BY 4.0 | https://sketchfab.com/3d-models/d5d22b4b37944f0e9bb1e77ede028f2f |
+| `h6k_*.png` | H-6K (es el Tu-16) | Tu16 | manilov.ap | CC BY 4.0 | https://sketchfab.com/3d-models/9c4ee54ca28e44d7a4604be112acab9f |
+| `il38_*.png` | Il-38N | Ilyushin IL-38 (May) | hrd4588 | CC BY 4.0 | https://sketchfab.com/3d-models/41853c1718d54e94973d8c51958d0b9f |
+| `c390_*.png` | C-390 | Embraer KC-390 "Millennium" | ioai25312 | CC BY 4.0 | https://sketchfab.com/3d-models/ed745ffba2fe45b796cbc833116e3adc |
+| `an26_*.png` | An-26 y An-32 | Antonov An-26 - full interior | 42manako | CC BY 4.0 | https://sketchfab.com/3d-models/df3d6b1359144a459d170abef262211d |
+| `an124_*.png` | An-124 | An124 | manilov.ap | CC BY 4.0 | https://sketchfab.com/3d-models/408cdd130fdd46d3b0f396e94ef41c35 |
+| `c5m_*.png` | C-5M (es el C-5) | C5 | manilov.ap | CC BY 4.0 | https://sketchfab.com/3d-models/056cfd8c9b984719b1f96fd7829c981d |
+| `dhc6_*.png` | Twin Otter | Twin Otter | DutchDemon12 | CC BY 4.0 | https://sketchfab.com/3d-models/62272b3249514ac79ea73a1748ef694f |
+| `a50u_*.png` | A-50U (es el A-50) | Beriev A50 | MaX3Dd | CC BY 4.0 | https://sketchfab.com/3d-models/e0a7e6d5dfe54ce986870103fb9916c0 |
+| `sa227_*.png` | Metro ELINT | Fairchild Swearingen Metroliner | helijah | CC BY 4.0 | https://sketchfab.com/3d-models/eb8574a0debb4a6b8b18774abf2a6328 |
+| `p1_*.png` | P-1 | Kawasaki P-1 | hrd4588 | CC BY 4.0 | https://sketchfab.com/3d-models/8a869980e8e941d39338592d75be2e7f |
+| `as332_*.png` | Super Puma, Cougar y H225M (es el Puma) | Westland SA330E Puma HC.1 | mgg8 | CC0 | https://sketchfab.com/3d-models/99d0500fe9b94cbb8ab1896f19d77a76 |
+| `ah1z_*.png` | AH-1Z y AH-1W | AH-1Z Viper Attack Helicopter – Military Gunship | DevPoly3D | CC BY 4.0 | https://sketchfab.com/3d-models/5dcf02be61c44d6badfca44f71765958 |
+| `aw101_*.png` | AW101 | Agusta Westland Merlin AW101 | cloudhub | CC BY 4.0 | https://sketchfab.com/3d-models/10ce28cff53d40d5b7feb9a017a02806 |
+| `aw139_*.png` | AW139 y AW109 | Aw139 Chopper | Bannerz | CC BY 4.0 | https://sketchfab.com/3d-models/e023735d15b445f0a0b7b250176f894a |
+| `orlan10_*.png` | Orlan-10 | Orlan-10 | flightclubua | CC BY 4.0 | https://sketchfab.com/3d-models/e2efb223c1814b7291818a9a7b4e80c5 |
+| `ka27_*.png` | Ka-27 | Ka27 | manilov.ap | CC BY 4.0 | https://sketchfab.com/3d-models/7fe5deb6632344d6a01b22b0cb3fc412 |
+| `harop_*.png` | Harop | Israeli IAI UAV Harop | flightclubua | CC BY 4.0 | https://sketchfab.com/3d-models/de1e70c0ec6245d58fb4837c9ade2dee |
+| `lancet3_*.png` | Lancet | ZALA LANCET | RotodrelloCompamy | CC BY 4.0 | https://sketchfab.com/3d-models/d8a934c43fd34f9c873ed54c296e2939 |
+| `a320neo_*.png` | A320neo | Airbus A320 S7 Airlines | tnikita | CC BY 4.0 | https://sketchfab.com/3d-models/3ddd1bb9dd5e4d1eb7c6e082e5e75178 |
+| `a340_*.png` | A340 | plane a340 | tnikita | CC BY 4.0 | https://sketchfab.com/3d-models/d3ad0996a8564a94a24ee4b3528b554b |
+| `a350_*.png` | A350 | A350 | manilov.ap | CC BY 4.0 | https://sketchfab.com/3d-models/cdeb75381f434353b0cbe00c9244556e |
+| `b777_*.png` | 777 y 787 | boeing 777 aeroflot | tnikita | CC BY 4.0 | https://sketchfab.com/3d-models/32c3ca1705bc4c05b5ea3b9052241491 |
+| `atr72_*.png` | ATR 72 y ATR 72MP | ATR 72 - 600 | sofyankurniawan | CC BY 4.0 | https://sketchfab.com/3d-models/1e1a7186f7444d288675262fcee44744 |
+| `b747f_*.png` | 747-8F (es el 747-8i) | Boeing 747-8i | jsong.js.us | CC BY 4.0 | https://sketchfab.com/3d-models/cd1977bedc32412fa1ce2cda23520b84 |
+| `q400_*.png` | Dash 8-400 | Bombardier Dash Q400 - Qantas Link | sofyankurniawan | CC BY 4.0 | https://sketchfab.com/3d-models/5b13a73be7d74161a3a9f9ce982a8345 |
 | `bmp3_*.png` | Blindados sin modelo propio | BMP-3 IFV (1/100) | thommo1137 | CC BY 4.0 | https://www.thingiverse.com/thing:4087551 (copia: https://archive.org/details/thingiverse-4087551) |
 | `2s19_*.png` | 2S19 Msta-S y artillería sin modelo propio | 2S19 MSTA SP Artillery | cpangracs | CC BY 4.0 | https://www.thingiverse.com/thing:4674581 (copia: https://archive.org/details/thingiverse-4674581) |
 | `ural4320_*.png` | Convoyes (transporte) | Ural 4320 Truck (1/285) | Pfelpensson | CC BY 4.0 | https://www.thingiverse.com/thing:4597363 (copia: https://archive.org/details/thingiverse-4597363) |
@@ -111,7 +150,9 @@ Los archivos `frontend/static/modelos3d/<id>.c3d` (a29, at27, k8, f22, fa18, f35
 e2, b737, su30, f16, y8, c130, uh60, mq9, mi26, f15, ch47, kc135, e3, b52, c17, a10, mig29, su25, tb2, rq4, mohajer6,
 kfir, a37, sf260, c212, bell212, uh1y, mig21, mig23, mirage2000, mirage_f1, f5e, gripen, rafale, typhoon, su57, su24,
 f14a, f4e, tornado, av8b, super_etendard, l39, hawk, j10c, tu95, tu160, tu22m3, b1b, b2, il76, a400m, y20, e7, a330mrtt,
-p3c, ka52, mi28, tiger, nh90, mv22 y akinci)
+p3c, ka52, mi28, tiger, nh90, mv22, akinci, mig25, mig31, j7, j20, tejas, f2, fa50, yak130, f111f,
+f117a, ea6b, mb339, pc7, t38, h6k, il38, c390, an26, an124, c5m, dhc6, a50u, sa227, p1, as332, ah1z, aw101, aw139,
+orlan10, ka27, harop, lancet3, a320neo, a340, a350, b777, atr72, b747f y q400)
 son **versiones simplificadas** (unos 5.000 triángulos, a su tamaño real) de los mismos modelos de la tabla de arriba,
 con el mismo autor y licencia. Se hicieron con `tools/sprites3d/exportar.html`. Al Mi-17 le faltan las palas del rotor
 principal (así viene el modelo original).

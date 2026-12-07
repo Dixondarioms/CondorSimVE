@@ -636,5 +636,326 @@
   "origen": "https://sketchfab.com/3d-models/6888b15081a8436f83baf35f5e0d50ed",
   "parametros": "&nariz=+z&dobles=1&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
   "largo_real": 12.2
+ },
+ "mig25": {
+  "modelo": "Mig25",
+  "autor": "manilov.ap",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/afe67617c5294dce9056106a22f640ff",
+  "parametros": "&roty=52&nariz=+z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 19.75
+ },
+ "mig31": {
+  "modelo": "Mig31",
+  "autor": "manilov.ap",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/61911bc14a1445359e2f1847717b4bb6",
+  "parametros": "&roty=64&nariz=+z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 22.69
+ },
+ "j7": {
+  "modelo": "Pakistani J-7",
+  "autor": "42manako",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/ad16d1abb08245f1845de589aa8bec5a",
+  "parametros": "&nariz=+z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 14.89
+ },
+ "j20": {
+  "modelo": "Chinese Chengdu J-20",
+  "autor": "42manako",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/b9e81062c94545ffb0232d3ac6b7adc5",
+  "parametros": "&nariz=-z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 20.4
+ },
+ "tejas": {
+  "modelo": "HAL Tejas",
+  "autor": "dimal965",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/fd95c85e2452490cbe32f80175498441",
+  "parametros": "&nariz=+z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 13.2
+ },
+ "f2": {
+  "modelo": "F-2 VIPER ZERO",
+  "autor": "mymeria",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/9d2a58aede43413c8b51273f45201934",
+  "parametros": "&nariz=+z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 15.52
+ },
+ "fa50": {
+  "modelo": "Fa-50_sk",
+  "autor": "elarad",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/026f4759765d44fea875def97d077c7a",
+  "parametros": "&nariz=-z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 13.14
+ },
+ "yak130": {
+  "modelo": "Vietnam People Air Forces - Yak-130",
+  "autor": "U.SSCIFI",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/e94ec7950d4b4d378dbde1ae988f0914",
+  "parametros": "&nariz=-z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 11.49
+ },
+ "f111f": {
+  "modelo": "F111",
+  "autor": "manilov.ap",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/00e9e6b9dbc34dc1ae691529688ab000",
+  "parametros": "&roty=51&nariz=+z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 22.4
+ },
+ "f117a": {
+  "modelo": "Lockheed F-117A Nighthawk Stealth Bomber",
+  "autor": "MirzaArrafiERV_45",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/037698ed02624d45b5ba5cd774d54b68",
+  "parametros": "&nariz=+z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 20.09
+ },
+ "ea6b": {
+  "modelo": "Ea6",
+  "autor": "manilov.ap",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/2b121bdd0edc468db67f161b840451c6",
+  "parametros": "&roty=62&nariz=+z&dobles=1&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 17.98
+ },
+ "mb339": {
+  "modelo": "Aermacchi MB 339",
+  "autor": "helijah",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/ab6694051fd04111a1b578b43909e604",
+  "parametros": "&nariz=-x&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 10.97
+ },
+ "pc7": {
+  "modelo": "Pilatus PC-7 Mk I",
+  "autor": "helijah",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/b13c98ceef134febac09dacc51c005f7",
+  "parametros": "&nariz=-x&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 9.78
+ },
+ "t38": {
+  "modelo": "Northrop T-38 Talon",
+  "autor": "helijah",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/d5d22b4b37944f0e9bb1e77ede028f2f",
+  "parametros": "&nariz=-x&dobles=1&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 14.14
+ },
+ "h6k": {
+  "modelo": "Tu16",
+  "autor": "manilov.ap",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/9c4ee54ca28e44d7a4604be112acab9f",
+  "parametros": "&roty=15&nariz=-x&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 34.8,
+  "nota_3d": "es el Tu-16, del que sale el H-6K chino"
+ },
+ "il38": {
+  "modelo": "Ilyushin IL-38 (May)",
+  "autor": "hrd4588",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/41853c1718d54e94973d8c51958d0b9f",
+  "parametros": "&nariz=+z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 40.19
+ },
+ "c390": {
+  "modelo": "Embraer KC-390 \"Millennium\"",
+  "autor": "ioai25312",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/ed745ffba2fe45b796cbc833116e3adc",
+  "parametros": "&nariz=-z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 35.2
+ },
+ "an26": {
+  "modelo": "Antonov An-26 - full interior",
+  "autor": "42manako",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/df3d6b1359144a459d170abef262211d",
+  "parametros": "&nariz=-z&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 23.8
+ },
+ "an124": {
+  "modelo": "An124",
+  "autor": "manilov.ap",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/408cdd130fdd46d3b0f396e94ef41c35",
+  "parametros": "&nariz=+z&dobles=1&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 69.1
+ },
+ "c5m": {
+  "modelo": "C5",
+  "autor": "manilov.ap",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/056cfd8c9b984719b1f96fd7829c981d",
+  "parametros": "&roty=51&nariz=+z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 75.31,
+  "nota_3d": "es el C-5 Galaxy"
+ },
+ "dhc6": {
+  "modelo": "Twin Otter",
+  "autor": "DutchDemon12",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/62272b3249514ac79ea73a1748ef694f",
+  "parametros": "&arriba=z&roty=180&nariz=-z&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 15.77
+ },
+ "a50u": {
+  "modelo": "Beriev A50",
+  "autor": "MaX3Dd",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/e0a7e6d5dfe54ce986870103fb9916c0",
+  "parametros": "&nariz=+z&dobles=1&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 49.59,
+  "nota_3d": "es el A-50"
+ },
+ "sa227": {
+  "modelo": "Fairchild Swearingen Metroliner",
+  "autor": "helijah",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/eb8574a0debb4a6b8b18774abf2a6328",
+  "parametros": "&nariz=-x&dobles=1&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 18.09
+ },
+ "p1": {
+  "modelo": "Kawasaki P-1",
+  "autor": "hrd4588",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/8a869980e8e941d39338592d75be2e7f",
+  "parametros": "&nariz=+x&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 38.0
+ },
+ "as332": {
+  "modelo": "Westland SA330E Puma HC.1",
+  "autor": "mgg8",
+  "licencia": "CC0",
+  "origen": "https://sketchfab.com/3d-models/99d0500fe9b94cbb8ab1896f19d77a76",
+  "parametros": "&nariz=+z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 16.2,
+  "nota_3d": "es el Puma, antecesor del Super Puma (casi igual visto desde arriba)"
+ },
+ "ah1z": {
+  "modelo": "AH-1Z Viper Attack Helicopter – Military Gunship",
+  "autor": "DevPoly3D",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/5dcf02be61c44d6badfca44f71765958",
+  "parametros": "&nariz=+z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 13.6,
+  "nota_3d": "largo con los rotores"
+ },
+ "aw101": {
+  "modelo": "Agusta Westland Merlin AW101",
+  "autor": "cloudhub",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/10ce28cff53d40d5b7feb9a017a02806",
+  "parametros": "&nariz=-z&dobles=1&pintar=1&color=6b7558&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 22.0,
+  "nota_3d": "largo con los rotores"
+ },
+ "aw139": {
+  "modelo": "Aw139 Chopper",
+  "autor": "Bannerz",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/e023735d15b445f0a0b7b250176f894a",
+  "parametros": "&nariz=+z&dobles=1&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 16.6,
+  "nota_3d": "largo con los rotores"
+ },
+ "orlan10": {
+  "modelo": "Orlan-10",
+  "autor": "flightclubua",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/e2efb223c1814b7291818a9a7b4e80c5",
+  "parametros": "&nariz=+z&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 1.8
+ },
+ "ka27": {
+  "modelo": "Ka27",
+  "autor": "manilov.ap",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/7fe5deb6632344d6a01b22b0cb3fc412",
+  "parametros": "&roty=56&nariz=+z&dobles=1&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 15.9,
+  "nota_3d": "largo con los rotores"
+ },
+ "harop": {
+  "modelo": "Israeli IAI UAV Harop",
+  "autor": "flightclubua",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/de1e70c0ec6245d58fb4837c9ade2dee",
+  "parametros": "&nariz=+z&dobles=1&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 2.5
+ },
+ "lancet3": {
+  "modelo": "ZALA LANCET",
+  "autor": "RotodrelloCompamy",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/d8a934c43fd34f9c873ed54c296e2939",
+  "parametros": "&nariz=-x&dobles=1&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 1.65
+ },
+ "a320neo": {
+  "modelo": "Airbus A320 S7 Airlines",
+  "autor": "tnikita",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/3ddd1bb9dd5e4d1eb7c6e082e5e75178",
+  "parametros": "&nariz=+z&dobles=1&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 37.57
+ },
+ "a340": {
+  "modelo": "plane a340",
+  "autor": "tnikita",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/d3ad0996a8564a94a24ee4b3528b554b",
+  "parametros": "&nariz=+x&dobles=1&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 63.69
+ },
+ "a350": {
+  "modelo": "A350",
+  "autor": "manilov.ap",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/cdeb75381f434353b0cbe00c9244556e",
+  "parametros": "&nariz=+z&dobles=1&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 66.8
+ },
+ "b777": {
+  "modelo": "boeing 777 aeroflot",
+  "autor": "tnikita",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/32c3ca1705bc4c05b5ea3b9052241491",
+  "parametros": "&nariz=+z&dobles=1&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 73.9
+ },
+ "atr72": {
+  "modelo": "ATR 72 - 600",
+  "autor": "sofyankurniawan",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/1e1a7186f7444d288675262fcee44744",
+  "parametros": "&nariz=+z&dobles=1&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 27.17
+ },
+ "b747f": {
+  "modelo": "Boeing 747-8i",
+  "autor": "jsong.js.us",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/cd1977bedc32412fa1ce2cda23520b84",
+  "parametros": "&nariz=+x&dobles=1&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 76.3,
+  "nota_3d": "es el 747-8i de pasajeros; desde arriba casi igual al 747-8F"
+ },
+ "q400": {
+  "modelo": "Bombardier Dash Q400 - Qantas Link",
+  "autor": "sofyankurniawan",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/5b13a73be7d74161a3a9f9ce982a8345",
+  "parametros": "&nariz=+z&dobles=1&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 32.8
  }
 }

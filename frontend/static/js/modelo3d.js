@@ -438,7 +438,7 @@
     // `modelos`: tambien los de la misma familia (mismo avion o casi igual visto desde arriba): asi mas unidades
     // muestran el modelo 3D real en lugar de la malla generica
     f16: { marco: 11.07, modelos: ["f16_b70", "f16a"] },
-    su30: { marco: 15.44, modelos: ["su27", "su30mki", "su33", "su35", "j11b", "j15", "j16"] },  // la familia Flanker
+    su30: { marco: 15.44, modelos: ["su27", "su30mki", "su33", "su35", "j11b", "j15", "j16", "su34"] },  // la familia Flanker
     // modelos 3D con licencia libre (frontend/static/aeronaves/CREDITOS.md, tools/sprites3d/modelos.json)
     a29: { marco: 7.8, tam: 0.95 },
     at27: { marco: 9.15, tam: 0.95 },
@@ -450,24 +450,24 @@
     mi24: { marco: 7.96, tam: 1, modelos: ["helo_ataque", "mi24v"] },
     ah64: { marco: 7.43, tam: 1, modelos: ["ah64e", "ah64a"] },
     mq1: { marco: 11.96, tam: 0.9, modelos: ["mq1c"] },
-    shahed136: { marco: 9.22, tam: 0.62 },
+    shahed136: { marco: 9.22, tam: 0.62, modelos: ["lucas"] },  // el LUCAS es una copia del Shahed-136
     e2: { marco: 9.65, tam: 1.3, modelos: ["e2d", "e2c"] },
     b737: { marco: 8.39, tam: 1.6, modelos: ["b737ng", "b737max", "p8a"], clases: ["cisterna"] },  // el P-8 es un 737
-    y8: { marco: 8.76, tam: 1.5, modelos: ["y8w", "y9", "an12"] },  // el Y-8 es un An-12 chino
-    c130: { marco: 10.13, tam: 1.45, modelos: ["c130h", "c130j", "kc130j"] },
+    y8: { marco: 8.76, tam: 1.5, modelos: ["y8w", "y9", "an12", "kj500"] },  // el Y-8 es un An-12 chino
+    c130: { marco: 10.13, tam: 1.45, modelos: ["c130h", "c130j", "kc130j", "ec130h"] },
     uh60: { marco: 7.4, tam: 1, modelos: ["uh60l", "mh60m", "mh60dap", "mh60r"] },
-    mq9: { marco: 10.98, tam: 0.95 },
+    mq9: { marco: 10.98, tam: 0.95, modelos: ["ch4", "wingloong2"] },  // drones de la misma forma
     mi26: { marco: 7.84, tam: 1.35 },
     f15: { marco: 7.32, tam: 1.05, modelos: ["f15a", "f15c", "f15e"] },
-    ch47: { marco: 7.15, tam: 1.25, modelos: ["ch47f"] },
-    kc135: { marco: 8.71, tam: 1.65 },
+    ch47: { marco: 7.15, tam: 1.25, modelos: ["ch47f", "mh47g"] },
+    kc135: { marco: 8.71, tam: 1.65, modelos: ["rc135"] },
     e3: { marco: 8.24, tam: 1.65, modelos: ["e3g"] },
     b52: { marco: 8.74, tam: 1.75, modelos: ["b52h"] },
     c17: { marco: 8.37, tam: 1.75 },
     a10: { marco: 8.52, tam: 1.05 },
     mig29: { marco: 7.03, tam: 1 },
     su25: { marco: 8.11, tam: 1 },
-    tb2: { marco: 10.81, tam: 0.75 },
+    tb2: { marco: 10.81, tam: 0.75, modelos: ["tb3"] },
     rq4: { marco: 15.79, tam: 1.05 },
     mohajer6: { marco: 9.05, tam: 0.8, modelos: ["uav_armado"] },  // el Mohajer-6 del catalogo base
     kfir: { marco: 6.83, tam: 1, modelos: ["mirage5", "dagger"] },  // el Kfir sale del Mirage 5 (el Dagger es un Mirage 5)
@@ -504,13 +504,52 @@
     y20: { marco: 8.58, tam: 1.7 },
     e7: { marco: 8.92, tam: 1.5 },
     a330mrtt: { marco: 8.43, tam: 1.75, modelos: ["a330", "kc46", "kc767"] },  // cisternas bimotores de fuselaje ancho
-    p3c: { marco: 8.21, tam: 1.5 },
+    p3c: { marco: 8.21, tam: 1.5, modelos: ["ep3e"] },
     ka52: { marco: 8.15, tam: 1.05 },
     mi28: { marco: 7.61, tam: 1.05, modelos: ["mi28ne"] },
     tiger: { marco: 7.14, tam: 1 },
     nh90: { marco: 7.78, tam: 1.1 },
     mv22: { marco: 9.61, tam: 1.15 },
     akinci: { marco: 12.48, tam: 0.95 },
+    mig25: { marco: 7.03, tam: 1.05 },
+    mig31: { marco: 6.82, tam: 1.05 },
+    j7: { marco: 6.47 },
+    j20: { marco: 6.84, tam: 1.05 },
+    tejas: { marco: 7.35 },
+    f2: { marco: 7.34 },
+    fa50: { marco: 7.48 },
+    yak130: { marco: 8.06, tam: 0.95, modelos: ["m346", "l15"] },  // entrenadores avanzados bimotores parecidos
+    f111f: { marco: 7.66, tam: 1.1, modelos: ["ef111a"] },
+    f117a: { marco: 7.16 },
+    ea6b: { marco: 8.26, modelos: ["a6e"] },
+    mb339: { marco: 8.25, tam: 0.9 },
+    pc7: { marco: 8.73, tam: 0.85, modelos: ["pc9", "t6", "kt1", "pc21"] },  // entrenadores turbohelice parecidos
+    t38: { marco: 6.98, tam: 0.95 },
+    h6k: { marco: 7.8, tam: 1.6 },  // el H-6K es el Tu-16 chino
+    il38: { marco: 7.97, tam: 1.5 },
+    c390: { marco: 8.57, tam: 1.5 },
+    an26: { marco: 9.51, tam: 1.35, modelos: ["an32"] },
+    an124: { marco: 8.58, tam: 1.8 },
+    c5m: { marco: 7.97, tam: 1.8 },  // el C-5 Galaxy
+    dhc6: { marco: 10.87, tam: 1.2 },
+    a50u: { marco: 8.79, tam: 1.65 },
+    sa227: { marco: 8.55, tam: 1.2, modelos: ["sa227_elint"] },
+    p1: { marco: 8.15, tam: 1.5 },
+    as332: { marco: 7.45, tam: 1.1, modelos: ["as532", "h225m"] },  // la familia Puma / Super Puma
+    ah1z: { marco: 7.67, tam: 1.05, modelos: ["ah1w"] },
+    aw101: { marco: 8.01, tam: 1.15 },
+    aw139: { marco: 7.8, tam: 1.05, modelos: ["aw109"] },
+    orlan10: { marco: 11.02, tam: 0.7 },
+    ka27: { marco: 9.25, tam: 1.05 },
+    harop: { marco: 9.57, tam: 0.75, modelos: ["merodeadora"] },  // el Harop del catalogo
+    lancet3: { marco: 7.72, tam: 0.7 },
+    a320neo: { marco: 8.16, tam: 1.55 },
+    a340: { marco: 8.71, tam: 1.75 },
+    a350: { marco: 8.14, tam: 1.75 },
+    b777: { marco: 7.78, tam: 1.75, modelos: ["b787"] },
+    atr72: { marco: 8.52, tam: 1.4, modelos: ["atr72mp"] },
+    b747f: { marco: 7.82, tam: 1.8 },  // el 747-8i: desde arriba casi igual al 747-8F
+    q400: { marco: 7.67, tam: 1.4 },
     bmp3: { marco: 6.61, tam: 0.88, suelo: true, modelos: ["bmp2"], clases: ["blindado"] },
     "2s19": { marco: 6.83, tam: 0.9, suelo: true, modelos: ["msta_s"], clases: ["artilleria"] },
     ural4320: { marco: 6.82, tam: 1.05, suelo: true, modelos: ["kamaz6350"], clases: ["transporte"] },
