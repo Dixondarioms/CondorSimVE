@@ -124,7 +124,9 @@ def ingresar(escenario, base, modelo_id: str, n: int, motivo: str, t: float, gru
 
 def fallas(escenario, u, horas: float, t: float) -> int:
     """Aeronaves del grupo `u` que tienen una falla en las `horas` de vuelo que pasaron."""
-    p = disp_mod.falla_por_hora(u) * max(0.0, horas)
+    from app.engine import abastecimiento  # importacion tardia: sin repuestos (clase IX) fallan mas
+
+    p = disp_mod.falla_por_hora(u) * max(0.0, horas) * abastecimiento.factor_fallas(u)
     if p <= 0:
         return 0
     rng = _rng(escenario, "falla", round(t), u.id)

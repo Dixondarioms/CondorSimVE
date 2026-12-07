@@ -135,6 +135,11 @@ class Unidad(Base):
     # bases: existencias de combustible y municion (puntos: 100 = llenar una unidad; ver engine/logistica.py)
     stock_combustible: Mapped[float] = mapped_column(Float, default=1000.0, server_default="1000")
     stock_municion: Mapped[float] = mapped_column(Float, default=1000.0, server_default="1000")
+    # clases de abastecimiento (engine/abastecimiento.py): % de I, II, VI, VIII y IX que lleva la unidad, existencias
+    # de las clases que no son III ni V en las bases y mezcla de clases que carga un convoy (la fija la A-4)
+    clases_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    existencias_clases_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    mezcla_json: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # personal: dotacion inicial fijada por el instructor (None = la de engine/personal.py)
     personal: Mapped[int | None] = mapped_column(Integer, nullable=True)
@@ -192,6 +197,25 @@ class Unidad(Base):
         from app.engine import doctrina
 
         return doctrina.propia(self)
+
+    @property
+    def clases(self) -> dict | None:
+        """% de las clases de abastecimiento que lleva (engine/abastecimiento.py)."""
+        from app.engine import abastecimiento
+
+        return abastecimiento.publico_unidad(self)
+
+    @property
+    def existencias_clases(self) -> dict | None:
+        from app.engine import abastecimiento, catalogo
+
+        return abastecimiento.publico_base(self) if catalogo.obtener(self.clase, self.tipo).stock_max else None
+
+    @property
+    def mezcla(self) -> dict | None:
+        from app.engine import abastecimiento, catalogo
+
+        return abastecimiento.porcentajes(abastecimiento.mezcla(self)) if catalogo.obtener(self.clase, self.tipo).carga_max else None
 
     @property
     def ruta(self) -> list:

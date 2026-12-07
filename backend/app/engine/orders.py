@@ -29,6 +29,7 @@ from app.engine import aeronaves as aeronaves_mod
 from app.engine import bases as bases_mod
 from app.engine import azar as azar_mod
 from app.engine import catalogo, combat, geo, logistica, movimiento, relieve, vision
+from app.engine import abastecimiento as abast
 from app.engine import defensa_aerea as da_mod
 from app.engine import disponibilidad as disp_mod
 from app.engine import toe as toe_mod
@@ -135,6 +136,15 @@ class _Bitacora:
     def __init__(self, db: Session, escenario: Escenario):
         self.db, self.escenario = db, escenario
 
+    def clase(self, u: Unidad, clase: str, delta: float, causa: str) -> None:
+        """Una entrega de una clase de abastecimiento (I, II, VI, VIII o IX; engine/abastecimiento.py)."""
+        despues = abast.niveles(u)[clase]
+        self.db.add(RegistroLogistico(
+            escenario_id=self.escenario.id, turno=self.escenario.turno_actual, unidad_id=u.id,
+            unidad_nombre=u.nombre, bando=u.bando, variable=f"clase_{clase}", antes=round(despues - delta, 2),
+            despues=round(despues, 2), causa=causa,
+        ))
+
     def poner(self, u: Unidad, variable: str, valor: float, causa: str, orden_id: int | None = None) -> None:
         antes = getattr(u, variable)
         # direccion: con la logistica apagada no se consume combustible ni municion (los aumentos si se aplican)
@@ -183,12 +193,19 @@ def _reabastecer(unidades: list[Unidad], bit: _Bitacora, factor_combustible: dic
                     if dar > 0.05:
                         bit.poner(u, variable, getattr(u, variable) + dar, "reabastecimiento")
                         logistica.cambiar_stock(b, variable, -dar)
+                # las demas clases de abastecimiento (I, II, VI, VIII, IX) y los reemplazos de equipos (VII)
+                for c, dar in abast.reabastecer_unidad(u, b, fraccion).items():
+                    bit.clase(u, c, dar, "reabastecimiento")
+                reemplazo = abast.reemplazos(u, b, fraccion)
+                if reemplazo > 0:
+                    u.fuerza = min(100.0, u.fuerza + reemplazo)
                 clase_u = catalogo.obtener(u.clase, u.tipo)
                 if clase_u.carga_max:
-                    carga = logistica.carga_disponible(b, min(RECARGA_CONVOY_EN_DEPOSITO * fraccion, clase_u.carga_max - u.carga))
+                    m = abast.mezcla(u)
+                    carga = abast.carga_disponible(b, min(RECARGA_CONVOY_EN_DEPOSITO * fraccion, clase_u.carga_max - u.carga), m)
                     if carga > 0.05:
                         bit.poner(u, "carga", u.carga + carga, "reabastecimiento")
-                        logistica.retirar_carga(b, carga)
+                        abast.retirar_carga(b, carga, m)
                 break
 
     for conv in unidades:
@@ -203,7 +220,7 @@ def _reabastecer(unidades: list[Unidad], bit: _Bitacora, factor_combustible: dic
             cisterna = conv.tipo == "aerea"  # el avion cisterna lo resuelve engine/apoyo_aereo.py (con tiempos)
             if cisterna:
                 break
-            if r.combustible >= 100 and r.municion >= 100:
+            if r.combustible >= 100 and r.municion >= 100 and min(abast.niveles(r).values()) >= 99:
                 continue
             if r.tipo == "naval" and not mar_mod.reabastecer_en_el_mar(conv):
                 continue  # con mar gruesa no se reabastece en el mar (engine/mar.py)
@@ -214,6 +231,7 @@ def _reabastecer(unidades: list[Unidad], bit: _Bitacora, factor_combustible: dic
                 bit.poner(r, "combustible", r.combustible + REABASTECIMIENTO_CONVOY * fraccion, causa)
                 if not cisterna:
                     bit.poner(r, "municion", r.municion + REABASTECIMIENTO_CONVOY * fraccion, causa)
+                    abast.entregar_en_marcha(conv, r, fraccion, REABASTECIMIENTO_CONVOY)
                 bit.poner(conv, "carga", conv.carga - CARGA_POR_UNIDAD_CONVOY * fraccion, causa)
 
     # los convoyes descargan sus suministros en las bases que no los recargan (bases aereas y puertos)
@@ -225,10 +243,11 @@ def _reabastecer(unidades: list[Unidad], bit: _Bitacora, factor_combustible: dic
             if b.tipo != "base" or b.bando != conv.bando or conv.tipo in catalogo.obtener(b.clase, "base").suministra:
                 continue
             if geo.distancia_km(conv.lat, conv.lon, b.lat, b.lon) <= clase.nodo_movil_km:
-                entrega = logistica.carga_que_admite(b, min(logistica.ENTREGA_CONVOY_POR_TURNO * fraccion, conv.carga))
+                m = abast.mezcla(conv)
+                entrega = abast.carga_que_admite(b, min(logistica.ENTREGA_CONVOY_POR_TURNO * fraccion, conv.carga), m)
                 if entrega > 0.05:
                     bit.poner(conv, "carga", conv.carga - entrega, "entrega a base")
-                    logistica.depositar_carga(b, entrega)
+                    abast.depositar_carga(b, entrega, m)
                 break
 
     # los portaaviones reponen sus existencias desde un puerto propio a su alcance
@@ -249,6 +268,7 @@ def _reabastecer(unidades: list[Unidad], bit: _Bitacora, factor_combustible: dic
 
     for b in bases:
         logistica.reponer(b, (factor_combustible or {}).get(b.bando, 1.0), fraccion)
+        abast.reponer(b, fraccion)  # las otras clases de abastecimiento (engine/abastecimiento.py)
         for variable in logistica.VARIABLES:
             if antes[b.id][variable] > 0 and logistica.stock(b, variable) <= 0:
                 bit.db.add(Evento(

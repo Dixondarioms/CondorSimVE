@@ -745,3 +745,14 @@ body.modo-historico #sec-orden { display: none; }
   background: rgba(13, 17, 23, .72); color: #fff; border: 1px solid rgba(255, 255, 255, .35); border-radius: 4px; cursor: pointer;
 }
 .visor3d-boton:hover { background: rgba(58, 134, 255, .85); border-color: transparent; }
+
+/* clases de abastecimiento en la ficha (app.js bloqueClases) */
+.tabla-clases { width: 100%; border-collapse: collapse; font-size: 12px; }
+.tabla-clases td { padding: 1px 4px; }
+.tabla-clases td:nth-child(3) { text-align: right; font-weight: 600; }
+.tabla-clases td.critico, .tabla-clases td.bajo { color: #f85149; }
+.tabla-clases td.medio { color: #d29922; }
+.mezcla-clases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px; font-size: 12px; }
+.mezcla-clases label { display: flex; align-items: center; gap: 4px; }
+.mezcla-clases small { opacity: .7; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mezcla-clases input { width: 52px; }

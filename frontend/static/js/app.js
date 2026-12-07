@@ -2054,6 +2054,38 @@
 
   const turnosTxt = (n) => (n > 0 ? `${n} turno${n === 1 ? "" : "s"}` : "lista");
 
+  /** Clases de abastecimiento (engine/abastecimiento.py): lo que lleva la unidad, las existencias de la base y la
+   * mezcla que carga un convoy (la fija la A-4 Logística). */
+  function bloqueClases(u, oculto) {
+    if (oculto) return "";
+    let html = "";
+    const lleva = Logica.clasesDeUnidad(u);
+    if (lleva.length) {
+      html += `<div class="pu-sistemas pu-clases"><span class="pu-etq">Clases de abastecimiento</span>`
+        + lleva.map((c) => barra(`<span title="${escapar(c.contenido)}">Cl. ${c.id} · ${c.nombre}</span>`, c.valor)).join("") + "</div>";
+    }
+    if (u.existencias_clases) {
+      html += `<div class="pu-sistemas pu-clases"><span class="pu-etq">Existencias por clase</span><table class="tabla-clases"><tbody>`
+        + Logica.CLASES_ABAST.map(([id, nombre, contenido]) => {
+          const e = u.existencias_clases[id] || { existencias: 0, maximo: 0 };
+          const pct = e.maximo ? Math.round((100 * e.existencias) / e.maximo) : 0;
+          return `<tr title="${escapar(contenido)}"><td>Cl. ${id}</td><td>${nombre}</td><td class="${Logica.claseBarra(pct)}">${e.existencias}</td><td>/ ${e.maximo}</td></tr>`;
+        }).join("") + "</tbody></table></div>";
+    }
+    if (u.mezcla) {
+      const editable = u.estado === "activa" && app.porId.get(app.seleccion) && (esInstructor() || puedeFuncion("logistica"));
+      html += `<div class="pu-sistemas pu-clases"><span class="pu-etq">Carga del convoy por clase</span>`
+        + (editable
+          ? `<div class="mezcla-clases">${Logica.CLASES_ABAST.map(([id, nombre, contenido]) =>
+            `<label title="${escapar(contenido)}">Cl. ${id} <small>${nombre}</small><input type="number" min="0" max="100" step="1" data-mezcla="${id}" value="${Math.round(u.mezcla[id] || 0)}"> %</label>`).join("")}</div>`
+            + '<button id="btn-mezcla" class="mini" type="button">Guardar la carga</button>'
+            + '<p class="ayuda">La A-4 decide qué lleva el convoy: rige desde la próxima carga en un depósito y para lo que entrega.</p>'
+          : `<p class="ayuda">${Logica.CLASES_ABAST.filter(([id]) => u.mezcla[id] > 0).map(([id, nombre]) => `Cl. ${id} ${nombre} ${Math.round(u.mezcla[id])} %`).join(" · ")}</p>`)
+        + "</div>";
+    }
+    return html;
+  }
+
   /** Daño por sistemas de un buque o una unidad de tierra (engine/sistemas.py): lo que funciona de cada sistema. */
   function bloqueSistemas(u, oculto) {
     const s = !oculto && u.sistemas;
@@ -2111,7 +2143,8 @@
   function renderDetalle() {
     const cont = $("detalle-contenido");
     // el director esta escribiendo existencias de armas: no se redibuja hasta que deje el campo
-    if (document.activeElement && document.activeElement.dataset && document.activeElement.dataset.existencia !== undefined
+    if (document.activeElement && document.activeElement.dataset
+      && (document.activeElement.dataset.existencia !== undefined || document.activeElement.dataset.mezcla !== undefined)
       && cont.contains(document.activeElement)) return;
     const c = app.contactosPorId.get(app.seleccion);
     const u = app.porId.get(app.seleccion) || (c ? { ...c, fuerza: null, combustible: null, municion: null, velocidad_kmh: null, alcance_km: null, deteccion_km: null, autonomia_km: null, carga: null, recarga_restante: null, despliegue_restante: null, terreno: "?" } : null);
@@ -2233,6 +2266,7 @@
         : barra("Fuerza", u.fuerza) + barra("Combustible", u.combustible) + barra("Munición", u.municion))
       + (cl && cl.carga_max ? barra("Suministros del convoy", u.carga) : "")
       + bloqueSistemas(u, oculto)
+      + bloqueClases(u, oculto)
       + (cl && cl.stock_max && !oculto && u.stock_combustible !== null && u.stock_combustible !== undefined
         ? barra("Combustible en depósito", Logica.pctStock(u.stock_combustible, cl)) + barra("Munición en depósito", Logica.pctStock(u.stock_municion, cl))
         : "");
@@ -2330,6 +2364,12 @@
       const cuerpo = {};
       cont.querySelectorAll("[data-existencia]").forEach((i) => { cuerpo[i.dataset.existencia] = Math.max(0, parseInt(i.value, 10) || 0); });
       try { await api("PUT", rutaEsc(`/unidades/${u.id}/existencias`), cuerpo); toast("Existencias guardadas", true); } catch (_) { /* toast ya mostrado */ }
+    });
+    const guardarMezcla = $("btn-mezcla");
+    if (guardarMezcla) guardarMezcla.addEventListener("click", async () => {
+      const mezcla = {};
+      cont.querySelectorAll("[data-mezcla]").forEach((i) => { mezcla[i.dataset.mezcla] = Math.max(0, Number(i.value) || 0); });
+      try { await api("POST", rutaEsc(`/unidades/${u.id}/mezcla`), { mezcla }); toast("Carga del convoy guardada", true); } catch (_) { /* toast ya mostrado */ }
     });
     const selArma = $("sel-arma-da");
     if (selArma) selArma.addEventListener("change", () => enSilencio(api("POST", rutaEsc(`/unidades/${u.id}/defensa`), { arma: selArma.value })));

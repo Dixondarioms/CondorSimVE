@@ -467,6 +467,36 @@
     return { alertas, memoria: mem };
   }
 
+  /** Clases de abastecimiento (backend engine/abastecimiento.py): id, nombre corto y contenido. */
+  const CLASES_ABAST = [
+    ["I", "Víveres", "Víveres, raciones y agua"],
+    ["II", "Vestuario", "Vestuario, equipo individual y herramientas"],
+    ["III", "Combustible", "Combustibles y lubricantes"],
+    ["IV", "Construcción", "Materiales de construcción y fortificación"],
+    ["V", "Munición", "Munición, misiles y explosivos"],
+    ["VI", "Art. personales", "Artículos de higiene, cantina y bienestar"],
+    ["VII", "Equipos mayores", "Vehículos, armas y sistemas de reemplazo"],
+    ["VIII", "Sanidad", "Material médico y sanitario"],
+    ["IX", "Repuestos", "Repuestos y componentes de mantenimiento"],
+    ["X", "Asuntos civiles", "Material de apoyo a la población"],
+  ];
+  /** Clases que lleva una unidad, en el orden de la ficha (las aeronaves solo gastan repuestos). */
+  function clasesDeUnidad(u) {
+    if (!u || !u.clases) return [];
+    const ids = u.tipo === "aerea" ? ["IX"] : ["I", "II", "VI", "VIII", "IX"];
+    return ids.map((id) => {
+      const c = CLASES_ABAST.find((x) => x[0] === id);
+      return { id, nombre: c[1], contenido: c[2], valor: u.clases[id] };
+    });
+  }
+  /** Mezcla escrita por la A-4 (cualquier proporcion) -> % de cada clase, como la normaliza el servidor. */
+  function porcentajesMezcla(m) {
+    const total = CLASES_ABAST.reduce((s, [id]) => s + Math.max(0, Number(m[id]) || 0), 0);
+    const out = {};
+    for (const [id] of CLASES_ABAST) out[id] = total > 0 ? Math.round((1000 * Math.max(0, Number(m[id]) || 0)) / total) / 10 : 0;
+    return out;
+  }
+
   /** ¿Se muestra la alerta `a` a quien sigue al bando `vista` ("azul" | "rojo"; null = todas)? Solo quedan las de
    * ese bando y las que van a todos; las dirigidas al director, solo si `director` (vista completa del instructor). */
   function alertaParaVista(a, vista, director = false) {
@@ -1681,7 +1711,7 @@
     BANDOS, esBando, pct, fechaUtc, segundosRestantes, formatoTiempo, objetivosDisponibles,
     unidadesConOrdenes, etiquetaClima, textoListos, trayectorias, movimientosDelTurno, puntoEnRuta, lineasCombate, describirCombate,
     turnosReproducibles, RAMAS, ramaDe, agruparPorRama, horaSimulada, textoHora, efectosClima, visibilidadPct,
-    etiquetaBando, claseBarra, estadoUnidad, memoriaVacia, alertasNuevas, alertaParaVista, bandoDeAlertas, climaEn, textoZonaClima,
+    etiquetaBando, claseBarra, estadoUnidad, memoriaVacia, alertasNuevas, alertaParaVista, bandoDeAlertas, CLASES_ABAST, clasesDeUnidad, porcentajesMezcla, climaEn, textoZonaClima,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.Logica = api;

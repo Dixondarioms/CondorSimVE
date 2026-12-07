@@ -37,6 +37,7 @@ from app.engine import disponibilidad as disp_mod
 from app.engine import mantenimiento as mant_mod
 from app.engine import toe as toe_mod
 from app.engine import aar, bases as bases_mod, catalogo, combat, geo, logistica, movimiento, relieve, vision
+from app.engine import abastecimiento as abast_mod
 from app.engine import aeronaves as aeronaves_mod
 from app.engine import apoyo_aereo as apoyo_mod
 from app.engine import apresto as apresto_mod
@@ -375,6 +376,16 @@ class _BitacoraEnVivo:
         acc = self.ctx.mundo.registro.setdefault((u.id, variable, causa), {"antes": antes, "delta": 0.0, "orden": orden_id})
         acc["delta"] += valor - antes
 
+    def clase(self, u: Unidad, clase: str, delta: float, causa: str) -> None:
+        """Una entrega de una clase de abastecimiento (ya aplicada por engine/abastecimiento.py): se acumula como el
+        combustible y la municion, con la variable `clase_I`, `clase_VIII`, etc."""
+        if abs(delta) < 1e-9:
+            return
+        despues = abast_mod.niveles(u)[clase]
+        acc = self.ctx.mundo.registro.setdefault((u.id, f"clase_{clase}", causa),
+                                                 {"antes": despues - delta, "delta": 0.0, "orden": None})
+        acc["delta"] += delta
+
     def volcar(self, turno: int) -> None:
         """Escribe las filas de la hora en el registro logistico y empieza a acumular de nuevo."""
         for (uid, variable, causa), acc in sorted(self.ctx.mundo.registro.items(), key=lambda x: x[0]):
@@ -699,6 +710,7 @@ def _logistica(ctx: _Ctx) -> None:
                     ctx.evento("logistica", u.bando, f"{u.nombre}: el control de averías volvió a poner en servicio "
                                                      f"{sistemas_mod.nombre(u, s).lower()}.")
                 ctx.informe.cambios = True
+        _consumo_clases(ctx, fraccion)
         orders._reabastecer(ctx.lista, ctx.bit, {b: infra_mod.factor_combustible(ctx.lista, b) for b in ("azul", "rojo")},
                             fraccion)
         if mant_mod.aplica(ctx.esc):
@@ -1101,6 +1113,25 @@ def _azar(ctx: _Ctx, clave: int, a: Unidad, d: Unidad) -> float:
     return azar_mod.factor_azar(ctx.esc.semilla, clave, a.id, d.id) if ctx.esc.azar else 1.0
 
 
+def _consumo_clases(ctx: _Ctx, horas: float) -> None:
+    """Consumo de las clases de abastecimiento que lleva cada unidad (engine/abastecimiento.py); sin viveres pierde
+    fuerza. Con la logistica apagada por la direccion no se consume nada."""
+    if not getattr(ctx.esc, "logistica", True):
+        return
+    for u in ctx.lista:
+        if u.estado != "activa" or u.transporte_id is not None or not abast_mod.lleva_clases(u):
+            continue
+        en_marcha = (u.tipo == "aerea" and not u.en_tierra) or bool(u.ruta_json)
+        for c in abast_mod.consumir(u, horas, en_marcha):
+            if u.tipo != "aerea":
+                ctx.evento("logistica", u.bando, f"{u.nombre} se quedó sin clase {c} "
+                                                 f"({abast_mod.CLASES[c].nombre.lower()}): {abast_mod.CLASES[c].efecto}")
+        hambre = abast_mod.desgaste(u, horas)
+        if hambre > 0 and u.fuerza > 10:
+            u.fuerza = max(10.0, u.fuerza - hambre)
+        ctx.informe.cambios = True
+
+
 def _resolver(ctx: _Ctx, a: Unidad, d: Unidad, fraccion: float, clave: int, parte: str | None = None):
     """Combate de `a` contra `d` durante `fraccion` de hora (1 = un ataque completo, como un turno). Devuelve
     (perdida del atacante, perdida del defensor, municion gastada, resultado)."""
@@ -1123,7 +1154,8 @@ def _resolver(ctx: _Ctx, a: Unidad, d: Unidad, fraccion: float, clave: int, part
         factor_ataque=clase_a.ataque_vs.get(t_d, 1.0) * catalogo.factor_grupo(a) * sistemas_mod.factor(a, "armas")
         * (ge_mod.FACTOR_ANTIAEREA if aaa_interferida else 1.0) * (ge_mod.FACTOR_TIRO_OPTICO if aaa_optica else 1.0)
         * relieve.factor_portatil(a, d) * ota_mod.factor_ataque(a, d) * apresto_mod.factor_adiestramiento(ctx.esc, a.bando)
-        * apoyo_mod.factor_control(a, d, ctx.lista, lambda x, b: ctx.visible_para(x, b)),
+        * apoyo_mod.factor_control(a, d, ctx.lista, lambda x, b: ctx.visible_para(x, b))
+        * abast_mod.factor_combate(a),  # viveres y moral (clases I, II y VI)
         factor_defensa=clase_d.defensa * catalogo.factor_grupo(d),
         factor_clima=clima_mod.factor_ataque_aereo(ctx.clima, d.lat, d.lon) if a.tipo == "aerea" else 1.0,
         factor_municion=1.0 if armas_mod.tiene_carga(a) else min(1.0, a.municion / max(consumo * fraccion, 1e-9)),
@@ -1131,8 +1163,10 @@ def _resolver(ctx: _Ctx, a: Unidad, d: Unidad, fraccion: float, clave: int, part
     )
     # perdidas de la tabla (puntos por hora de combate) por la fraccion de hora; no se calculan sobre la fuerza que
     # queda, para que una unidad muy debil termine fuera de combate en vez de debilitarse cada vez menos
-    perd_a = min(a.fuerza, res.perdida_atacante_pct * fraccion)
-    perd_d = min(d.fuerza, res.perdida_defensor_pct * fraccion)
+    perd_a = min(a.fuerza, res.perdida_atacante_pct * fraccion * abast_mod.factor_bajas(a))  # sin sanidad, mas bajas
+    perd_d = min(d.fuerza, res.perdida_defensor_pct * fraccion * abast_mod.factor_bajas(d))
+    abast_mod.gastar_por_perdidas(a, perd_a)
+    abast_mod.gastar_por_perdidas(d, perd_d)
     for apoyado in (a, d):  # quien apoya gasta municion mientras su fuego cuenta en el combate
         for sid in apoyos.get(apoyado.id, []):
             s = ctx.unidades.get(sid)

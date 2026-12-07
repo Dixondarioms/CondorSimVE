@@ -206,6 +206,37 @@ async def configurar_defensa(
     return unidad
 
 
+@router.post("/{unidad_id}/mezcla", response_model=schemas.UnidadOut)
+async def fijar_mezcla(
+    unidad_id: int,
+    payload: schemas.MezclaIn,
+    esc: Escenario = Depends(auth.escenario_dep),
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(auth.requiere_roles("azul", "rojo", "instructor")),
+):
+    """La A-4 fija las clases de abastecimiento que carga un convoy (engine/abastecimiento.py): la proporcion de
+    cada una. Rige para la proxima carga en un deposito y para lo que entrega desde ahora."""
+    from app.engine import abastecimiento
+
+    unidad = db.get(Unidad, unidad_id)
+    if unidad is None or unidad.escenario_id != esc.id or (usuario.rol != "instructor" and unidad.bando != usuario.rol):
+        raise HTTPException(status_code=404, detail="Unidad no encontrada")
+    clase = catalogo.obtener(unidad.clase, unidad.tipo)
+    if not clase.carga_max:
+        raise HTTPException(status_code=400, detail="Solo un convoy o transporte de abastecimiento lleva carga")
+    if sum(max(0.0, v) for v in payload.mezcla.values()) <= 0:
+        raise HTTPException(status_code=400, detail="Indique al menos una clase con cantidad mayor que cero")
+    if usuario.rol != "instructor":
+        if esc.estado == "finalizado":
+            raise HTTPException(status_code=400, detail="El escenario ya finalizo")
+        auth.exigir_funcion(usuario, "logistica", unidad)
+    unidad.mezcla_json = json.dumps({c: round(v, 3) for c, v in abastecimiento.normalizar_mezcla(payload.mezcla).items()})
+    db.commit()
+    db.refresh(unidad)
+    manager.difundir_tras_accion(db, esc, usuario)
+    return unidad
+
+
 @router.post("/{unidad_id}/perfil", response_model=schemas.UnidadOut)
 async def cambiar_perfil(
     unidad_id: int,

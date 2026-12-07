@@ -82,7 +82,13 @@ def reparar(base, unidades) -> dict:
         d = dano(base, p)
         if d <= 0:
             continue
-        cuanto = (REPARACION_PISTA_SOLA if p == "pista" else 0.0) + (REPARACION_CON_INGENIEROS if ingenieros else 0.0)
+        con_ingenieros = 0.0
+        if ingenieros:  # los ingenieros gastan materiales de construccion (clase IV); sin ellos no reparan
+            from app.engine import abastecimiento  # importacion tardia
+
+            quiere = min(REPARACION_CON_INGENIEROS, d)
+            con_ingenieros = quiere * abastecimiento.gastar_construccion(base, quiere)
+        cuanto = (REPARACION_PISTA_SOLA if p == "pista" else 0.0) + con_ingenieros
         if cuanto > 0:
             setattr(base, f"dano_{p}", max(0.0, d - cuanto))
             cambios[p] = getattr(base, f"dano_{p}")

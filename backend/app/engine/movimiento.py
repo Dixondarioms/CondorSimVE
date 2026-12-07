@@ -46,8 +46,11 @@ def modo_velocidad(u) -> str | None:
 
 
 def factor_velocidad(u) -> float:
+    """Velocidad elegida (aeronaves y buques) y repuestos (clase IX: sin ellos los vehiculos se averian)."""
+    from app.engine import abastecimiento  # importacion tardia
+
     m = modo_velocidad(u)
-    return VELOCIDADES[m]["velocidad"] if m else 1.0
+    return (VELOCIDADES[m]["velocidad"] if m else 1.0) * abastecimiento.factor_velocidad(u)
 
 
 def factor_consumo_velocidad(u) -> float:

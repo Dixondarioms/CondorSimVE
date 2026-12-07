@@ -431,6 +431,15 @@ class UnidadOut(BaseModel):
     pista_largo_m: float | None = None
     pista_util_m: float | None = None
     mantenimiento: dict | None = None  # horas de vuelo y taller (engine/mantenimiento.py)
+    # clases de abastecimiento (engine/abastecimiento.py)
+    clases: dict | None = None  # % de I, II, VI, VIII y IX que lleva
+    existencias_clases: dict | None = None  # bases: {clase: {existencias, maximo}}
+    mezcla: dict | None = None  # convoyes: % de cada clase en la carga
+
+
+class MezclaIn(BaseModel):
+    """La A-4 fija que clases carga un convoy: proporcion de cada una (se normaliza; al menos una mayor que cero)."""
+    mezcla: dict[Literal["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"], float]
 
 class OrdenCreate(BaseModel):
     unidad_id: int | None = None  # obligatorio salvo dentro de un lote (POST /ordenes/lote)

@@ -43,6 +43,7 @@ import secrets
 from dataclasses import dataclass
 
 from app.engine import calendario, catalogo, pmo
+from app.engine import abastecimiento as abast_mod
 
 ESTADOS = ("borrador", "presentado", "aprobado", "devuelto")
 MAX_TEXTO = 8000
@@ -258,7 +259,9 @@ DOCUMENTOS: dict[str, Documento] = {d.tipo: d for d in [
     ), "La A-1 determina las necesidades de personal de cada F/A operacional."),
     Documento("apreciacion_logistica", "Apreciación de Logística", "Fase I · Paso 2", ("a4", "jem", "comandante"), (
         *_campos_apoyo("2.2 Situación logística",
-                       "Abastecimiento de combustible y munición, existencias de las bases y depósitos, mantenimiento, "
+                       "Abastecimiento por clases (I víveres, II vestuario, III combustible, IV construcción, V munición, VI "
+                       "artículos personales, VII equipos mayores, VIII sanidad, IX repuestos, X asuntos civiles), "
+                       "existencias de las bases y depósitos, mantenimiento, "
                        "transporte, instalaciones, sanidad y evacuación."),
     ), "La A-4 determina si la logística puede sostener cada F/A operacional."),
     Documento("apreciacion_ce", "Apreciación de Comunicaciones y Electrónica", "Fase I · Paso 2", ("ce", "jem", "comandante"), (
@@ -843,10 +846,20 @@ def situacion_logistica(esc, unidades, bando: str) -> str:
     for u in unidades:
         if u.bando != bando or u.estado != "activa" or u.tipo != "base" or catalogo.obtener(u.clase, u.tipo).infraestructura:
             continue
-        lineas.append(f"- {u.nombre}: combustible {u.stock_combustible:.0f}, munición {u.stock_municion:.0f} (existencias).")
+        ex = abast_mod.existencias(u)  # las diez clases de abastecimiento (engine/abastecimiento.py)
+        lineas.append(f"- {u.nombre}: " + ", ".join(f"cl. {c} {ex[c]:.0f}" for c in abast_mod.TODAS) + " (existencias).")
     convoyes = [u for u in unidades if u.bando == bando and u.estado == "activa" and u.clase == "transporte"]
     if convoyes:
         lineas.append(f"- Convoyes de abastecimiento: {len(convoyes)}.")
+    cortas = {}
+    for u in unidades:
+        if u.bando == bando and u.estado == "activa" and u.transporte_id is None:
+            for c in abast_mod.faltantes(u):
+                cortas.setdefault(c, []).append(u.nombre)
+    for c in sorted(cortas, key=abast_mod.TODAS.index):
+        nombres = cortas[c]
+        lineas.append(f"- Clase {c} ({abast_mod.CLASES[c].nombre.lower()}) por debajo de 25 %: "
+                      + ", ".join(nombres[:6]) + (f" y {len(nombres) - 6} más" if len(nombres) > 6 else "") + ".")
     for f in infraestructura.resumen(unidades, bando):
         if f["categoria"] in ("combustible", "puente"):
             lineas.append(f"- {f['nombre']}: {f['capacidad_pct']:.0f} % ({f['efecto']}).")

@@ -185,3 +185,16 @@ test("contra la IA, la vista completa muestra solo las alertas del bando que jue
   assert.equal(L.alertaParaVista({ bando: "instructor" }, "azul", true), true, "el director sigue viendo lo suyo");
   assert.equal(L.alertaParaVista({ bando: "instructor" }, "azul", false), false);
 });
+
+test("clases de abastecimiento: lo que lleva cada unidad y la mezcla del convoy", () => {
+  assert.equal(L.CLASES_ABAST.length, 10);
+  const tierra = { tipo: "terrestre", clases: { I: 80, II: 90, VI: 70, VIII: 50, IX: 10 } };
+  assert.deepEqual(L.clasesDeUnidad(tierra).map((c) => c.id), ["I", "II", "VI", "VIII", "IX"]);
+  assert.equal(L.clasesDeUnidad(tierra)[4].valor, 10);
+  assert.deepEqual(L.clasesDeUnidad({ tipo: "aerea", clases: { IX: 60 } }).map((c) => c.id), ["IX"]);
+  assert.deepEqual(L.clasesDeUnidad({ tipo: "terrestre", clases: null }), [], "enemigo: sin datos");
+  const p = L.porcentajesMezcla({ III: 2, V: 2, I: 1 });
+  assert.equal(p.III, 40);
+  assert.equal(p.I, 20);
+  assert.equal(p.X, 0);
+});

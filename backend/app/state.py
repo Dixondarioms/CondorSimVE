@@ -62,6 +62,7 @@ from app.models.obra import Obra
 from app.models.objetivo import Objetivo
 from app.models.orden import Orden
 from app.models.unidad import Unidad
+from app.engine import abastecimiento as abast_mod
 from app.schemas import EscenarioOut, EventoOut, GraficoOut, ObjetivoOut, ObraOut, OrdenOut, UnidadOut
 from app.terreno import Terreno, get_terreno
 
@@ -74,6 +75,7 @@ CAMPOS_OCULTOS = (
     "emitiendo", "fuego_libre", "stock_combustible", "stock_municion", "dano_pista", "dano_plataforma", "dano_combustible", "refugios",
     "transporte_id", "personal_inicial", "personal_actual", "sistema_da", "pista_largo_m", "pista_util_m", "recorrido",
     "ruta", "orden_id", "doctrina", "apresto", "velocidad_actual", "contramedidas", "enlace", "iff", "transpondedor", "emcon_silencio", "enlace_dron", "mantenimiento",
+    "clases", "existencias_clases", "mezcla",
 )
 TURNOS_ORDENES = 3  # ordenes ya resueltas que viajan con el estado (el historial completo esta en el AAR)
 CAMPOS_SOLO_INSTRUCTOR = ("com_latencia_ms", "com_jitter_ms", "com_perdida_pct", "com_ordenes_pct", "inteligencia", "apresto")
@@ -304,6 +306,10 @@ def estado_para(
         else:
             d["apresto"] = None
         d["mantenimiento"] = mant_mod.publico(u, escenario)  # horas de vuelo y taller (engine/mantenimiento.py)
+        # clases de abastecimiento (engine/abastecimiento.py): lo que lleva, las existencias y la mezcla del convoy
+        d["clases"] = abast_mod.publico_unidad(u)
+        d["existencias_clases"] = abast_mod.publico_base(u) if catalogo.obtener(u.clase, u.tipo).stock_max else None
+        d["mezcla"] = abast_mod.porcentajes(abast_mod.mezcla(u)) if catalogo.obtener(u.clase, u.tipo).carga_max else None
         if es_bando(rol) and u.bando != rol:
             for oculto in CAMPOS_OCULTOS:
                 d[oculto] = None
