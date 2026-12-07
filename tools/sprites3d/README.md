@@ -33,9 +33,9 @@ comprimidos con meshopt), STL y OBJ. Parámetros extra del render:
 - `color=rrggbb`: tono de los modelos sin pintura; `pintar=1`: ese tono también para un glb (quita libreas ajenas);
 - `dobles=1`: caras visibles por ambos lados, para modelos con partes de caras invertidas (un ala que desde arriba no
   se ve); la vista 3D ya dibuja todos los modelos así;
-- `sin=Object_2,Object_7` (solo `render.html`): quita piezas (o líneas) por nombre, como el disco de suelo que traen
+- `sin=Object_2,Object_7`: quita piezas (o líneas) por nombre, como el disco de suelo que traen
   algunos vehículos;
-- `recorte=z,0,1e9` (solo `render.html`): deja solo lo que cae entero entre esos valores del eje, para los archivos que
+- `recorte=z,0,1e9`: deja solo lo que cae entero entre esos valores del eje, para los archivos que
   traen dos copias del modelo dentro de las mismas piezas (el ferry);
 - `opacos=1` (solo `exportar.html`): deja fuera las piezas casi transparentes, como los discos de rotor «en
   movimiento», que en el `.c3d` saldrían sólidos;

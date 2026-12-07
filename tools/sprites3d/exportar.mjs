@@ -6,8 +6,8 @@
  *   &triangulos=5000                   detalle de cada modelo (por defecto 5000 triangulos)
  *
  * Para cada modelo: junta sus partes, lo endereza como el render de imagenes (parametros de modelos.json: arriba, rotz,
- * nariz, color, pintar), lo lleva a su largo real en metros, le baja el detalle, calcula normales con aristas vivas y
- * guarda un .c3d via POST /guardar. Las texturas no se guardan: cada material queda con su color medio.
+ * nariz, color, pintar, sin, recorte), lo lleva a su largo real en metros, le baja el detalle, calcula normales con
+ * aristas vivas y guarda un .c3d via POST /guardar. Las texturas no se guardan: cada material queda con su color medio.
  *
  * Formato .c3d (little endian): "CND3", uint32 vertices, uint32 indices, float32 metros por unidad de posicion,
  * float32 largo, envergadura y alto (m); int16 posiciones (x estribor, y arriba, -z proa); int8 normales;
@@ -19,6 +19,7 @@ import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { mergeGeometries, mergeVertices, toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 import { SimplifyModifier } from "three/addons/modifiers/SimplifyModifier.js";
+import { quitarPiezas, recortar } from "./ajustes.mjs";
 
 const q = new URLSearchParams(location.search);
 const TRIANGULOS = Number(q.get("triangulos") || 5000);
@@ -172,6 +173,8 @@ async function exportar(id, datos) {
   if (p.get("arriba") === "z") modelo.rotation.x = -Math.PI / 2;
   if (p.get("rotz")) modelo.rotation.z = (Number(p.get("rotz")) * Math.PI) / 180;
   if (p.get("roty")) modelo.rotation.y = (Number(p.get("roty")) * Math.PI) / 180;  // los que vienen girados en planta
+  quitarPiezas(modelo, p.get("sin"));
+  recortar(modelo, p.get("recorte"));
   let geo = juntar(modelo, pintura, !!p.get("pintar"), !!p.get("opacos"));
   const antes = geo.attributes.position.count / 3;
 

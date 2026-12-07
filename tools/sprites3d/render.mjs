@@ -15,6 +15,7 @@ import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { quitarPiezas, recortar } from "./ajustes.mjs";
 
 const q = new URLSearchParams(location.search);
 const id = q.get("modelo") || "f16";
@@ -70,42 +71,8 @@ if (q.get("pintar")) modelo.traverse((o) => { if (o.isMesh) o.material = pintura
 if (q.get("normales")) modelo.traverse((o) => { if (o.isMesh) o.geometry.computeVertexNormals(); });
 // ?dobles=1: caras visibles por ambos lados (modelos con partes de caras invertidas, p. ej. un ala que no se ve desde arriba)
 if (q.get("dobles")) modelo.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) m.side = THREE.DoubleSide; });
-// ?sin=Object_2,Object_7: quita piezas (o lineas) por nombre (p. ej. el disco de suelo que traen algunos vehiculos)
-if (q.get("sin")) {
-  const fuera = new Set(q.get("sin").split(","));
-  const quitar = [];
-  modelo.traverse((o) => { if ((o.isMesh || o.isLine || o.isPoints) && fuera.has(o.name)) quitar.push(o); });
-  for (const o of quitar) o.removeFromParent();
-}
-// ?recorte=z,-1e9,0: deja solo las caras (y lineas) que caen enteras entre esos valores del eje (coordenadas del
-// archivo, ya enderezado); para los archivos que traen dos copias del mismo modelo dentro de las mismas piezas
-if (q.get("recorte")) {
-  const [eje, a, b] = q.get("recorte").split(",");
-  const k = { x: 0, y: 1, z: 2 }[eje], lo = Number(a), hi = Number(b);
-  const v = new THREE.Vector3();
-  modelo.updateMatrixWorld(true);
-  modelo.traverse((o) => {
-    const lado = o.isMesh ? 3 : o.isLineSegments ? 2 : o.isPoints ? 1 : 0;  // vertices por cara, segmento o punto
-    if (!lado) return;
-    const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry;
-    const pos = g.attributes.position, quedan = [];
-    for (let t = 0; t < pos.count; t += lado) {
-      let dentro = true;
-      for (let s = 0; s < lado; s++) {
-        const c = v.fromBufferAttribute(pos, t + s).applyMatrix4(o.matrixWorld).getComponent(k);
-        if (c < lo || c > hi) dentro = false;
-      }
-      if (dentro) quedan.push(t);
-    }
-    const nueva = new THREE.BufferGeometry();
-    for (const [nombre, at] of Object.entries(g.attributes)) {
-      const n = at.itemSize, arr = new Float32Array(quedan.length * lado * n);
-      quedan.forEach((t, i) => { for (let s = 0; s < lado; s++) for (let c = 0; c < n; c++) arr[(i * lado + s) * n + c] = at.getComponent(t + s, c); });
-      nueva.setAttribute(nombre, new THREE.BufferAttribute(arr, n));
-    }
-    o.geometry = nueva;
-  });
-}
+quitarPiezas(modelo, q.get("sin"));  // ?sin=Object_2,Object_7 (ver ajustes.mjs)
+recortar(modelo, q.get("recorte"));  // ?recorte=z,0,1e9
 escena.add(modelo);
 modelo.updateMatrixWorld(true);
 const caja = new THREE.Box3().setFromObject(modelo);

@@ -240,7 +240,13 @@ f14a, f4e, tornado, av8b, super_etendard, l39, hawk, j10c, tu95, tu160, tu22m3, 
 p3c, ka52, mi28, tiger, nh90, mv22, akinci, mig25, mig31, j7, j20, tejas, f2, fa50, yak130, f111f,
 f117a, ea6b, mb339, pc7, t38, h6k, il38, c390, an26, an124, c5m, dhc6, a50u, sa227, p1, as332, ah1z, aw101, aw139,
 orlan10, ka27, harop, lancet3, a320neo, a340, a350, b777, atr72, b747f, q400,
-jf17, kf21, a7e, jh7, pampa, sp2h_neptune, e99, globaleye, erieye, il20, kc10, bt67, md83, mh6m, a129, z10, ch53e, h125, h145m, bell206, wildcat y z9)
+jf17, kf21, a7e, jh7, pampa, sp2h_neptune, e99, globaleye, erieye, il20, kc10, bt67, md83, mh6m, a129, z10, ch53e, h125, h145m, bell206, wildcat, z9,
+los misiles crucero, kalibr, brahmos y harpoon, los buques sovremenny, ticonderoga, invincible, kuznetsov,
+charles_de_gaulle, shandong, type054a, tamandare, molniya, u209, kilo636, virginia, wasp, mistral_bpc, contenedores_np,
+petrolero_vlcc, granelero, carga_general, ferry, crucero_turistico, arrastrero y penero, y los de tierra t72b1, t90a,
+m1a2, leopard2a6, scorpion90, ztz99a, btr80a, m2a3, stryker, m113, lav25, brdm2, hmmwv, m109a7, caesar, m777, d30,
+nona_svk, bm21, bm30, himars, p18, bal_e, s60_57mm, gepard, zsu23_4, zu23_2, buk_m3, s300vm, s75_sa2, kub_sa6,
+pantsir_s1, tor_m2e, s400, hq9, patriot, nasams, mim23 y mistral)
 son **versiones simplificadas** (unos 5.000 triángulos, a su tamaño real) de los mismos modelos de la tabla de arriba,
 con el mismo autor y licencia. Se hicieron con `tools/sprites3d/exportar.html`. Al Mi-17 le faltan las palas del rotor
 principal (así viene el modelo original).
