@@ -582,8 +582,8 @@ la migración quedan sin autor y la rúbrica las cuenta aparte por bando como "s
     hay una base al alcance, y si no, se pierde.
 - **Miniaturas 3D en el mapa (todas las unidades):** cada unidad se dibuja con su miniatura en lugar del símbolo
   militar, orientada hacia donde va (su último desplazamiento o su orden pendiente) y más grande al acercar el mapa.
-  F-16 y Su-30 son imágenes renderizadas de modelos 3D reales (24 rumbos; licencia Sketchfab Standard en
-  `frontend/static/aeronaves/CREDITOS.md`, `tools/sprites3d/` las regenera; el «Su-30» usa un modelo de Su-33).
+  Unas 30 aeronaves y vehículos son imágenes renderizadas de modelos 3D reales con licencia libre (24 rumbos;
+  créditos en `frontend/static/aeronaves/CREDITOS.md`, `tools/sprites3d/` las regenera).
   El resto son miniaturas propias (`js/miniaturas.js`, sin archivos de terceros): helicópteros con su rotor, drones,
   avión de guerra electrónica, tanques, artillería autopropulsada, blindados 8x8, antiaérea, equipos de misiles
   portátiles, infantería, ingenieros, convoyes, radares, guerra electrónica, patrulleros, fragatas y las bases,

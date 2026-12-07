@@ -56,7 +56,7 @@ test("se conserva el tamano relativo: el Su-30 se dibuja mas grande que el F-16 
   const su30 = M.disposicion({ modelo: "su30", rumbo: 0, n: 1, base: 100 });
   assert.equal(su30.ancho, 100);
   assert.ok(f16.ancho < su30.ancho);
-  assert.ok(Math.abs(f16.ancho / su30.ancho - 9.6 / 14) < 0.02);
+  assert.ok(Math.abs(f16.ancho / su30.ancho - 11.07 / 15.44) < 0.02);
 });
 
 test("en formacion, lo mas al norte se dibuja primero (queda detras)", () => {

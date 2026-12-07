@@ -145,5 +145,63 @@
   "licencia": "CC BY 4.0",
   "origen": "https://www.thingiverse.com/thing:2104619 (copia: https://archive.org/details/thingiverse-2104619)",
   "parametros": "&arriba=z&nariz=+x&color=7f8a94&largo=10&marco=auto&pasos=24&px=256"
+ },
+ "su30": {
+  "modelo": "Sukhoi Su-30 flanker c",
+  "autor": "andertan",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/92ca062c90fd45ffb6ce8144dc46004a",
+  "parametros": "&nariz=+x&pintar=1&color=8e99a6&largo=21.94&marco=auto&pasos=24&px=256",
+  "largo_real": 21.94
+ },
+ "f16": {
+  "modelo": "Lockheed Martin F-16e/f \"Fighting Falcon\"",
+  "autor": "andertan",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/d54c72e055a647ad9173e01548e50db3",
+  "parametros": "&nariz=+x&pintar=1&color=8e99a6&largo=15.06&marco=auto&pasos=24&px=256",
+  "largo_real": 15.06
+ },
+ "y8": {
+  "modelo": "Shaanxi Y-8X",
+  "autor": "hrd4588",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/175181266f1641cb88f9fe7065ffa534",
+  "parametros": "&nariz=+z&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 34.02
+ },
+ "c130": {
+  "modelo": "C130",
+  "autor": "manilov.ap",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/ce61f8750c9346a8b2e4e4160bd6c845",
+  "parametros": "&roty=52.5&nariz=+z&pintar=1&color=8e99a6&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 29.79
+ },
+ "uh60": {
+  "modelo": "US Army UH-60M Black Hawk low poly model",
+  "autor": "WTigerTw",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/854bf0feee5b42dc92ac5329976f7942",
+  "parametros": "&nariz=+z&pintar=1&color=6b7558&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 17.0,
+  "nota_3d": "las palas vienen en X: largo de la cola a la punta de las palas (el modelo esta en metros)"
+ },
+ "mq9": {
+  "modelo": "MQ-9",
+  "autor": "IProZenoN",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/fabe963feb354c5584b51f9c470c3f7e",
+  "parametros": "&arriba=z&nariz=+z&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 11.0
+ },
+ "mi26": {
+  "modelo": "Mi-26",
+  "autor": "dannzjs",
+  "licencia": "CC BY 4.0",
+  "origen": "https://sketchfab.com/3d-models/272597d721e74a45914f7ffb846dda2a",
+  "parametros": "&nariz=-x&pintar=1&color=6b7558&largo=10&marco=auto&pasos=24&px=256",
+  "largo_real": 40.03,
+  "nota_3d": "largo con el rotor (como el Mi-24)"
  }
 }

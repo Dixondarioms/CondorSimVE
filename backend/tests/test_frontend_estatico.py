@@ -144,7 +144,7 @@ def test_estan_las_48_imagenes_de_los_modelos_3d_y_ningun_glb_en_el_proyecto():
                 assert im.getchannel("A").getextrema()[0] == 0, f"{ruta.name} debe tener fondo transparente"
                 assert im.getbbox() is not None, f"{ruta.name} esta vacia"
     assert (carpeta / "CREDITOS.md").is_file()
-    # licencia Sketchfab Standard: los modelos originales no se redistribuyen con el proyecto
+    # los modelos originales (.glb) no se redistribuyen con el proyecto: solo las imagenes y los .c3d simplificados
     ignorados = ("node_modules", "venv", "tools/cache", ".git")
     encontrados = [str(p.relative_to(raiz)) for p in raiz.rglob("*.glb") if not any(i in p.as_posix() for i in ignorados)]
     assert encontrados == [], f"no incluya los .glb en el proyecto: {encontrados}"

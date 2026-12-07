@@ -1,5 +1,5 @@
 /* Convierte los modelos 3D de modelos.json en archivos livianos (.c3d) para el visor 3D del Cóndor
- * (frontend/static/modelos3d/, los lee js/replay3d_modelos.js).
+ * (frontend/static/modelos3d/, los lee js/replay3d_mallas.js).
  *
  *   exportar.html                      todos los modelos que tienen `largo_real` en modelos.json
  *   exportar.html?modelo=f35           uno solo
@@ -163,6 +163,7 @@ async function exportar(id, datos) {
   for (const parte of partes) modelo.add(await cargarParte(parte));
   if (p.get("arriba") === "z") modelo.rotation.x = -Math.PI / 2;
   if (p.get("rotz")) modelo.rotation.z = (Number(p.get("rotz")) * Math.PI) / 180;
+  if (p.get("roty")) modelo.rotation.y = (Number(p.get("roty")) * Math.PI) / 180;  // los que vienen girados en planta
   let geo = juntar(modelo, pintura, !!p.get("pintar"));
   const antes = geo.attributes.position.count / 3;
 

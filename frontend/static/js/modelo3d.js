@@ -437,8 +437,8 @@
   const SPRITES = {
     // `modelos`: tambien los de la misma familia (mismo avion o casi igual visto desde arriba): asi mas unidades
     // muestran el modelo 3D real en lugar de la malla generica
-    f16: { marco: 9.6, modelos: ["f16_b70", "f16a"] },
-    su30: { marco: 14, modelos: ["su27", "su30mki", "su33", "su35", "j11b", "j15", "j16"] },  // la familia Flanker
+    f16: { marco: 11.07, modelos: ["f16_b70", "f16a"] },
+    su30: { marco: 15.44, modelos: ["su27", "su30mki", "su33", "su35", "j11b", "j15", "j16"] },  // la familia Flanker
     // modelos 3D con licencia libre (frontend/static/aeronaves/CREDITOS.md, tools/sprites3d/modelos.json)
     a29: { marco: 7.8, tam: 0.95 },
     at27: { marco: 9.15, tam: 0.95 },
@@ -453,6 +453,11 @@
     shahed136: { marco: 9.22, tam: 0.62 },
     e2: { marco: 9.65, tam: 1.3, modelos: ["e2d", "e2c"] },
     b737: { marco: 8.39, tam: 1.6, modelos: ["b737ng", "b737max", "p8a"], clases: ["cisterna"] },  // el P-8 es un 737
+    y8: { marco: 8.76, tam: 1.5, modelos: ["y8w", "y9", "an12"] },  // el Y-8 es un An-12 chino
+    c130: { marco: 10.13, tam: 1.45, modelos: ["c130h", "c130j", "kc130j"] },
+    uh60: { marco: 7.4, tam: 1, modelos: ["uh60l", "mh60m", "mh60dap", "mh60r"] },
+    mq9: { marco: 10.98, tam: 0.95 },
+    mi26: { marco: 7.84, tam: 1.35 },
     bmp3: { marco: 6.61, tam: 0.88, suelo: true, modelos: ["bmp2"], clases: ["blindado"] },
     "2s19": { marco: 6.83, tam: 0.9, suelo: true, modelos: ["msta_s"], clases: ["artilleria"] },
     ural4320: { marco: 6.82, tam: 1.05, suelo: true, modelos: ["kamaz6350"], clases: ["transporte"] },
@@ -470,7 +475,7 @@
   const PASO_RUMBO = 15;
   const LADO_IMAGEN = 160; // px de cada imagen renderizada (tools/sprites3d)
   const LADO_MAX_IMAGEN = 1.6; // ampliacion maxima en pantalla antes de que se note borrosa
-  const MARCO_REF = 14; // el cuadro del Su-30 (28 m) equivale al tamaño base en pixeles
+  const MARCO_REF = 15.44; // el cuadro del Su-30 (30,9 m) equivale al tamaño base en pixeles
   const SEPARACION_M = 9; // metros que representa una unidad de la formacion
   const RUTA_SPRITES = "/static/aeronaves";
 

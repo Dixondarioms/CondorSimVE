@@ -7,7 +7,7 @@ las imagenes que dibuja el navegador. Solo escucha en 127.0.0.1.
     python servidor.py --modelo f16=C:\\ruta\\f16a.glb --modelo su30=C:\\ruta\\su33.glb --salida ..\\..\\frontend\\static\\aeronaves
 
 Luego abra http://127.0.0.1:8766/render.html?modelo=f16 (y modelo=su30). La pagina genera 24 rumbos por modelo y los
-guarda en --salida. Los .glb NO se copian al repositorio: sus licencias (Sketchfab Standard) no permiten redistribuirlos.
+guarda en --salida. Los .glb NO se copian al repositorio (ver modelos.json y frontend/static/aeronaves/CREDITOS.md).
 """
 
 import argparse

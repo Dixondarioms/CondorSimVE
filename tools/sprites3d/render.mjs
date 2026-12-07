@@ -61,6 +61,7 @@ for (const p of partes) modelo.add(await cargarParte(p));
 // sobre Z los que vienen acostados de costado
 if (q.get("arriba") === "z") modelo.rotation.x = -Math.PI / 2;
 if (q.get("rotz")) modelo.rotation.z = (Number(q.get("rotz")) * Math.PI) / 180;
+if (q.get("roty")) modelo.rotation.y = (Number(q.get("roty")) * Math.PI) / 180;  // los que vienen girados en planta
 // ?pintar=1: un solo tono tambien para los glb (p. ej. para quitar escarapelas o libreas ajenas)
 if (q.get("pintar")) modelo.traverse((o) => { if (o.isMesh) o.material = pintura; });
 escena.add(modelo);

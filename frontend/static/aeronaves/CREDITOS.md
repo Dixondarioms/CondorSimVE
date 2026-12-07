@@ -1,23 +1,16 @@
 # Imágenes de las unidades en el mapa
 
-Las imágenes `f16_000.png … f16_345.png` y `su30_000.png … su30_345.png` (24 rumbos cada una, 160 px, fondo
-transparente) son **renderizados propios** de dos modelos 3D descargados de Sketchfab, vistos con una cámara
-inclinada 42° (ver `tools/sprites3d/`). Los archivos `.glb` originales **no se incluyen** en el repositorio.
-
-| Imágenes | Modelo 3D | Autor | Licencia | Origen |
-|---|---|---|---|---|
-| `f16_*.png` | F16A | amf1re | Sketchfab Standard | https://sketchfab.com/3d-models/f16a-8e318343bf174e8f955707df54cb1fa6 |
-| `su30_*.png` | Sukhoi Su 33 Flanker D | helijah | Sketchfab Standard | https://sketchfab.com/3d-models/sukhoi-su-33-flanker-d-b355182c980e4e53958956a56fa91f2e |
+Las imágenes `<id>_000.png … <id>_345.png` (24 rumbos cada una, 160 px, fondo transparente) son **renderizados
+propios** de modelos 3D con licencia libre, vistos con una cámara inclinada 42° (ver `tools/sprites3d/`). Los modelos
+originales **no se incluyen** en el repositorio.
 
 Notas:
 
-- **Licencia:** «Sketchfab Standard» (https://sketchfab.com/licenses). Antes de redistribuir el proyecto fuera de la
-  institución, confirme que su uso encaja con esos términos o reemplace las imágenes.
-- **El modelo del «Su-30» es un Su-33 (Flanker-D)**, la variante naval del Flanker: tiene alas plegables, canards
-  y la librea (camuflaje azul y estrellas rojas) de la aviación naval rusa. Se usó por ser el modelo disponible; el
-  Su-30MK2 de la Aviación Militar Bolivariana es muy parecido en forma.
-- **Escala:** el F-16 se renderizó a 14,5 m y el Su-33 a 21,2 m de largo, con marcos de 9,6 m y 14 m de semilado, de
-  modo que a la misma escala en pantalla conservan su tamaño relativo real (ver `SPRITES` en `js/modelo3d.js`).
+- **F-16 y Su-30 (diciembre de 2026):** sus imágenes se rehicieron con modelos CC BY 4.0 (tabla de abajo); antes
+  usaban modelos con licencia «Sketchfab Standard». Se pintaron de gris para quitar las libreas ajenas.
+- **Escala:** el F-16 se renderizó a 15,06 m y el Su-30 a 21,94 m de largo (marcos de 11,07 m y 15,44 m de
+  semilado), de modo que a la misma escala en pantalla conservan su tamaño relativo real (ver `SPRITES` en
+  `js/modelo3d.js`).
 - Las aeronaves sin modelo (p. ej. un caza enemigo no identificado) se dibujan con un caza genérico procedural
   (`js/modelo3d.js`), sin imágenes.
 
@@ -43,6 +36,13 @@ la librea original. Cómo se renderizó cada uno: `tools/sprites3d/modelos.json`
 | `shahed136_*.png` | Shahed-136 | Shahed-136 (Geran-2) scale model | Yprit | CC BY 4.0 | https://www.thingiverse.com/thing:5807626 (copia: https://archive.org/details/thingiverse-5807626) |
 | `e2_*.png` | E-2D Hawkeye | Northrop Grumman E-2 Hawkeye | IronManMX | CC0 | https://www.thingiverse.com/thing:5371937 (copia: https://archive.org/details/thingiverse-5371937) |
 | `b737_*.png` | Cisternas sin modelo propio (Boeing 737 tanquero) | Boeing 707, 737 and 747 | mgg8 | CC0 | https://sketchfab.com/3d-models/e3224d0aa8c54f41a612ac74e35e045e (descarga: airmuseums.co.uk) |
+| `su30_*.png` | Su-30MK2 y la familia Flanker | Sukhoi Su-30 flanker c | andertan | CC BY 4.0 | https://sketchfab.com/3d-models/92ca062c90fd45ffb6ce8144dc46004a |
+| `f16_*.png` | F-16 (todas las versiones) | Lockheed Martin F-16e/f "Fighting Falcon" | andertan | CC BY 4.0 | https://sketchfab.com/3d-models/d54c72e055a647ad9173e01548e50db3 |
+| `y8_*.png` | Y-8, Y-8W, Y-9 y An-12 | Shaanxi Y-8X | hrd4588 | CC BY 4.0 | https://sketchfab.com/3d-models/175181266f1641cb88f9fe7065ffa534 |
+| `c130_*.png` | C-130H, C-130J y KC-130J | C130 | manilov.ap | CC BY 4.0 | https://sketchfab.com/3d-models/ce61f8750c9346a8b2e4e4160bd6c845 |
+| `uh60_*.png` | UH-60 y MH-60 | US Army UH-60M Black Hawk low poly model | WTigerTw | CC BY 4.0 | https://sketchfab.com/3d-models/854bf0feee5b42dc92ac5329976f7942 |
+| `mq9_*.png` | MQ-9 Reaper | MQ-9 | IProZenoN | CC BY 4.0 | https://sketchfab.com/3d-models/fabe963feb354c5584b51f9c470c3f7e |
+| `mi26_*.png` | Mi-26 | Mi-26 | dannzjs | CC BY 4.0 | https://sketchfab.com/3d-models/272597d721e74a45914f7ffb846dda2a |
 | `bmp3_*.png` | Blindados sin modelo propio | BMP-3 IFV (1/100) | thommo1137 | CC BY 4.0 | https://www.thingiverse.com/thing:4087551 (copia: https://archive.org/details/thingiverse-4087551) |
 | `2s19_*.png` | 2S19 Msta-S y artillería sin modelo propio | 2S19 MSTA SP Artillery | cpangracs | CC BY 4.0 | https://www.thingiverse.com/thing:4674581 (copia: https://archive.org/details/thingiverse-4674581) |
 | `ural4320_*.png` | Convoyes (transporte) | Ural 4320 Truck (1/285) | Pfelpensson | CC BY 4.0 | https://www.thingiverse.com/thing:4597363 (copia: https://archive.org/details/thingiverse-4597363) |
@@ -54,7 +54,8 @@ CC BY 4.0: https://creativecommons.org/licenses/by/4.0/ · CC0: https://creative
 
 ### Modelos de la vista 3D (diciembre de 2026)
 
-Los archivos `frontend/static/modelos3d/<id>.c3d` (a29, at27, k8, f22, fa18, f35, mi17, mi24, ah64, mq1, shahed136, e2
-y b737) son **versiones simplificadas** (unos 5.000 triángulos, a su tamaño real) de los mismos modelos de la tabla de
-arriba, con el mismo autor y licencia. Se hicieron con `tools/sprites3d/exportar.html`. Al Mi-17 le faltan las palas
+Los archivos `frontend/static/modelos3d/<id>.c3d` (a29, at27, k8, f22, fa18, f35, mi17, mi24, ah64, mq1, shahed136, e2,
+b737, su30, f16, y8, c130, uh60, mq9 y mi26) son **versiones simplificadas** (unos 5.000 triángulos, a su tamaño real)
+de los mismos modelos de la tabla de arriba, con el mismo autor y licencia. Se hicieron con `tools/sprites3d/exportar.html`. Al Mi-17 le faltan las palas
 del rotor principal (así viene el modelo original).
+Sketchfab llama «CC Attribution» a la licencia CC BY 4.0.

@@ -350,7 +350,7 @@ def construir(salida: Path, img: Path) -> None:
               ["Bases aéreas de la AMB", "Wikipedia y OurAirports (coordenadas, OACI, elevación)", "CC BY-SA / dominio público"],
               ["Aeródromos de América", "OurAirports (~1 260 aeropuertos y bases militares)", "Dominio público"],
               ["Fotos F-16 y Su-30", "Wikimedia Commons", "CC BY-SA 3.0 / 4.0"],
-              ["Imágenes 3D F-16 y Su-30", "Modelos de Sketchfab renderizados a 24 rumbos", "Sketchfab Standard"],
+              ["Imágenes y modelos 3D de aeronaves", "Modelos de Sketchfab y Thingiverse (autores en aeronaves/CREDITOS.md)", "CC BY 4.0 / CC0"],
               ["Miniaturas 3D del resto de unidades e ilustraciones", "Propias del proyecto (procedurales)", "CC0"],
               ["Librerías", "Leaflet, Leaflet.draw, milsymbol", "BSD / MIT"],
           ], [4.2 * cm, 8.3 * cm, ANCHO_TEXTO - 12.5 * cm]),
@@ -1232,7 +1232,7 @@ def construir(salida: Path, img: Path) -> None:
             "vía Mapzen). Cobertura terrestre: ESA WorldCover 2021, CC BY 4.0. Vectores: Natural Earth (dominio público). Planos de aeródromos: "
             "© colaboradores de OpenStreetMap, ODbL 1.0. Bases aéreas: Wikipedia (CC BY-SA) y OurAirports (dominio público). Fotos: F-16 venezolano "
             "(Veronidae, CC BY-SA 3.0) y Sukhoi Su-30MK2 de Venezuela (Carlos E. Perez S.L, CC BY-SA 4.0), Wikimedia Commons. Imágenes 3D: modelos "
-            "F16A (amf1re) y Su-33 (helijah) de Sketchfab, licencia Sketchfab Standard. Miniaturas 3D e ilustraciones de los modelos genéricos: "
+            "de Sketchfab y Thingiverse con licencia CC BY 4.0 o CC0 (autor de cada uno en frontend/static/aeronaves/CREDITOS.md). Miniaturas 3D e ilustraciones de los modelos genéricos: "
             "propias del proyecto, CC0. Librerías: Leaflet (BSD-2), Leaflet.draw (MIT), milsymbol (MIT), FastAPI, SQLAlchemy, Alembic, reportlab."),
           P("Los créditos deben conservarse si el proyecto se redistribuye. Las cifras y reglas del simulador son parámetros de juego y no "
             "representan datos técnicos oficiales de ningún sistema real.")]
