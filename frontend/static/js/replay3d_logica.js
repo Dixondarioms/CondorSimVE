@@ -539,12 +539,49 @@
       largo: dv.getFloat32(16, true), envergadura: dv.getFloat32(20, true), alto: dv.getFloat32(24, true) };
   }
 
+
+  /** Alcance de un radar o una defensa por azimut, cortado por el relieve: desde la antena (altura `hPlano`, en
+   * unidades de escena) se avanza en linea recta y el alcance termina en el primer punto donde el terreno sube por
+   * encima de la antena (detras de esa cresta el radar no ve a baja cota). `alturaEn(x, z)` da la altura del terreno.
+   * Devuelve un Float32Array con `azimuts` distancias (azimut k: angulo 2*pi*k/azimuts desde +x hacia +z). */
+  function alcanceRadial(alturaEn, x0, z0, hPlano, radio, azimuts = 180, muestras = 120) {
+    const r = new Float32Array(azimuts);
+    const paso = radio / muestras;
+    for (let k = 0; k < azimuts; k++) {
+      const a = (k / azimuts) * Math.PI * 2, cx = Math.cos(a), cz = Math.sin(a);
+      let hasta = radio;
+      for (let j = 1; j <= muestras; j++) {
+        const d = j * paso;
+        if (alturaEn(x0 + cx * d, z0 + cz * d) > hPlano) { hasta = Math.max(0, d - paso * 0.5); break; }
+      }
+      r[k] = hasta;
+    }
+    return r;
+  }
+
+  /** Como se ve el daño de una unidad segun su fuerza (0..100) y estado: cuanto se oscurece el modelo (0..1), y
+   * cuantas bocanadas de humo y lenguas de fuego por segundo echa. Sana (>= 85 %) no cambia. */
+  function aspectoDanio(fuerza, estado) {
+    if (estado === "destruida") return { oscuro: 0.75, humo: 5, fuego: 3, nivel: 3 };
+    const f = Math.max(0, Math.min(100, fuerza ?? 100));
+    const perdida = Math.max(0, 85 - f) / 85;  // 0 sana .. 1 sin fuerza
+    if (perdida <= 0 && estado !== "averiada") return { oscuro: 0, humo: 0, fuego: 0, nivel: 0 };
+    const p = estado === "averiada" ? Math.max(perdida, 0.35) : perdida;
+    return {
+      oscuro: Math.min(0.6, 0.12 + 0.5 * p),
+      humo: 1.5 + 6 * p,
+      fuego: p >= 0.45 ? 2 + 6 * (p - 0.45) : 0,
+      nivel: p >= 0.45 ? 2 : 1,
+    };
+  }
+
   const api = {
     limites, encuadrar, ampliar, proyectar, tamanoKm, unidadesEn, regionDeFoto, zoomPara, teselas, teselasDeLaRegion, lon2x, lat2y, colorBando, KM_GRADO, NO_UNIDAD,
     tipoDisparo, vueloDisparo, puntoDisparo, cupulaDe, luzPara, minutosDe, trayectoria, misionesDe, CLASES_AA, CLASES_RADAR,
     marcasDeTiempo, rotulosTapados, agruparCombates, distanciaKm, detecciones, deteccionesDelCuadro, estadoObjetivo, calidadInicial, calidadSegun, resolucionPara, CALIDADES, cuadrosPorSegundo,
     radioRealKm, radioVisible, leerC3d, avanceEn, mppTesela, sectorDetalle, renovarDetalle, limitesDe, alturaEnGrilla,
     sectorRelieve, pesoBorde, exageracionValida, ordenUnidades, siguienteEnCiclo, marcaSiguiente, focoDeMarca,
+    alcanceRadial, aspectoDanio,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.Replay3DLogica = api;

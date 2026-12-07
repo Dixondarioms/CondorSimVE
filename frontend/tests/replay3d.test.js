@@ -388,3 +388,28 @@ test("foco de un momento clave: el combate con mas daño o donde cayeron las uni
   assert.deepEqual(baja.ids, [1]);
   assert.equal(R.focoDeMarca(cuadros, { t: 2, tipo: "objetivo" }), null);
 });
+
+test("alcance del radar por azimut: se corta en la primera cresta mas alta que la antena", () => {
+  // una sierra de 2 de alto a lo largo de x = 10 (de z = -3 a 3); el radar en el origen con la antena a 0.5
+  const altura = (x, z) => (x >= 10 && x <= 11 && Math.abs(z) <= 3 ? 2 : 0);
+  const r = R.alcanceRadial(altura, 0, 0, 0.5, 30, 8, 60);
+  assert.equal(r.length, 8);
+  assert.ok(r[0] >= 9.4 && r[0] <= 10, `hacia +x se corta en la sierra (${r[0]})`);
+  assert.equal(r[2], 30);  // hacia +z no hay nada
+  assert.equal(r[4], 30);  // hacia -x tampoco
+  // una antena mas alta que la sierra ve por encima
+  assert.equal(R.alcanceRadial(altura, 0, 0, 2.5, 30, 8, 60)[0], 30);
+});
+
+test("aspecto del daño: sana no cambia; dañada humea; muy dañada y destruida arden", () => {
+  assert.deepEqual(R.aspectoDanio(100, "activa"), { oscuro: 0, humo: 0, fuego: 0, nivel: 0 });
+  assert.equal(R.aspectoDanio(90, "activa").nivel, 0);
+  const media = R.aspectoDanio(60, "activa");
+  assert.equal(media.nivel, 1);
+  assert.ok(media.humo > 0 && media.fuego === 0 && media.oscuro > 0);
+  const grave = R.aspectoDanio(20, "activa");
+  assert.equal(grave.nivel, 2);
+  assert.ok(grave.fuego > 0 && grave.humo > media.humo && grave.oscuro > media.oscuro);
+  assert.equal(R.aspectoDanio(100, "averiada").nivel, 1);  // averiada humea aunque conserve fuerza
+  assert.equal(R.aspectoDanio(0, "destruida").nivel, 3);
+});

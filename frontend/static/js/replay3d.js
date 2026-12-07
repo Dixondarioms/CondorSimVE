@@ -8,7 +8,7 @@
  * replay3d_video.js (grabar), replay3d_efectos.js (disparos, cupulas, clima) y replay3d_logica.js (las cuentas). */
 import * as THREE from "../vendor/three/three.module.min.js";
 import { OrbitControls } from "../vendor/three/OrbitControls.js";
-import { Disparos, crearCupula, Clima, ponerPuntos } from "./replay3d_efectos.js";
+import { Disparos, crearCupula, Clima, ponerPuntos, humear } from "./replay3d_efectos.js";
 import { L, $, EXAGERA, ALTURA_AVION_KM, LARGO_ESTELA, aviso, json, textura, etiqueta } from "./replay3d_base.js";
 import { crearMallas, cargarModelos } from "./replay3d_mallas.js";
 import { pintarFicha } from "./replay3d_ficha.js";
@@ -272,6 +272,7 @@ async function iniciar() {
     disparos.lanzar({
       desde, blanco, tipo: a ? L.tipoDisparo(a, dist) : "trazadora", color: L.colorBando(c.atacante_bando),
       rapidez: minPorSegundo() / 5, fuerte: (c.perdida_defensor || 0) >= 25 || (d && d.estado === "destruida"),
+      alImpacto: () => { const od = objetos.get(c.defensor_id); if (od) od.golpe = performance.now(); },
     });
   }
 
@@ -284,6 +285,49 @@ async function iniciar() {
     if (cu) escena.add(cu.g);
     cupulas.set(u.id, cu);
     return cu;
+  }
+
+  /** Recorta el contorno y el barrido de una cupula con el relieve (detras de las montañas no se dibujan). Se
+   * recalcula solo si la unidad se movio mas de medio km o cambio la exageracion. Las aereas ven por encima. */
+  function recortarCupula(cu, u) {
+    if (u.tipo === "aerea") return;
+    const { x, y, z } = cu.g.position;
+    const clave = `${Math.round(x * 2)},${Math.round(z * 2)},${factorRelieve}`;
+    if (cu.clave === clave) return;
+    cu.clave = clave;
+    const alturaEn = (a, b) => Math.max(0, relieveFino.alturaGeneral(a, b) ?? 0) * factorRelieve;
+    cu.recortar(L.alcanceRadial(alturaEn, x, z, y + 0.2, cu.radio, cu.azimuts, 140));
+  }
+
+  // ---------------------------------------------------------------- daño: humo, fuego y destello al recibir
+  const QUEMADO = new THREE.Color(0x1c1917);
+  const ROJO_GOLPE = new THREE.Color(0xff3b1f);
+  const puntoHumo = new THREE.Vector3();
+  function mostrarDanio(ahora, dt) {
+    const lejos = lado * 1.6;
+    for (const o of objetos.values()) {
+      if (o.golpe && ahora - o.golpe < 900) {  // destello rojo al recibir el impacto
+        const k = 1 - (ahora - o.golpe) / 900;
+        for (const mat of o.malla.materiales) {
+          if (mat.userData.em0 == null) { mat.userData.em0 = mat.emissive.getHex(); mat.userData.ei0 = mat.emissiveIntensity; }
+          mat.emissive.copy(ROJO_GOLPE);
+          mat.emissiveIntensity = 1.6 * k * (0.6 + 0.4 * Math.sin(ahora / 40));
+        }
+        o.golpeando = true;
+      } else if (o.golpeando) {
+        o.golpeando = false;
+        for (const mat of o.malla.materiales) {
+          mat.emissive.setHex(mat.userData.em0);
+          mat.emissiveIntensity = o.malla.modelo3d ? mat.userData.ei0 : 0.25 * (1 - (o.tono || 0) / 15);
+        }
+      }
+      if (!o.g.visible || !o.danio || !o.danio.nivel || !$("danio").checked) continue;
+      if (cabina && o.u.id === seguido) continue;  // el humo propio taparia la vista
+      if (camara.position.distanceTo(o.g.position) > lejos) continue;
+      const alto = o.malla.alto * o.malla.g.scale.x;
+      puntoHumo.copy(o.g.position).y += alto * 0.7;
+      humear(disparos, o, o.danio, puntoHumo, Math.max(alto * 1.5, 0.15, 0.35 * escala * factorEn(puntoHumo)), dt);  // al menos 150 m: una columna real
+    }
   }
 
   // ---------------------------------------------------------------- rutas
@@ -423,11 +467,15 @@ async function iniciar() {
       o.g.position.copy(p);
       o.g.visible = true;
       const destruida = u.estado === "destruida";
-      if (o.destruida !== destruida) {  // los restos quedan en gris oscuro
-        o.destruida = destruida;
+      o.destruida = destruida;
+      o.danio = L.aspectoDanio(u.fuerza, u.estado);
+      const tono = Math.round(o.danio.oscuro * 20);
+      if (o.tono !== tono) {  // cuanto mas dañada, mas oscura (quemada); los restos casi negros
+        o.tono = tono;
+        const base = new THREE.Color(o.malla.modelo3d ? 0xffffff : o.malla.colorBase).lerp(QUEMADO, tono / 20);
         for (const mat of o.malla.materiales) {
-          mat.color.setHex(destruida ? 0x3f3f46 : o.malla.modelo3d ? 0xffffff : o.malla.colorBase);
-          if (!o.malla.modelo3d) mat.emissiveIntensity = destruida ? 0 : 0.25;
+          mat.color.copy(base);
+          if (!o.malla.modelo3d) mat.emissiveIntensity = 0.25 * (1 - tono / 15);
         }
       }
       o.rotuloQuiere = $("nombres").checked && !destruida;
@@ -448,6 +496,7 @@ async function iniciar() {
       if (cu) {
         cu.g.position.set(p.x, u.tipo === "naval" ? 0 : alturaKm(u.lat, u.lon), p.z);
         cu.g.visible = $("alcances").checked && !destruida;
+        if (cu.g.visible) recortarCupula(cu, u);
       }
     }
     for (const [uid, o] of objetos) {
@@ -1116,6 +1165,7 @@ async function iniciar() {
       if (t >= cuadros.length - 1) { jugando = false; $("btn-play").textContent = "▶ Reproducir"; }
       actualizar();
     }
+    mostrarDanio(ahora, dt);
     disparos.actualizar(ahora);
     const cerca = Math.min(1, Math.max(0, (camara.position.distanceTo(controles.target) - lado * 0.12) / (lado * 0.6)));
     for (const cu of cupulas.values()) if (cu && cu.g.visible) cu.actualizar(ahora, cerca);
@@ -1227,7 +1277,7 @@ async function iniciar() {
   if (pideVivo && rep.escenario.estado !== "finalizado") iniciarVivo();
   window.__replay3d = { cuadros: cuadros.length, unidades: objetos.size, foto: !!foto, celdas, seguir, soltar, irA,
     iniciarPresentacion, terminarPresentacion, alternarDetras, alternarCabina, alternarOrbita, unidadSiguiente, momentoSiguiente,
-    iniciarVivo, detenerVivo,
+    iniciarVivo, detenerVivo, efectos: disparos, datos: () => cuadros, actualizar, posDe: (id) => objetos.get(id)?.g.position.clone(), camara, controles,
     extra: () => ({ marcas: marcas.length, objetivos: objetivos3d.filter((x) => x.g.visible).length, detecciones: nDetecciones,
       presentacion: !!presentacion, detras, cabina, orbita, viaje: !!viaje, enVivo, deteccionesReales, cuadros: cuadros.length, calidad: nivelCalidad, fps: medida.fps }),
     forzarClima(c) { climaForzado = c; claveLuz = ""; aplicarLuz(); },
