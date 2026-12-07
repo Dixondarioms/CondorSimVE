@@ -256,7 +256,7 @@
    "nombre": "Campamento de Murat Sidi Bilal",
    "bando": "azul",
    "clase": "infanteria",
-   "lat": 32.83,
+   "lat": 32.82,
    "lon": 13.0,
    "modelo": "",
    "aeronaves": 1,
@@ -638,8 +638,8 @@
        12.4
       ],
       [
-       33.3697,
-       12.4319
+       33.3637,
+       12.4375
       ]
      ],
      "carga": "ataque"
