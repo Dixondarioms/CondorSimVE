@@ -732,3 +732,16 @@ body.modo-historico #sec-orden { display: none; }
 .conj-adv-form { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: end; margin: 6px 0; }
 .conj-adv-form input:not([type="checkbox"]) { min-width: 12em; }
 .conj-adv-linea { font-size: 0.9em; }
+
+/* visor 3D de la ficha (js/visor3d_enlace.js + js/visor3d.js): el modelo real en lugar de la imagen */
+.visor3d-marco { position: relative; display: block; width: 100%; }
+.visor3d-marco > img { width: 100%; }
+.visor3d-marco.en-3d { background: linear-gradient(#1d2433, #4a5568 78%, #3b4a44 78%); border-radius: var(--radio); overflow: hidden; }
+.visor3d-marco.en-3d > img { visibility: hidden; position: absolute; inset: 0; }
+.visor3d-lienzo { position: absolute; inset: 0; width: 100% !important; height: 100% !important; cursor: grab; touch-action: none; }
+.visor3d-lienzo:active { cursor: grabbing; }
+.visor3d-boton {
+  position: absolute; top: 6px; right: 6px; z-index: 2; padding: 2px 9px; font-size: 11px; font-weight: 700; letter-spacing: .5px;
+  background: rgba(13, 17, 23, .72); color: #fff; border: 1px solid rgba(255, 255, 255, .35); border-radius: 4px; cursor: pointer;
+}
+.visor3d-boton:hover { background: rgba(58, 134, 255, .85); border-color: transparent; }

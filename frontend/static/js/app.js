@@ -2318,6 +2318,8 @@
       fotoPrevia.insertAdjacentHTML("afterend", resto);
     } else {
       cont.innerHTML = `<div class="pu-col pu-foto" data-clave="${escapar(claveFoto)}">${foto || `<div class="pu-sinfoto">${simboloSvg(u.sidc, 60)}</div>`}</div>` + resto;
+      // con modelo 3D real: boton para verlo y girarlo en lugar de la imagen (js/visor3d_enlace.js)
+      if (modelo && window.Visor3DEnlace) window.Visor3DEnlace.agregar(cont.querySelector(".pu-foto .foto-modelo img"), modelo.id);
     }
     const emision = $("btn-emision");
     if (emision) emision.addEventListener("click", () => enSilencio(api("POST", rutaEsc(`/unidades/${u.id}/defensa`), { emitiendo: u.emitiendo === false })));

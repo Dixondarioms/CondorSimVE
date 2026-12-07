@@ -114,6 +114,7 @@
       usar.addEventListener("click", (e) => { e.stopPropagation(); usarModelo(m.id); });
       cuerpo.appendChild(usar);
       b.append(foto, cuerpo);
+      if (window.Visor3DEnlace) window.Visor3DEnlace.agregar(foto, m.id);  // boton para girar el modelo 3D
       b.addEventListener("click", () => marcar(m.id));
       return b;
     }
