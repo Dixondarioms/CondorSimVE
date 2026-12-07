@@ -99,6 +99,7 @@ async function iniciar() {
   ]);
   const terreno = crearRelieve(alt, tam, foto && foto.tex);
   escena.add(terreno);
+  const mallasRelieve = [terreno];  // se estiran en altura segun la exageracion elegida (ver aplicarExagera)
   const detalle = new FotoDetalle();  // la foto mas fina del sector que se mira (ver pedirDetalle)
   detalle.aplicarA(terreno.material, { hueco: true });  // donde esta el relieve fino, la malla general no se dibuja
   // relieve fino del sector que se mira (ver pedirRelieve): la malla general, en km de escena, para empalmar con ella
@@ -116,8 +117,19 @@ async function iniciar() {
     contexto.castShadow = false;
     escena.add(contexto);
     detalle.aplicarA(contexto.material);
+    mallasRelieve.push(contexto);
   }
-  $("atribucion").textContent = `${foto ? foto.fuente + " · " : ""}Relieve: SRTM/GMTED (exagerado ×${EXAGERA})`;
+  // exageracion del relieve elegida (×1 real, ×2, ×3): las mallas se arman con EXAGERA y se estiran en altura
+  let exagera = EXAGERA, factorRelieve = 1;
+  try { exagera = L.exageracionValida(localStorage.getItem("replay3d.exagera"), EXAGERA); } catch (_) { /* sin almacenamiento */ }
+  function escalarRelieve() {
+    factorRelieve = exagera / EXAGERA;
+    for (const m of mallasRelieve) m.scale.y = factorRelieve;
+    relieveFino.escalar(factorRelieve);
+    $("exagera").value = String(exagera);
+    $("atribucion").textContent = `${foto ? foto.fuente + " · " : ""}Relieve: SRTM/GMTED (${exagera === 1 ? "altura real" : `exagerado ×${exagera}`})`;
+  }
+  escalarRelieve();
 
   // foto detallada: al acercarse se pide la foto de teselas mas finas del sector que mira la camara (la general es
   // una sola imagen para toda el area: de cerca se ve borrosa). Se revisa cada medio segundo, un pedido a la vez.
@@ -197,7 +209,7 @@ async function iniciar() {
   /** Altura del terreno (km de escena) en (lat, lon): la de la malla que se dibuja alli (la fina si la hay). */
   function alturaKm(lat, lon) {
     const q = L.proyectar(lat, lon, lim);
-    return Math.max(0, relieveFino.altura(q.x, q.z) ?? relieveFino.alturaGeneral(q.x, q.z));
+    return Math.max(0, relieveFino.altura(q.x, q.z) ?? relieveFino.alturaGeneral(q.x, q.z)) * factorRelieve;
   }
 
   // ---------------------------------------------------------------- unidades
@@ -1050,6 +1062,22 @@ async function iniciar() {
   $("btn-presentacion").addEventListener("click", () => (presentacion ? terminarPresentacion() : iniciarPresentacion()));
   $("btn-detras").addEventListener("click", () => alternarDetras());
   $("btn-vivo").addEventListener("click", () => (enVivo ? detenerVivo() : iniciarVivo()));
+  // exageracion del relieve: las mallas se estiran y todo lo que se apoya en el terreno se vuelve a ubicar
+  $("exagera").addEventListener("change", () => {
+    exagera = L.exageracionValida($("exagera").value, EXAGERA);
+    try { localStorage.setItem("replay3d.exagera", String(exagera)); } catch (_) { /* sin almacenamiento */ }
+    escalarRelieve();
+    if (rutasArmadas) {  // las rutas en tierra siguen el relieve: se rehacen
+      vaciar(rutasTodas);
+      rutasArmadas = false;
+      if ($("rutas").checked) mostrarRutas();
+    }
+    if (seguido != null) {
+      const o = objetos.get(seguido);
+      dibujarRutaSeguido(L.unidadesEn(cuadros, t).find((x) => x.id === seguido) || (o && o.u));
+    }
+    actualizar();
+  });
   $("calidad").addEventListener("change", () => {
     modoCalidad = $("calidad").value;
     try { localStorage.setItem("replay3d.calidad", modoCalidad); } catch (_) { /* sin almacenamiento */ }

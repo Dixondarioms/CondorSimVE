@@ -338,3 +338,13 @@ test("el relieve fino se funde con el general en el borde", () => {
   assert.equal(R.pesoBorde(50, 50, 101, 8), 1);
   assert.equal(R.pesoBorde(4, 50, 101, 8), 0.5);
 });
+
+test("la exageracion del relieve guardada solo vale si es 1, 2 o 3", () => {
+  assert.equal(R.exageracionValida("1"), 1);
+  assert.equal(R.exageracionValida("2"), 2);
+  assert.equal(R.exageracionValida(3), 3);
+  assert.equal(R.exageracionValida(null), 3);
+  assert.equal(R.exageracionValida(""), 3);
+  assert.equal(R.exageracionValida("7"), 3);
+  assert.equal(R.exageracionValida("x", 2), 2);
+});

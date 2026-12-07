@@ -169,6 +169,12 @@
     return t * t * (3 - 2 * t);
   }
 
+  /** Exageracion del relieve elegida (1, 2 o 3); cualquier otra cosa (lo guardado roto o nada), `defecto`. */
+  function exageracionValida(v, defecto = 3) {
+    const n = Number(v);
+    return v != null && v !== "" && [1, 2, 3].includes(n) ? n : defecto;
+  }
+
   /** Rectangulo en km de escena ({x0, x1, z0, z1}) a lat/lon {s, w, n, e}: la inversa de proyectar. */
   function limitesDe(rect, lim) {
     const lat0 = (lim.s + lim.n) / 2, lon0 = (lim.w + lim.e) / 2;
@@ -487,7 +493,7 @@
     tipoDisparo, vueloDisparo, puntoDisparo, cupulaDe, luzPara, minutosDe, trayectoria, misionesDe, CLASES_AA, CLASES_RADAR,
     marcasDeTiempo, rotulosTapados, agruparCombates, distanciaKm, detecciones, deteccionesDelCuadro, estadoObjetivo, calidadInicial, calidadSegun, resolucionPara, CALIDADES, cuadrosPorSegundo,
     radioRealKm, radioVisible, leerC3d, avanceEn, mppTesela, sectorDetalle, renovarDetalle, limitesDe, alturaEnGrilla,
-    sectorRelieve, pesoBorde,
+    sectorRelieve, pesoBorde, exageracionValida,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.Replay3DLogica = api;

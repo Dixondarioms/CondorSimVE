@@ -219,6 +219,13 @@ export class RelieveFino {
     Object.assign(this, { escena, base, material, detalle });
     this.actual = null;  // {malla, rect, n, hIni, hFin, hVer, t}
     this.saliendo = null;
+    this.escalaY = 1;  // exageracion elegida respecto de la de las alturas (EXAGERA): se aplica a la malla, no a los datos
+  }
+
+  /** Cambia la exageracion de las mallas (las alturas guardadas no cambian). */
+  escalar(k) {
+    this.escalaY = k;
+    for (const a of [this.actual, this.saliendo]) if (a) a.malla.scale.y = k;
   }
 
   /** Altura (km de escena) que se ve en (x, z) segun la malla fina, o null fuera de ella. */
@@ -251,6 +258,7 @@ export class RelieveFino {
     }
     geo.computeVertexNormals();
     const malla = new THREE.Mesh(geo, this.material);
+    malla.scale.y = this.escalaY;
     malla.receiveShadow = malla.castShadow = true;
     this.escena.add(malla);
     if (this.actual) this.quitar(this.actual);
