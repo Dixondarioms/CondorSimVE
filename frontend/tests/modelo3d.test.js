@@ -150,6 +150,24 @@ test("los modelos de la misma familia usan la imagen del modelo 3D real", () => 
   assert.equal(M.spritePara({ modelo: "ov10", clase: "ataque" }), null);  // sin modelo ni parecido: sigue con su malla
 });
 
+test("misiles, buques y vehiculos con modelo 3D propio, sus familias y las clases sin modelo", () => {
+  for (const id of ["t72b1", "m1a2", "kuznetsov", "u209", "s400", "himars", "ferry", "penero"]) {
+    assert.equal(M.spritePara({ modelo: id, clase: "x" }), id);
+    assert.equal(M.marcador({ modelo: id, bando: "rojo", n: 2, base: 50 }).suelo, true, id);
+  }
+  // los misiles vuelan: sin peana y en salva
+  assert.equal(M.spritePara({ modelo: "brahmos", clase: "misil_crucero" }), "brahmos");
+  assert.ok(!M.marcador({ modelo: "brahmos", bando: "rojo", n: 2, base: 50 }).suelo);
+  assert.equal(M.spritePara({ modelo: "buk_m2e", clase: "antiaerea" }), "buk_m3");
+  assert.equal(M.spritePara({ modelo: "tiuna", clase: "reconocimiento" }), "hmmwv");
+  assert.equal(M.spritePara({ modelo: "atunero", clase: "pesquero" }), "arrastrero");
+  assert.equal(M.spritePara({ modelo: "petrolero_aframax", clase: "buque_mercante" }), "petrolero_vlcc");
+  assert.equal(M.spritePara({ modelo: "scorpene", clase: "submarino" }), "u209");
+  assert.equal(M.spritePara({ modelo: "metanero", clase: "buque_mercante" }), "carga_general");
+  // un portaaviones se ve mas grande que un tanque
+  assert.ok(M.disposicion({ modelo: "kuznetsov", base: 50 }).ancho > M.disposicion({ modelo: "t90a", base: 50 }).ancho);
+});
+
 test("de muy cerca la imagen del modelo no se amplia hasta verse borrosa", () => {
   const d = M.disposicion({ modelo: "nimitz", rumbo: 0, n: 1, base: 400 });
   assert.ok(d.imagenes[0].lado <= 160 * 1.6 + 1);

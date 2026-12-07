@@ -163,6 +163,71 @@ la librea original. Cómo se renderizó cada uno: `tools/sprites3d/modelos.json`
 | `ddg51_*.png` | Destructores (Arleigh Burke) | Arleigh Burke Class Destroyer | Scuderia | CC BY 4.0 | https://www.thingiverse.com/thing:4207292 (copia: https://archive.org/details/thingiverse-4207292) |
 | `ffg7_*.png` | Fragatas sin modelo propio | USS Oliver Hazard Perry (FFG-7) | R_ain_D_own_ | CC BY 4.0 | https://www.thingiverse.com/thing:3581945 (copia: https://archive.org/details/thingiverse-3581945) |
 | `nimitz_*.png` | Portaaviones (Nimitz) | USS Carl Vinson Nimitz Class | VinnyBoomBoom | CC BY 4.0 | https://www.thingiverse.com/thing:2104619 (copia: https://archive.org/details/thingiverse-2104619) |
+| `crucero_*.png` | BGM-109 Tomahawk Block IV | BGM-109 Tomahawk missile | rickslash | CC BY 4.0 | https://sketchfab.com/3d-models/da71eb1c023b444aba15ff37710e9613 |
+| `kalibr_*.png` | 3M-14 Kalibr (es el 3M-54) | Sizzler SS-N-27 Kalibr 3M-54 | mmickel | CC BY 4.0 | https://sketchfab.com/3d-models/63fc0ac8032c42e3bfd3e548192d5a9c |
+| `brahmos_*.png` | BrahMos | BrahMos | RoboRail1 | CC BY 4.0 | https://sketchfab.com/3d-models/49f3b35abf064c32ad0fa5804342eb9c |
+| `harpoon_*.png` | Boeing RGM-84 Harpoon (es el RGM-84) | RGM-84 Harpoon, Simple | Planetrix23 | CC BY 4.0 | https://sketchfab.com/3d-models/ec6bdf6f296346a8823d43c76712ee63 |
+| `sovremenny_*.png` | Destructor clase Sovremenny (Proyecto 956) | Sovremenny-class destroyer | 42manako | CC BY 4.0 | https://sketchfab.com/3d-models/bff5725e43b44a7595827c50b0b5f5cd |
+| `ticonderoga_*.png` | Crucero clase Ticonderoga (CG-47) | Ticonderoga Missile Cruiser | waelXcm | CC BY 4.0 | https://sketchfab.com/3d-models/397bd2b7bcd946e4b508869f4ca1e1cf |
+| `invincible_*.png` | Portaaviones ligero clase Invincible | Aircraft Carrier - HMS Invincible LowPoly | maurib98 | CC BY 4.0 | https://sketchfab.com/3d-models/12183310779843179ee29880d104b0d9 |
+| `kuznetsov_*.png` | Portaaviones Almirante Kuznetsov | Admiral Kuznetsov Aircraft Carrier (Prop) | mansoorsajidp | CC BY 4.0 | https://sketchfab.com/3d-models/825917092d784fc285bc6c31d2b6e7d8 |
+| `charles_de_gaulle_*.png` | Portaaviones Charles de Gaulle (R91) | Charles De Gaulle Aircraft Carrier | MirzaArrafiERV_45 | CC BY 4.0 | https://sketchfab.com/3d-models/4ed9674d1adf406bb1b358dd4a8c93a1 |
+| `shandong_*.png` | Portaaviones Shandong (Tipo 002) | Chinese Aircraft Carrier | businessyuen | CC BY 4.0 | https://sketchfab.com/3d-models/f9ddadfc6988414fa15da2cb1b1de545 |
+| `type054a_*.png` | Fragata Tipo 054A (Jiangkai II) | Type-054A Class Frigate | MirzaArrafiERV_45 | CC BY 4.0 | https://sketchfab.com/3d-models/948cca64a5274644a35e4600e023d61d |
+| `tamandare_*.png` | Fragata clase Tamandaré (MEKO A-100) (es la MEKO 200, de la que sale la MEKO A-100) | Meko 200 frigate | ammar_ssr | CC BY 4.0 | https://sketchfab.com/3d-models/dfe0ada3acdd471a8478550c2611d1c7 |
+| `molniya_*.png` | Corbeta lanzamisiles Tarantul III (Molniya) | Tarantul-class corvette | 42manako | CC BY 4.0 | https://sketchfab.com/3d-models/d1a31d73de034e298c80ac3e74f789dc |
+| `u209_*.png` | Submarino Tipo 209/1300 (clase Sábalo) | Submarine Type 209 | rafifebem | CC BY 4.0 | https://sketchfab.com/3d-models/808e841bd7804b438164c7b95c9bf70f |
+| `kilo636_*.png` | Submarino clase Kilo mejorado (Proyecto 636.3) | Kilo Class Submarine | ArtBlender | CC BY 4.0 | https://sketchfab.com/3d-models/b7b2b557ebfa422b961d44b546369b08 |
+| `virginia_*.png` | Submarino nuclear clase Virginia (SSN-774) | VIRGINIA CLASS USS SAN FRANCISCO SSN-810 SUBMARI | MirzaArrafiERV_45 | CC BY 4.0 | https://sketchfab.com/3d-models/6b0b602041d145698ad44a6d00f35cb6 |
+| `wasp_*.png` | Buque de asalto anfibio clase Wasp (LHD-1) | USS WASP LHD-1 | MirzaArrafiERV_45 | CC BY 4.0 | https://sketchfab.com/3d-models/bf391bb56fbf44c4a924cb6a5bd8bf81 |
+| `mistral_bpc_*.png` | Buque de proyección clase Mistral | MISTRAL CLASS LHD | MirzaArrafiERV_45 | CC BY 4.0 | https://sketchfab.com/3d-models/200f78ee68b44788833f097b88d5aad3 |
+| `contenedores_np_*.png` | Portacontenedores Neopanamax y Portacontenedores feeder | Container Ship | RM02 | CC BY 4.0 | https://sketchfab.com/3d-models/aaa41cca946b4a08bc08cf692b7757be |
+| `petrolero_vlcc_*.png` | Petrolero VLCC y Petrolero Aframax | Tanker Ship | ArtBlender | CC BY 4.0 | https://sketchfab.com/3d-models/96ebf61af42b4062ae98a6ad848e1a25 |
+| `granelero_*.png` | Granelero Panamax | Bulk Carrier - TFCC HERITAGE - IBEE Corp | Gwenael_Herve | CC BY 4.0 | https://sketchfab.com/3d-models/e78b4f1fdc094a63bb7d6c24d8e7e7dd |
+| `carga_general_*.png` | Buque de carga general | Small Cargo Ship | 588276 | CC BY 4.0 | https://sketchfab.com/3d-models/6362d3e9b11e4396aaafa854c3aa6f06 |
+| `ferry_*.png` | Ferry de pasajeros y vehículos | Scandlines Hybrid Ferry | gmanisdabossatbeastmode | CC BY 4.0 | https://sketchfab.com/3d-models/e73c8075916b4e9784299a0a806704f7 |
+| `crucero_turistico_*.png` | Crucero turístico | Cruise Ship | farhad.Guli | CC BY 4.0 | https://sketchfab.com/3d-models/bb782326932e4c179e34f3d6c8e36b86 |
+| `arrastrero_*.png` | Arrastrero y Atunero cerquero, Palangrero | Trawler | JasperTobias | CC BY 4.0 | https://sketchfab.com/3d-models/421f3239115c44539686fcb62835f115 |
+| `penero_*.png` | Peñero (pesca artesanal) | Fishing boat | mirorizman | CC BY 4.0 | https://sketchfab.com/3d-models/f66f216e8907428785a085b03c9330a3 |
+| `t72b1_*.png` | T-72B1 (es el T-72B3) | T-72B3 Main Battle Tank | MirzaArrafiERV_45 | CC BY 4.0 | https://sketchfab.com/3d-models/dfe130dfce724c30958cec51f2bd86b7 |
+| `t90a_*.png` | T-90A | T-90 | tnikita | CC BY 4.0 | https://sketchfab.com/3d-models/f21acfb4ef1b4e74b91c2348cbf6e2e2 |
+| `m1a2_*.png` | M1A2 SEPv3 Abrams | General Dynamics M1A2 Abrams Main Battle Tank | MirzaArrafiERV_45 | CC BY 4.0 | https://sketchfab.com/3d-models/10a16c96ca8b4ebc855915f5d5202046 |
+| `leopard2a6_*.png` | Leopard 2A6 | Leopard 2A6 Main Battle Tank | MirzaArrafiERV_45 | CC BY 4.0 | https://sketchfab.com/3d-models/3440ba1ba8ce48469ae489a99eaca45c |
+| `scorpion90_*.png` | Scorpion 90 | FV101 SCORPION (LOW POLY) | lm9241221 | CC BY 4.0 | https://sketchfab.com/3d-models/fe34707c337541cf86128686056048b9 |
+| `ztz99a_*.png` | ZTZ-99A (es el ZTZ-99A2) | ZTZ-99A2 | 42manako | CC BY 4.0 | https://sketchfab.com/3d-models/6d0a293a050347fe81c405b7c0f21e64 |
+| `btr80a_*.png` | BTR-80A (infantería motorizada) | BTR-80 | 42manako | CC BY 4.0 | https://sketchfab.com/3d-models/044fd9d120d74f2ca68eef451959fcb9 |
+| `m2a3_*.png` | M2A3 Bradley (infantería mecanizada) | M2 Bradley IFV | 42manako | CC BY 4.0 | https://sketchfab.com/3d-models/ab022158ab5f4fbfa55d4142db7595ab |
+| `stryker_*.png` | M1126 Stryker (infantería motorizada) | M1126 Stryker (low-poly) | ScurvyWoof | CC BY 4.0 | https://sketchfab.com/3d-models/66eef8e96a3f477eba57e656ce8ac7a0 |
+| `m113_*.png` | M113 (infantería mecanizada) | M113 | arc4de | CC BY 4.0 | https://sketchfab.com/3d-models/7fe132c071584049b51d3569726021a0 |
+| `lav25_*.png` | LAV-25 | LAV-25 | 42manako | CC BY 4.0 | https://sketchfab.com/3d-models/968b0681119a4b3e82d94bb085a790be |
+| `brdm2_*.png` | BRDM-2 | BRDM-2 | 42manako | CC BY 4.0 | https://sketchfab.com/3d-models/4f455fa62f3149259d4c4a9a155f747a |
+| `hmmwv_*.png` | M1114 HMMWV (Humvee) y UR-53AR50 Tiuna (es el Humvee) | Ukrainian modified Humvee | 42manako | CC BY 4.0 | https://sketchfab.com/3d-models/e804fc759a744e4f9b96348713d5933a |
+| `m109a7_*.png` | M109A7 Paladin | M109 PALADIN ARTILLERY | MirzaArrafiERV_45 | CC BY 4.0 | https://sketchfab.com/3d-models/3de0572475d54f7b9da18d6ed26b4a10 |
+| `caesar_*.png` | CAESAR 6x6 | CAESAR SPG | 42manako | CC BY 4.0 | https://sketchfab.com/3d-models/35e840605e9c41f581e920c2eeaee6ca |
+| `m777_*.png` | M777 (155 mm remolcado) | M777 howitzer | miloschnack | CC BY 4.0 | https://sketchfab.com/3d-models/2a2c381888ef4e4790ed883cddda0aca |
+| `d30_*.png` | D-30 (122 mm remolcado) | D-30 howitzer | 42manako | CC BY 4.0 | https://sketchfab.com/3d-models/0f37641766054d9c9ff0666158b26426 |
+| `nona_svk_*.png` | 2S23 Nona-SVK (es el 2S9, del que sale el 2S23) | 2S9 - USSR | Mr_Chiko | CC BY 4.0 | https://sketchfab.com/3d-models/91a29e198bf94cf9bd5a4283bfa2abe0 |
+| `bm21_*.png` | BM-21 Grad | BM-21 GRAD (LOW POLY) | lm9241221 | CC BY 4.0 | https://sketchfab.com/3d-models/0a358a81e71140d7b0446c2fb25291cc |
+| `bm30_*.png` | BM-30 Smerch | Low poly Bm 30 Smerch | S1Priv | CC BY 4.0 | https://sketchfab.com/3d-models/dac1ee1eeae04770a3d4cdff83351d6c |
+| `himars_*.png` | M142 HIMARS | M142 HIMARS / FREE MODEL | Denys.Cherkasov | CC BY 4.0 | https://sketchfab.com/3d-models/9335f45a54e74ffea9301acf17615630 |
+| `p18_*.png` | P-18 Spoon Rest-D | P-18 Terek Radar (Spoon Rest D) on Ural-4320 | xFORTUNAx | CC BY 4.0 | https://sketchfab.com/3d-models/5958ea3b6776430e9df24e5cb1b2d5bc |
+| `bal_e_*.png` | Bal-E (batería costera) | 3K60 Bal-E | 42manako | CC BY 4.0 | https://sketchfab.com/3d-models/f808eb27a4af42309ec6b71343b871a6 |
+| `s60_57mm_*.png` | Cañón antiaéreo S-60 de 57 mm | AZP S-60 57mm anti-aircraft gun | jloiacono82 | CC BY 4.0 | https://sketchfab.com/3d-models/7ce574634e064d19874cb4bcf172978a |
+| `gepard_*.png` | Flakpanzer Gepard | Low poly Flakpanzer gepard | S1Priv | CC BY 4.0 | https://sketchfab.com/3d-models/43d276c929184ad6822d9b868e1dbd26 |
+| `zsu23_4_*.png` | ZSU-23-4 Shilka | Lowpoly Zsu-23-4 | S1Priv | CC BY 4.0 | https://sketchfab.com/3d-models/53bea8003bfc4a80b429d4f1f5d9206c |
+| `zu23_2_*.png` | ZU-23-2 (sección de 2 montajes) | ZU - 23, зенитная установка, ЗУ-23, зенитка | LuckySkink9661 | CC BY 4.0 | https://sketchfab.com/3d-models/fdae5a37901941fea3a02578506072a3 |
+| `buk_m3_*.png` | Buk-M3 (batería) y Buk-M2E (batería) | Buk-M3 9K317 SAM | Jeyhun1985 | CC BY 4.0 | https://sketchfab.com/3d-models/923878eda87a4b28bae10799023086c5 |
+| `s300vm_*.png` | S-300VM Antey-2500 (batería) (es lanzador del S-300) | S-300 5P85 Launcher with 9M83 Missiles | xFORTUNAx | CC BY 4.0 | https://sketchfab.com/3d-models/da2204450fda471a949e4100e62e14a4 |
+| `s75_sa2_*.png` | S-75 Dvina (SA-2 Guideline) | SAM S-75 "Dvina" | manyakasia | CC BY 4.0 | https://sketchfab.com/3d-models/ed7d4831832d499482a6aa9620a858e4 |
+| `kub_sa6_*.png` | 2K12 Kub (SA-6 Gainful) | 2K12 Kub | ultrakill | CC BY 4.0 | https://sketchfab.com/3d-models/4e2e8506c9e546b3b7da1554db8185bc |
+| `pantsir_s1_*.png` | Pantsir-S1 (batería) | Russian Pantsir-S1 | 42manako | CC BY 4.0 | https://sketchfab.com/3d-models/6a32352b302848508774583a58659211 |
+| `tor_m2e_*.png` | Tor-M2E (batería) | 9K331 Tor-M1 | 42manako | CC BY 4.0 | https://sketchfab.com/3d-models/3098265903054ae8b8bdc1536835c3db |
+| `s400_*.png` | S-400 Triumf (batería) | S-400 Triumf missile launcher truck | Chenzoss | CC BY 4.0 | https://sketchfab.com/3d-models/c2631f0da36b49cda7d7f849b373283f |
+| `hq9_*.png` | HQ-9 (batería) | Chinese HQ-9 | 42manako | CC BY 4.0 | https://sketchfab.com/3d-models/246c635701c0421ca02e67202a6494e9 |
+| `patriot_*.png` | MIM-104 Patriot PAC-3 (batería) | Patriot Launcher (MAN 8x8) with PAC-2 Missiles | xFORTUNAx | CC BY 4.0 | https://sketchfab.com/3d-models/c02eb6f436074d62a6d24ac8dc79f04b |
+| `nasams_*.png` | NASAMS (batería) | NASAMS AMRAAM Launcher (Textured) | xFORTUNAx | CC BY 4.0 | https://sketchfab.com/3d-models/cfebef3005a743f0885fdc6f7b8bd9e9 |
+| `mim23_*.png` | MIM-23 Hawk (batería) | Mim-23 Hawk SAM air defence system (game-ready) | crazyyuan | CC BY 4.0 | https://sketchfab.com/3d-models/8728909b6ce24ef8baeffabbf5bae8f4 |
+| `mistral_*.png` | Mistral (sección de 4 puestos) (es el VBL con Mistral) | Panhard VBL Mistral | 42manako | CC BY 4.0 | https://sketchfab.com/3d-models/dbe6f308939a4394913a1eb00e3b52a5 |
 
 CC BY 4.0: https://creativecommons.org/licenses/by/4.0/ · CC0: https://creativecommons.org/publicdomain/zero/1.0/
 
