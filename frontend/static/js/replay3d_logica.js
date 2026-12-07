@@ -29,6 +29,36 @@
     return { x: (lon - lon0) * KM_GRADO * Math.cos(lat0 * Math.PI / 180), z: -(lat - lat0) * KM_GRADO };
   }
 
+  /** Hacia donde va la unidad `id` en el instante `t` de la repeticion: su avance (grados de lat/lon) en el tramo
+   * entre cuadros que esta recorriendo; si en ese tramo no se mueve, el tramo con movimiento mas cercano (primero
+   * el anterior, asi conserva el rumbo con que llego). Sale del recorrido y no de lo que se vio en pantalla, de modo
+   * que al saltar hacia atras o volver a empezar no queda mirando al reves. null si no se mueve en `busca` tramos. */
+  const indices = new WeakMap();
+  function posEn(cuadro, id) {
+    if (!cuadro) return null;
+    let m = indices.get(cuadro);
+    if (!m) { m = new Map((cuadro.unidades || []).map((u) => [u.id, u])); indices.set(cuadro, m); }
+    return m.get(id) || null;
+  }
+  function avanceEn(cuadros, t, id, busca = 4) {
+    if (!cuadros || cuadros.length < 2) return null;
+    const i = Math.max(0, Math.min(cuadros.length - 1, Math.floor(t)));
+    const tramo = (j) => {
+      const a = posEn(cuadros[j], id), b = posEn(cuadros[j + 1], id);
+      if (!a || !b) return null;
+      const dLat = b.lat - a.lat, dLon = b.lon - a.lon;
+      return Math.abs(dLat) + Math.abs(dLon) > 1e-6 ? { dLat, dLon } : null;
+    };
+    for (let paso = 0; paso <= busca; paso++) {
+      for (const j of paso === 0 ? [i] : [i - paso, i + paso]) {
+        if (j < 0 || j >= cuadros.length - 1) continue;
+        const d = tramo(j);
+        if (d) return d;
+      }
+    }
+    return null;
+  }
+
   /** Rectangulo de la escena: el de las unidades, pero sin franjas angostas (lo estira hasta que el lado corto sea al
    *  menos 1/proporcion del largo), para que el terreno se vea como una region y no como una tira. */
   function encuadrar(lim, proporcion = 1.4) {
@@ -391,7 +421,7 @@
     limites, encuadrar, ampliar, proyectar, tamanoKm, unidadesEn, regionDeFoto, zoomPara, teselas, teselasDeLaRegion, lon2x, lat2y, colorBando, KM_GRADO, NO_UNIDAD,
     tipoDisparo, vueloDisparo, puntoDisparo, cupulaDe, luzPara, minutosDe, trayectoria, misionesDe, CLASES_AA, CLASES_RADAR,
     marcasDeTiempo, rotulosTapados, agruparCombates, distanciaKm, detecciones, deteccionesDelCuadro, estadoObjetivo, calidadInicial, calidadSegun, resolucionPara, CALIDADES, cuadrosPorSegundo,
-    radioRealKm, radioVisible, leerC3d,
+    radioRealKm, radioVisible, leerC3d, avanceEn,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.Replay3DLogica = api;

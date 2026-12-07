@@ -34,6 +34,19 @@ test("entre dos cuadros las posiciones se interpolan", () => {
   assert.equal(R.unidadesEn(cuadros, 5).find((x) => x.id === 1).lat, 10.4);  // pasado el final, el ultimo cuadro
 });
 
+test("el rumbo sale del recorrido, no del salto en pantalla", () => {
+  const c = (lat, lon) => ({ unidades: [{ id: 7, clase: "caza", lat, lon }] });
+  const vuelo = [c(10, -67), c(10.1, -67), c(10.2, -67), c(10.2, -67), c(10.2, -66.9)];
+  assert.ok(R.avanceEn(vuelo, 0.5, 7).dLat > 0);  // va al norte
+  assert.ok(R.avanceEn(vuelo, 0, 7).dLat > 0);    // al volver al principio sigue mirando al norte
+  const quieto = R.avanceEn(vuelo, 2.5, 7);       // detenido: el rumbo con que llego
+  assert.ok(quieto.dLat > 0 && quieto.dLon === 0);
+  const final = R.avanceEn(vuelo, 4, 7);          // pasado el ultimo tramo: el ultimo avance (al este)
+  assert.ok(final.dLon > 0 && Math.abs(final.dLat) < 1e-9);
+  assert.equal(R.avanceEn([c(10, -67), c(10, -67)], 0.5, 7), null);
+  assert.equal(R.avanceEn(vuelo, 1, 99), null);
+});
+
 test("elige la foto satelital más detallada que cubre el área y su zoom", () => {
   const mapas = [{ id: "mundo", bbox: [-180, -85, 180, 85], z: 5, satelite: { z_min: 2, z_max: 6 } },
     { id: "venezuela", bbox: [-74, 0, -59, 13], z: 9, satelite: { z_min: 5, z_max: 13 } },

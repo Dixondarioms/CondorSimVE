@@ -264,14 +264,14 @@ async function iniciar() {
     }
   }
 
-  /** Gira la unidad hacia donde se mueve (la proa de la malla mira a -z). */
-  function orientar(o, p) {
+  /** Gira la unidad hacia donde va en su recorrido (la proa de la malla mira a -z). Sale de los cuadros y no del
+   * paso anterior en pantalla: al mover la barra hacia atras o volver a empezar no queda mirando al reves. */
+  function orientar(o, u) {
     if (o.malla.giraFijo) return;
-    const previa = o.previa;
-    o.previa = p.clone();
-    if (!previa) return;
-    const dx = p.x - previa.x, dz = p.z - previa.z;
-    if (Math.hypot(dx, dz) < 0.02) return;  // detenida o casi: conserva el rumbo
+    const d = L.avanceEn(cuadros, t, u.id);
+    if (!d) return;  // detenida: conserva el rumbo
+    const a = L.proyectar(u.lat, u.lon, lim), b = L.proyectar(u.lat + d.dLat, u.lon + d.dLon, lim);
+    const dx = b.x - a.x, dz = b.z - a.z;
     const rumbo = Math.atan2(dx, -dz);
     o.rumbo = rumbo;
     if (o.malla.modelo3d) o.malla.g.rotation.y = -rumbo;
@@ -351,7 +351,7 @@ async function iniciar() {
         ponerPuntos(o.estela.geometry, o.puntos, LARGO_ESTELA);
         o.estela.visible = !destruida && o.puntos.length > 1;
       }
-      orientar(o, p);
+      orientar(o, u);
       const cu = cupulaPara(u);
       if (cu) {
         cu.g.position.set(p.x, u.tipo === "naval" ? 0 : alturaKm(u.lat, u.lon), p.z);
