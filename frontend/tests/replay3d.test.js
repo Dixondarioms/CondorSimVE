@@ -348,3 +348,43 @@ test("la exageracion del relieve guardada solo vale si es 1, 2 o 3", () => {
   assert.equal(R.exageracionValida("7"), 3);
   assert.equal(R.exageracionValida("x", 2), 2);
 });
+
+test("tecla N: las unidades se recorren azul, rojo y el resto, por nombre, dando la vuelta", () => {
+  const ids = R.ordenUnidades([
+    { id: 1, bando: "rojo", nombre: "Zeta" }, { id: 2, bando: "azul", nombre: "Bravo" },
+    { id: 3, bando: "neutral", nombre: "Alfa" }, { id: 4, bando: "azul", nombre: "Águila" }, { id: 5, bando: "rojo", nombre: "Eco" },
+  ]);
+  assert.deepEqual(ids, [4, 2, 5, 1, 3]);
+  assert.equal(R.siguienteEnCiclo(ids, null), 4);
+  assert.equal(R.siguienteEnCiclo(ids, null, -1), 3);
+  assert.equal(R.siguienteEnCiclo(ids, 2), 5);
+  assert.equal(R.siguienteEnCiclo(ids, 3), 4);       // da la vuelta
+  assert.equal(R.siguienteEnCiclo(ids, 4, -1), 3);
+  assert.equal(R.siguienteEnCiclo([], 1), null);
+});
+
+test("tecla M: el momento clave siguiente o anterior (el combate primero si coinciden)", () => {
+  const marcas = [{ t: 5, tipo: "baja" }, { t: 2, tipo: "objetivo" }, { t: 5, tipo: "combate" }, { t: 9, tipo: "baja" }];
+  assert.deepEqual(R.marcaSiguiente(marcas, 0), { t: 2, tipo: "objetivo" });
+  assert.deepEqual(R.marcaSiguiente(marcas, 2), { t: 5, tipo: "combate" });
+  assert.deepEqual(R.marcaSiguiente(marcas, 5.5, -1), { t: 5, tipo: "combate" });
+  assert.equal(R.marcaSiguiente(marcas, 9), null);
+  assert.equal(R.marcaSiguiente(marcas, 2, -1), null);
+});
+
+test("foco de un momento clave: el combate con mas daño o donde cayeron las unidades", () => {
+  const cuadros = [
+    { unidades: [{ id: 1, lat: 10, lon: -66, estado: "operativa" }, { id: 2, lat: 10.2, lon: -66, estado: "operativa" }] },
+    { unidades: [{ id: 1, lat: 10, lon: -66, estado: "destruida" }, { id: 2, lat: 10.2, lon: -66, estado: "operativa" }],
+      combates: [{ lat: 10.1, lon: -66, atacante_id: 2, defensor_id: 1, perdida_defensor: 100 }] },
+    { unidades: [{ id: 2, lat: 10.2, lon: -66, estado: "operativa" }] },
+  ];
+  const combate = R.focoDeMarca(cuadros, { t: 1, tipo: "combate" });
+  assert.equal(combate.lat, 10.1);
+  assert.deepEqual(combate.ids, [2, 1]);
+  assert.ok(combate.distKm >= 35 && combate.distKm <= 140);
+  const baja = R.focoDeMarca(cuadros, { t: 1, tipo: "baja" });
+  assert.equal(baja.lat, 10);  // donde cayo la unidad 1
+  assert.deepEqual(baja.ids, [1]);
+  assert.equal(R.focoDeMarca(cuadros, { t: 2, tipo: "objetivo" }), null);
+});

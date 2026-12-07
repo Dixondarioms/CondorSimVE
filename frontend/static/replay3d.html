@@ -22,7 +22,7 @@
   .marca:hover { transform: translateX(-2px) scaleY(1.5); }
   .marca.combate { background: #f59e0b; } .marca.baja { background: #e5e7eb; } .marca.baja.azul { background: #60a5fa; }
   .marca.baja.rojo { background: #f87171; } .marca.objetivo { background: #3fb950; height: 9px; width: 7px; transform: translateX(-3px) rotate(45deg) scale(.8); }
-  #btn-presentacion.activo { background: #1f6feb; border-color: #58a6ff; }
+  #btn-presentacion.activo, #btn-orbita.activo { background: #1f6feb; border-color: #58a6ff; }
   #btn-vivo { display: none; } body.puede-vivo #btn-vivo { display: inline-block; }
   #btn-vivo.activo { background: #b62324; border-color: #f85149; }
   #insignia-vivo { color: #f85149; font-weight: 700; letter-spacing: .05em; }
@@ -68,7 +68,7 @@
     <span id="reloj-quieto" hidden title="Mientras esta vista está en vivo, el reloj del Cóndor corre solo; si no avanza, el ejercicio está en pausa (o la pausa automática lo detuvo)">⏸ El ejercicio no avanza: está en pausa. Reanúdelo desde la pantalla principal del Cóndor</span>
     <span id="insignia-vivo" hidden>● EN VIVO</span>
     <span class="marcador"><span class="azul">AZUL <b id="pts-azul">0</b></span> · <span class="rojo">ROJO <b id="pts-rojo">0</b></span></span>
-    <span class="ayuda">Arrastre para girar · rueda para acercar · botón derecho para desplazar · clic en una unidad para seguirla · relieve ×3</span>
+    <span class="ayuda" title="Teclas: Espacio reproducir o pausar · N / Mayús+N unidad siguiente o anterior · M / Mayús+M momento clave siguiente o anterior · C cabina · B desde atrás · O órbita · P presentación · G vista general · Esc dejar de seguir">Arrastre para girar · rueda para acercar · botón derecho para desplazar · clic en una unidad para seguirla · <b>teclas</b>: Espacio, N, M, C, B, O, P, G, Esc</span>
   </div>
   <div id="controles" class="panel">
     <div class="fila">
@@ -87,7 +87,8 @@
       <label class="chk" title="Rutas planificadas de las misiones (punteadas) y lo que voló cada aeronave (continuo)"><input type="checkbox" id="rutas">Rutas</label>
       <label class="chk" title="Objetivos de cada bando en el terreno: cambian a verde al cumplirse"><input type="checkbox" id="objetivos" checked>Objetivos</label>
       <label class="chk" title="Líneas de cada sensor a los enemigos que detecta en ese momento (lo que el simulador registró). En ejercicios anteriores, estimadas: radares y aviones de alerta temprana contra las aeronaves enemigas a su alcance."><input type="checkbox" id="detecciones">Detecciones</label>
-      <button id="btn-vista" type="button" title="Volver a la vista de todo el ejercicio">Vista general</button>
+      <button id="btn-vista" type="button" title="Volver a la vista de todo el ejercicio (tecla G)">Vista general</button>
+      <button id="btn-orbita" type="button" title="La cámara gira despacio alrededor de lo que está mirando (tecla O)">🔄 Órbita</button>
       <button id="btn-grabar" type="button" title="Graba la repetición completa en un video y lo descarga">⏺ Grabar video</button>
       <button id="btn-novedades" type="button" title="Mostrar u ocultar el panel de novedades">Ocultar novedades</button>
       <select id="exagera" aria-label="Exageración del relieve" title="Cuántas veces más alto se dibuja el relieve. ×1 es la altura real; ×3 hace notar las sierras bajas y los valles en ejercicios grandes.">
@@ -105,7 +106,8 @@
     <dl id="ficha-datos"></dl>
     <div class="leyenda">Línea punteada: ruta planificada · línea continua: recorrido real</div>
     <div class="botones">
-      <button id="btn-detras" type="button" title="La cámara se pone detrás de la unidad y mira hacia donde va">🎥 Ver desde atrás</button>
+      <button id="btn-detras" type="button" title="La cámara se pone detrás de la unidad y mira hacia donde va (tecla B)">🎥 Ver desde atrás</button>
+      <button id="btn-cabina" type="button" title="La cámara va en la cabina o el puente de la unidad, mirando hacia adelante (tecla C)">👁 Cabina</button>
       <button id="btn-soltar" type="button">Dejar de seguir (Esc)</button>
     </div>
   </div>

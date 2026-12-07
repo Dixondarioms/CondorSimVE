@@ -363,6 +363,57 @@
     }).sort((a, b) => b.peso - a.peso);
   }
 
+  // ---------------------------------------------------------------- camaras de presentacion (atajos de teclado)
+  const ORDEN_BANDO = { azul: 0, rojo: 1 };
+  /** Ids de las unidades en el orden en que se recorren con la tecla N: azul, rojo y el resto; por nombre. */
+  function ordenUnidades(lista) {
+    return [...(lista || [])].sort((a, b) => (ORDEN_BANDO[a.bando] ?? 2) - (ORDEN_BANDO[b.bando] ?? 2)
+      || String(a.nombre || "").localeCompare(String(b.nombre || ""), "es")).map((u) => u.id);
+  }
+
+  /** El que sigue (sentido 1) o el anterior (-1) a `actual` en `ids`, dando la vuelta; si `actual` no esta, el primero
+   * (o el ultimo hacia atras). null si no hay ninguno. */
+  function siguienteEnCiclo(ids, actual, sentido = 1) {
+    if (!ids || !ids.length) return null;
+    const i = ids.indexOf(actual);
+    if (i < 0) return sentido < 0 ? ids[ids.length - 1] : ids[0];
+    return ids[(i + (sentido < 0 ? -1 : 1) + ids.length) % ids.length];
+  }
+
+  /** La marca de la barra de tiempo (momento clave) que sigue a `t` (sentido 1) o la anterior (-1); null si no hay.
+   * Si hay varias en el mismo cuadro, la de combate primero. */
+  function marcaSiguiente(marcas, t, sentido = 1) {
+    const prioridad = { combate: 0, baja: 1, objetivo: 2 };
+    const orden = [...(marcas || [])].sort((a, b) => a.t - b.t || (prioridad[a.tipo] ?? 3) - (prioridad[b.tipo] ?? 3));
+    if (sentido < 0) {
+      const antes = orden.filter((m) => m.t < t - 0.01);
+      if (!antes.length) return null;
+      const ultimo = antes[antes.length - 1].t;
+      return antes.find((m) => m.t === ultimo);
+    }
+    return orden.find((m) => m.t > t + 0.01) || null;
+  }
+
+  /** A donde mirar en el momento de una marca: el grupo de combates con mas daño de ese cuadro o, en una baja, donde
+   * cayeron las unidades. {lat, lon, distKm, ids} o null (un objetivo cumplido no tiene un lugar). */
+  function focoDeMarca(cuadros, marca) {
+    const c = cuadros && marca ? cuadros[marca.t] : null;
+    if (!c) return null;
+    const grupos = agruparCombates(c.combates);
+    if (grupos.length && marca.tipo !== "baja") {
+      const g = grupos[0];
+      return { lat: g.lat, lon: g.lon, distKm: Math.min(140, Math.max(35, g.extensionKm * 2.5 + 30)), ids: g.ids };
+    }
+    const antes = cuadros[marca.t - 1];
+    const vivas = new Set(((antes && antes.unidades) || []).filter((u) => u.estado !== "destruida").map((u) => u.id));
+    const caidas = (c.unidades || []).filter((u) => u.estado === "destruida" && vivas.has(u.id) && u.lat != null);
+    const puntos = caidas.length ? caidas : grupos.length ? [grupos[0]] : [];
+    if (!puntos.length) return null;
+    const lat = puntos.reduce((s, u) => s + u.lat, 0) / puntos.length, lon = puntos.reduce((s, u) => s + u.lon, 0) / puntos.length;
+    const ext = Math.max(0, ...puntos.map((u) => distanciaKm({ lat, lon }, u)));
+    return { lat, lon, distKm: Math.min(140, Math.max(30, ext * 2.5 + 25)), ids: caidas.map((u) => u.id) };
+  }
+
   // ---------------------------------------------------------------- detecciones
   /** Quien tiene en su alcance de deteccion a quien: radares y aviones de alerta temprana contra aeronaves enemigas.
    * Es lo que el sensor podria ver por distancia (sin contar relieve ni interferencias). Hasta `maxPorBlanco`
@@ -493,7 +544,7 @@
     tipoDisparo, vueloDisparo, puntoDisparo, cupulaDe, luzPara, minutosDe, trayectoria, misionesDe, CLASES_AA, CLASES_RADAR,
     marcasDeTiempo, rotulosTapados, agruparCombates, distanciaKm, detecciones, deteccionesDelCuadro, estadoObjetivo, calidadInicial, calidadSegun, resolucionPara, CALIDADES, cuadrosPorSegundo,
     radioRealKm, radioVisible, leerC3d, avanceEn, mppTesela, sectorDetalle, renovarDetalle, limitesDe, alturaEnGrilla,
-    sectorRelieve, pesoBorde, exageracionValida,
+    sectorRelieve, pesoBorde, exageracionValida, ordenUnidades, siguienteEnCiclo, marcaSiguiente, focoDeMarca,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.Replay3DLogica = api;

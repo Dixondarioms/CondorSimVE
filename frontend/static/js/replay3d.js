@@ -543,6 +543,7 @@ async function iniciar() {
   }
   function soltar() {
     alternarDetras(false);
+    alternarCabina(false);
     seguido = null;
     vuelo = null;
     $("ficha").hidden = true;
@@ -570,6 +571,7 @@ async function iniciar() {
   render.domElement.addEventListener("pointerdown", (e) => {
     abajo = [e.clientX, e.clientY];
     terminarPresentacion();  // el usuario toma la camara
+    viaje = null;
   });
   render.domElement.addEventListener("wheel", () => terminarPresentacion(), { passive: true });
   render.domElement.addEventListener("pointerup", (e) => {
@@ -578,12 +580,86 @@ async function iniciar() {
     if (id != null) seguir(id);
   });
   $("btn-soltar").addEventListener("click", soltar);
+  // atajos de teclado (no mientras se escribe en un campo ni con Ctrl/Alt: esas combinaciones son del navegador)
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       soltar();
       terminarPresentacion();
+      return;
     }
+    if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+    const campo = e.target && e.target.tagName;
+    if (campo === "INPUT" && e.target.type !== "range" || campo === "TEXTAREA" || campo === "SELECT" || (e.target && e.target.isContentEditable)) return;
+    const accion = {
+      " ": alternarJuego,
+      n: () => unidadSiguiente(e.shiftKey ? -1 : 1),
+      m: () => momentoSiguiente(e.shiftKey ? -1 : 1),
+      c: () => alternarCabina(),
+      b: () => alternarDetras(),
+      o: () => alternarOrbita(),
+      p: () => (presentacion ? terminarPresentacion() : iniciarPresentacion()),
+      g: vistaGeneral,
+    }[e.key.toLowerCase()];
+    if (!accion) return;
+    e.preventDefault();  // la barra espaciadora no aprieta el boton que tenga el foco
+    accion();
   });
+
+  /** N: sigue a la unidad siguiente (o anterior) de las que se ven: azul, rojo y el resto, por nombre. */
+  function unidadSiguiente(sentido) {
+    const vivas = [...objetos.values()].filter((o) => o.g.visible && !o.destruida).map((o) => o.u);
+    const id = L.siguienteEnCiclo(L.ordenUnidades(vivas), seguido, sentido);
+    if (id == null) return;
+    const modo = cabina ? "cabina" : detras ? "detras" : null;  // la nueva se ve igual que la anterior
+    seguir(id);
+    if (modo === "cabina") alternarCabina(true);
+    else if (modo === "detras") alternarDetras(true);
+  }
+
+  /** M: salta al momento clave siguiente (o anterior) de la barra y lleva la camara a donde ocurre. */
+  let avisoMomento = null;
+  function momentoSiguiente(sentido) {
+    const m = L.marcaSiguiente(marcas, t, sentido);
+    if (!m) return;
+    detenerVivo();
+    irA(m.t);
+    const foco = L.focoDeMarca(cuadros, m);
+    if (foco) {
+      const q = L.proyectar(foco.lat, foco.lon, lim);
+      volarA(new THREE.Vector3(q.x, alturaKm(foco.lat, foco.lon) + ALTURA_AVION_KM / 2, q.z), foco.distKm);
+    }
+    aviso(m.texto);
+    clearTimeout(avisoMomento);
+    avisoMomento = setTimeout(() => aviso(""), 3500);
+  }
+
+  /** Lleva la camara a mirar `punto` desde `dist` km, desde la direccion en que ya miraba (1,2 s, suave). */
+  let viaje = null;
+  function volarA(punto, dist) {
+    soltar();
+    terminarPresentacion();
+    const dir = camara.position.clone().sub(controles.target).normalize();
+    if (dir.y < 0.35) dir.setY(0.35).normalize();  // nunca a ras del suelo
+    viaje = { inicio: performance.now(), t0: controles.target.clone(), c0: camara.position.clone(), t1: punto, c1: punto.clone().addScaledVector(dir, dist) };
+  }
+  function moverCamaraViaje(ahora) {
+    if (!viaje) return;
+    const k = Math.min(1, (ahora - viaje.inicio) / 1200);
+    const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    controles.target.lerpVectors(viaje.t0, viaje.t1, e);
+    camara.position.lerpVectors(viaje.c0, viaje.c1, e);
+    if (k >= 1) viaje = null;
+  }
+
+  // O: orbita lenta alrededor de lo que se mira (sirve tambien siguiendo a una unidad)
+  let orbita = false;
+  function alternarOrbita(valor = !orbita) {
+    orbita = !!valor;
+    controles.autoRotate = orbita;
+    controles.autoRotateSpeed = 0.8;  // una vuelta en algo mas de un minuto
+    $("btn-orbita").classList.toggle("activo", orbita);
+    $("btn-orbita").textContent = orbita ? "⏹ Detener órbita" : "🔄 Órbita";
+  }
 
   function moverCamaraSeguido(ahora, dt) {
     if (seguido == null) return;
@@ -591,6 +667,7 @@ async function iniciar() {
     if (!o || !o.g.visible) return;
     const p = o.g.position;
     if (detras && !vuelo) return camaraDetras(o, dt);
+    if (cabina && !vuelo) return camaraCabina(o, dt);
     if (vuelo) {
       const k = Math.min(1, (ahora - vuelo.inicio) / 1200);
       const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
@@ -773,7 +850,7 @@ async function iniciar() {
   function terminarPresentacion() {
     if (!presentacion) return;
     presentacion = null;
-    controles.enabled = !detras;
+    controles.enabled = !detras && !cabina;
     $("btn-presentacion").classList.remove("activo");
     $("btn-presentacion").textContent = "🎬 Presentación";
   }
@@ -811,8 +888,9 @@ async function iniciar() {
   // ---------------------------------------------------------------- camara detras de la unidad seguida
   let detras = false;
   function alternarDetras(valor = !detras) {
+    if (valor && cabina) alternarCabina(false);
     detras = !!valor && seguido != null;
-    controles.enabled = !detras && !presentacion;
+    controles.enabled = !detras && !cabina && !presentacion;
     $("btn-detras").textContent = detras ? "🎥 Vista libre" : "🎥 Ver desde atrás";
   }
   /** Coloca la camara detras de la unidad, un poco por encima, mirando hacia donde va. */
@@ -824,6 +902,31 @@ async function iniciar() {
     const mira = o.g.position.clone().addScaledVector(dir, tamano * 8);
     const k = 1 - Math.exp(-dt * 3);
     camara.position.lerp(deseada, k);
+    controles.target.lerp(mira, k);
+  }
+
+  // ---------------------------------------------------------------- camara en la cabina de la unidad seguida
+  let cabina = false, ocultaEnCabina = null;
+  function alternarCabina(valor = !cabina) {
+    if (valor && detras) alternarDetras(false);
+    cabina = !!valor && seguido != null;
+    if (ocultaEnCabina) { ocultaEnCabina.visible = true; ocultaEnCabina = null; }
+    const o = cabina ? objetos.get(seguido) : null;
+    if (o) { ocultaEnCabina = o.malla.g; o.malla.g.visible = false; }  // desde adentro solo se veria el modelo por dentro
+    controles.enabled = !detras && !cabina && !presentacion;
+    $("btn-cabina").textContent = cabina ? "👁 Vista libre" : "👁 Cabina";
+  }
+  /** Coloca la camara en la cabina (o el puente) de la unidad, mirando hacia adelante y un poco hacia abajo. */
+  function camaraCabina(o, dt) {
+    const r = o.rumbo || 0;
+    const dir = new THREE.Vector3(Math.sin(r), 0, -Math.cos(r));
+    const tamano = Math.max(0.004, o.malla.alto * o.malla.g.scale.x);
+    const aerea = o.u.tipo === "aerea";
+    // en tierra o en el mar, el ojo a 50 m como minimo: mas abajo solo se ve la foto del suelo de cerca
+    const ojo = o.g.position.clone().addScaledVector(dir, tamano * 0.8).add(new THREE.Vector3(0, Math.max(tamano * 0.9, aerea ? 0 : 0.05), 0));
+    const mira = ojo.clone().addScaledVector(dir, 30).add(new THREE.Vector3(0, aerea ? -3 : -0.3, 0));
+    const k = 1 - Math.exp(-dt * 10);
+    camara.position.lerp(ojo, k);
     controles.target.lerp(mira, k);
   }
 
@@ -1016,12 +1119,14 @@ async function iniciar() {
     disparos.actualizar(ahora);
     const cerca = Math.min(1, Math.max(0, (camara.position.distanceTo(controles.target) - lado * 0.12) / (lado * 0.6)));
     for (const cu of cupulas.values()) if (cu && cu.g.visible) cu.actualizar(ahora, cerca);
+    moverCamaraViaje(ahora);
     moverCamaraSeguido(ahora, dt);
     moverCamaraPresentacion(dt, ahora);
     if (controles.enabled) controles.update();
     ajustarTamanos();
     ajustarObjetivos(ahora);
     despejarRotulos3d();
+    if (cabina && seguido != null) objetos.get(seguido).rotulo.visible = false;  // su nombre quedaria delante de la camara
     const rayo = clima.actualizar(ahora, controles.target, Math.min(220, Math.max(6, camara.position.distanceTo(controles.target) * 0.9)));
     if (luzActual) hemi.intensity = ambienteDe(luzActual) + rayo;
     mar.actualizar(ahora);
@@ -1061,6 +1166,8 @@ async function iniciar() {
   $("detecciones").addEventListener("change", actualizar);
   $("btn-presentacion").addEventListener("click", () => (presentacion ? terminarPresentacion() : iniciarPresentacion()));
   $("btn-detras").addEventListener("click", () => alternarDetras());
+  $("btn-cabina").addEventListener("click", () => alternarCabina());
+  $("btn-orbita").addEventListener("click", () => alternarOrbita());
   $("btn-vivo").addEventListener("click", () => (enVivo ? detenerVivo() : iniciarVivo()));
   // exageracion del relieve: las mallas se estiran y todo lo que se apoya en el terreno se vuelve a ubicar
   $("exagera").addEventListener("change", () => {
@@ -1119,9 +1226,10 @@ async function iniciar() {
   aviso("");
   if (pideVivo && rep.escenario.estado !== "finalizado") iniciarVivo();
   window.__replay3d = { cuadros: cuadros.length, unidades: objetos.size, foto: !!foto, celdas, seguir, soltar, irA,
-    iniciarPresentacion, terminarPresentacion, alternarDetras, iniciarVivo, detenerVivo,
+    iniciarPresentacion, terminarPresentacion, alternarDetras, alternarCabina, alternarOrbita, unidadSiguiente, momentoSiguiente,
+    iniciarVivo, detenerVivo,
     extra: () => ({ marcas: marcas.length, objetivos: objetivos3d.filter((x) => x.g.visible).length, detecciones: nDetecciones,
-      presentacion: !!presentacion, detras, enVivo, deteccionesReales, cuadros: cuadros.length, calidad: nivelCalidad, fps: medida.fps }),
+      presentacion: !!presentacion, detras, cabina, orbita, viaje: !!viaje, enVivo, deteccionesReales, cuadros: cuadros.length, calidad: nivelCalidad, fps: medida.fps }),
     forzarClima(c) { climaForzado = c; claveLuz = ""; aplicarLuz(); },
     estado: () => ({ seguido, disparos: disparos.vivos.length, cupulas: [...cupulas.values()].filter((c) => c && c.g.visible).length,
       rutas: rutasTodas.children.length, luz: luzActual, clima: $("clima").textContent, grabando: video.activo(), tipoVideo: video.tipoVideo() }),
